@@ -167,7 +167,13 @@ Windows 11, GTX 1650 Ti (4 GB VRAM), i5 y 32 GB de RAM.
 ### Sesiones planeadas (meta: 2 o 3)
 
 1. **Núcleo funcional.** Tauri, la interfaz empaquetada, captura loopback, whisper.cpp con Vulkan e IPC. Builds en Actions y pruebas automáticas (§6).
-2. **Ajustes reales.** Arreglos tras la prueba del usuario, mejor traducción y descarga de modelos pulida.
+2. **Ajustes reales.** Arreglos tras la prueba del usuario, mejor traducción y descarga de modelos pulida. Además (pedido del usuario, detalle en §4c):
+   - Set fijo de frases de prueba para verificar la interpretación en cada versión.
+   - Desambiguación de palabras con dos significados según el tema de la llamada.
+   - Par de idiomas fijo: siempre español ⇄ inglés.
+   - Palabras en español dentro de frases en inglés, traducidas correctamente.
+   - Pruebas de que no se corte información.
+   - Aprendizaje local sin IA de correcciones repetidas, con confirmación al presionar End.
 3. **Pulido.** Rediseño Material 3 completo, instalador, updater y textos.
 
 ## 4a. La app es la página, pero mejor (pedido del usuario)
@@ -196,6 +202,40 @@ Todo lo que hace la página se conserva y, además:
 - **Traducción muy acorde al contexto (*meaning for meaning*).**
   - Evaluar en la sesión 2, con un set de frases reales de seguros, médicas, banco y legales: Bergamot frente a un traductor local mejor (por ejemplo NLLB/opus-mt con CTranslate2) frente a un LLM pequeño local en CPU (GGUF con llama.cpp, ~1.5B–3B q4) que reciba las frases anteriores como contexto.
   - Elegir el que traduzca mejor sin pasarse de las metas de RAM/VRAM. Si el mejor usa más memoria, ofrecerlo como opción "Context translation" con su costo indicado.
+
+## 4c. Interpretación correcta (sesión 2, pedido del usuario)
+
+1. **Set de frases de prueba para cada versión.**
+   - Archivo fijo en el repositorio (`desktop/tests/frases/`), con frases reales de seguros, médicas, banco y legales, en inglés, en español y mezcladas.
+   - Cada frase tiene su transcripción esperada, su traducción esperada (o las palabras que deben aparecer y las que no deben aparecer) y su tema.
+   - Se corre en cada versión, antes de entregar, y el resultado se compara con la versión anterior. Nunca se entrega una versión que empeore el set.
+   - El set solo crece: cada error real que reporte el usuario se agrega como frase nueva (sin datos personales reales).
+2. **Desambiguación según el tema de la llamada.**
+   - Palabras con dos significados se traducen según el tema detectado (médico, seguros, banco, legal). Ejemplos:
+     - cita: *appointment* (médico) / *quote* (texto citado) · appointment → cita, nunca "nombramiento" en una llamada médica.
+     - receta: *prescription* (médico) / *recipe* (cocina).
+     - seguro: *insurance* (sustantivo) / *sure, safe* (adjetivo).
+     - cuenta: *account* (banco) / *bill, check* (restaurante, factura).
+     - cargo: *charge* (banco) / *position* (trabajo) / *charge, count* (legal).
+     - También: claim (reclamo / reclamación), policy (póliza / política), balance (saldo / equilibrio), statement (estado de cuenta / declaración), discharge (alta / descarga), deductible, coverage, premium (prima), etc.
+   - Va en un archivo de datos propio (`data/desambiguacion.js` en la app), fácil de ampliar, aparte de la lista del usuario.
+   - El vocabulario del usuario y `TRADUCCIONES_PREFERIDAS` siempre tienen prioridad.
+3. **Par de idiomas fijo: siempre español ⇄ inglés.**
+   - La detección de idioma solo elige entre español e inglés; nunca otro idioma.
+   - Si Whisper detecta otro idioma, se trata como el más probable de los dos.
+4. **Español dentro de frases en inglés (y al revés).**
+   - Detectar palabras sueltas en español dentro de una frase en inglés (por ejemplo "my *abuela* has *diabetes* and the *seguro* didn't pay") y traducirlas bien, sin dejarlas sin traducir ni traducirlas como si fueran inglés.
+   - Lo mismo para palabras en inglés dentro de frases en español ("el *adjuster* me dijo que el *claim* está *pending*").
+   - Nombres propios, marcas y medicamentos se conservan.
+5. **Pruebas de que no se corte información.**
+   - Audios de prueba con pausas largas en medio de oraciones, números, nombres, direcciones y medicamentos con dosis.
+   - Se verifica que cada palabra y cada dígito dichos aparezcan en la transcripción final y en la traducción, en orden, sin cortes al inicio ni al final de las frases.
+   - Se verifica también en la traducción: ninguna frase traducida puede perder datos (números, nombres, fechas, montos) que estaban en el original.
+6. **Aprendizaje local sin IA.**
+   - Si durante una llamada el usuario corrige la misma palabra más de una vez en el mismo tema (por ejemplo, cambia "game" por "claim" dos veces en una llamada de seguros), al presionar **End** la app pregunta: "Save this correction? game → claim (Insurance) — Save / Not now".
+   - Solo se guardan **pares de palabras** (lo que se oyó → lo correcto, y el tema). **Nunca** frases ni texto de la llamada.
+   - Las correcciones pendientes viven solo en memoria durante la llamada; si el usuario no las guarda, se borran con todo lo demás.
+   - Lo guardado va al vocabulario del usuario (en `config.json`), se puede ver y borrar en Vocabulary, y se aplica solo en ese tema.
 
 ## 4b. Nivel de calidad: app profesional
 
@@ -231,6 +271,7 @@ Todo lo que hace la página se conserva y, además:
 2. Probar la interfaz real conectada al núcleo y verificar el flujo completo: Start → texto → corrección → traducción → End/wipe. Para esta prueba, servir la interfaz con un puente de prueba temporal en el contenedor y manejarla con Playwright. Ese puente no forma parte de la app.
    - Además, confirmar con un monitor de red que la app no hace ninguna conexión durante una llamada.
 3. Compilar en GitHub Actions para Windows y correr una prueba de humo en CPU, porque el runner no tiene GPU: arranque, carga del modelo, transcripción de un WAV y cierre.
-4. Solo después, el usuario prueba en su laptop con GPU. Analizamos juntos el resultado y su diagnóstico ("Copy diagnostics" en Settings) y decidimos qué mejorar.
+4. Correr el set de frases de prueba (§4c.1) y las pruebas de información no cortada (§4c.5), y comparar con la versión anterior. Si algo empeora, no se entrega.
+5. Solo después, el usuario prueba en su laptop con GPU. Analizamos juntos el resultado y su diagnóstico ("Copy diagnostics" en Settings) y decidimos qué mejorar.
 
 Lo que no se pueda probar aquí (GPU real, loopback real de Windows) se le dice claramente al usuario como pendiente de su prueba.
