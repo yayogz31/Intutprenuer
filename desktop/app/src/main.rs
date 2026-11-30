@@ -448,6 +448,8 @@ fn audio_test(secs: u64, out: &str) -> i32 {
     let blocks = Arc::new(AtomicU64::new(0));
     let peak = Arc::new(std::sync::Mutex::new(0f32));
     let (b2, p2) = (blocks.clone(), peak.clone());
+    let errs = Arc::new(std::sync::Mutex::new(Vec::<String>::new()));
+    let e2 = errs.clone();
     let r = inturp_core::audio::start(Source::System, &Default::default(), Box::new(move |b: &[f32]| {
         b2.fetch_add(1, Ordering::Relaxed);
         let l = inturp_core::vad::rms(b);
@@ -455,14 +457,18 @@ fn audio_test(secs: u64, out: &str) -> i32 {
         if l > *p {
             *p = l;
         }
-    }), Box::new(|_e| {}));
+    }), Box::new(move |e: String, all: bool| {
+        if let Ok(mut v) = e2.lock() {
+            v.push(format!("{e}{}", if all { " (no devices left)" } else { "" }));
+        }
+    }));
     let (opened, error) = match &r {
         Ok(c) => (c.description.clone(), None),
         Err(e) => (String::new(), Some(e.clone())),
     };
     std::thread::sleep(std::time::Duration::from_secs(secs));
     drop(r);
-    let report = serde_json::json!({ "devices": devices, "opened": opened, "error": error, "blocks": blocks.load(Ordering::Relaxed), "peak_level": *peak.lock().unwrap() });
+    let report = serde_json::json!({ "devices": devices, "opened": opened, "error": error, "blocks": blocks.load(Ordering::Relaxed), "peak_level": *peak.lock().unwrap(), "device_errors": *errs.lock().unwrap() });
     let _ = std::fs::write(out, serde_json::to_vec_pretty(&report).unwrap());
     0
 }

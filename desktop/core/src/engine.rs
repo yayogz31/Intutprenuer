@@ -374,7 +374,13 @@ impl Engine {
             let sh2 = self.sh.clone();
             let choice = self.devices.lock().unwrap().clone();
             guard::mark(match source { Source::Mic => "opening the microphone", Source::System => "opening system audio", Source::Mix => "opening system audio and the microphone" });
-            let r = audio::start(source, &choice, sink, Box::new(move |e| sh2.notice("error", &e, "The audio device stopped responding. Press Pause and Resume, or End and Start again.")))
+            let r = audio::start(source, &choice, sink, Box::new(move |detail: String, all: bool| {
+                // un dispositivo que falla (p. ej. una salida HDMI sin monitor) se descarta; solo se avisa si fallan todos
+                sh2.log(format!("audio device stopped: {detail}{}", if all { " (no devices left)" } else { " — the others keep working" }));
+                if all {
+                    sh2.notice("error", "AUDIO_DEVICE_LOST", "The audio device stopped responding. Press Pause and Resume, or End and Start again.");
+                }
+            }))
                 .map_err(|e| {
                     self.sh.running.store(false, Ordering::Relaxed);
                     (self.sh.emit)(Event::State { state: "idle" });

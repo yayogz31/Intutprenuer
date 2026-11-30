@@ -104,14 +104,23 @@ pub fn list_devices() -> Devices {
 }
 
 /// Abre un flujo de entrada. En Windows, si `dev` es un dispositivo de salida, cpal usa loopback.
-fn open(dev: &cpal::Device, loopback: bool, q: Queue, err_flag: Arc<AtomicBool>) -> Result<cpal::Stream, String> {
+/// Error de un dispositivo (cada flujo tiene el suyo: si falla uno, los demás siguen).
+type ErrSlot = Arc<Mutex<Option<String>>>;
+
+fn open(dev: &cpal::Device, loopback: bool, q: Queue, err_slot: ErrSlot) -> Result<cpal::Stream, String> {
     let cfg = if loopback { dev.default_output_config() } else { dev.default_input_config() }.map_err(|e| e.to_string())?;
     let ch = cfg.channels() as usize;
     let rate = cfg.sample_rate();
     let fmt = cfg.sample_format();
     let scfg: cpal::StreamConfig = cfg.into();
     let rs = Arc::new(Mutex::new(Resampler::new(rate)));
-    let err_cb = move |_e: cpal::Error| err_flag.store(true, Ordering::Relaxed);
+    let err_cb = move |e: cpal::Error| {
+        if let Ok(mut s) = err_slot.lock() {
+            if s.is_none() {
+                *s = Some(e.to_string());
+            }
+        }
+    };
     macro_rules! build {
         ($t:ty, $conv:expr) => {{
             let q = q.clone();
@@ -177,12 +186,13 @@ pub struct DeviceChoice {
 /// el "dispositivo predeterminado virtual" de Windows: con él la captura loopback no es confiable.
 /// Por defecto se escuchan todas las salidas a la vez, así se capta la llamada aunque vaya al headset
 /// de comunicaciones y no a las bocinas.
-pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) + Send>, on_error: Box<dyn Fn(String) + Send>) -> Result<Capture, String> {
+/// `on_error(detalle, todos_fallaron)`: si falla un dispositivo pero quedan otros, la captura sigue.
+pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) + Send>, on_error: Box<dyn Fn(String, bool) + Send>) -> Result<Capture, String> {
     let host = cpal::default_host();
     let mut streams = Vec::new();
     let mut queues: Vec<Queue> = Vec::new();
     let mut desc = Vec::new();
-    let err_flag = Arc::new(AtomicBool::new(false));
+    let mut slots: Vec<(String, ErrSlot)> = Vec::new();
     if matches!(source, Source::Mic | Source::Mix) {
         let chosen = choice.input.as_ref().and_then(|n| host.input_devices().ok().and_then(|mut it| it.find(|d| &dev_name(d) == n)));
         let dev = match chosen {
@@ -190,7 +200,9 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
             None => host.default_input_device().ok_or("MIC_NOT_FOUND")?,
         };
         let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
-        streams.push(open(&dev, false, q.clone(), err_flag.clone()).map_err(|e| format!("MIC_FAILED: {e}"))?);
+        let slot: ErrSlot = Arc::new(Mutex::new(None));
+        streams.push(open(&dev, false, q.clone(), slot.clone()).map_err(|e| format!("MIC_FAILED: {e}"))?);
+        slots.push((format!("Microphone: {}", dev_name(&dev)), slot));
         desc.push(format!("Microphone: {}", dev_name(&dev)));
         queues.push(q);
     }
@@ -207,9 +219,11 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
         let mut opened = 0;
         for dev in &outs {
             let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
-            match open(dev, true, q.clone(), err_flag.clone()) {
+            let slot: ErrSlot = Arc::new(Mutex::new(None));
+            match open(dev, true, q.clone(), slot.clone()) {
                 Ok(st) => {
                     streams.push(st);
+                    slots.push((format!("System audio: {}", dev_name(dev)), slot));
                     desc.push(format!("System audio: {}", dev_name(dev)));
                     queues.push(q);
                     opened += 1;
@@ -232,11 +246,18 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
             let mut block = vec![0f32; BLOCK];
             // 60 ms de margen para absorber el jitter de los dispositivos
             let lag = (SR as u64 * 60) / 1000;
-            let mut reported = false;
+            let mut dead = vec![false; slots.len()];
             while !stop2.load(Ordering::Relaxed) {
-                if err_flag.load(Ordering::Relaxed) && !reported {
-                    reported = true;
-                    on_error("AUDIO_DEVICE_LOST".into());
+                for (i, (name, slot)) in slots.iter().enumerate() {
+                    if dead[i] {
+                        continue;
+                    }
+                    let err = slot.lock().ok().and_then(|s| s.clone());
+                    if let Some(e) = err {
+                        dead[i] = true;
+                        let all = dead.iter().all(|d| *d);
+                        on_error(format!("{name}: {e}"), all);
+                    }
                 }
                 let due = (t0.elapsed().as_secs_f64() * SR as f64) as u64;
                 while sent + BLOCK as u64 + lag <= due {
