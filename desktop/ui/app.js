@@ -1126,6 +1126,10 @@
         if (ev.level === "error") notice(ERRORS[ev.code] || ev.message, true);
         else { toast(ev.message, 6000); }
         break;
+      case "setup":
+        if (ev.state === "done") { notice(""); toast("Ready — from now on everything works offline", 5000); }
+        else if (ev.state === "error") notice("Could not finish the one-time download — check your internet connection, then press Start (it continues where it stopped).", true);
+        break;
       case "state":
         if (ev.state === "loading") { $("status").textContent = "Starting…"; }
         break;
@@ -1142,6 +1146,7 @@
     $("transcript").innerHTML = `<p class="empty">Starting…</p>`;
     setState("running");
     $("status").textContent = "Starting…";
+    prepareModels();   // si quedó algo sin descargar, se retoma en segundo plano
     try {
       sendHints();
       await window.Native.invoke("start", { opts: { source: cfg.source, lang: nativeLang(), light: !!cfg.light } });
@@ -1558,13 +1563,15 @@
   renderCards();
   setState("idle");
   // Primer uso: descarga una sola vez los modelos de voz y traducción (con progreso). Después todo funciona sin internet.
-  window.Native.invoke("models_ready").then((ok) => {
-    if (ok) return;
-    notice("Setting up for first use — downloading the speech and translation engines (one time only)…");
-    window.Native.invoke("prepare_models", { light: !!cfg.light })
-      .then(() => { notice(""); toast("Ready — from now on everything works offline", 5000); })
-      .catch(() => notice("Could not finish the one-time download — check your internet connection and restart the app.", true));
-  }).catch(() => {});
+  // La descarga corre en el núcleo; aquí solo se muestra el avance y el resultado (evento "setup").
+  function prepareModels() {
+    window.Native.invoke("models_ready", { light: !!cfg.light }).then((ok) => {
+      if (ok) return;
+      notice("Setting up for first use — downloading the speech and translation engines (one time only)…");
+      window.Native.invoke("prepare_models", { light: !!cfg.light }).catch(() => {});
+    }).catch(() => {});
+  }
+  prepareModels();
   // Gancho mínimo para pruebas automáticas (no expone datos de llamadas).
   window.__inturp = { analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();

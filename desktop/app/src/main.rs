@@ -66,28 +66,16 @@ fn diagnostics(state: tauri::State<'_, AppState>) -> String {
     state.engine.diagnostics()
 }
 
-/// Descarga los modelos que falten (una sola vez). Se usa al abrir la app por primera vez.
+/// Descarga los modelos que falten (una sola vez), en segundo plano. Responde al instante;
+/// el avance y el final llegan como eventos (`progress` y `setup`).
 #[tauri::command]
-async fn prepare_models(state: tauri::State<'_, AppState>, light: bool) -> Res<()> {
-    let e = state.engine.clone();
-    tauri::async_runtime::spawn_blocking(move || {
-        let mut ids = vec![ModelId::Base, ModelId::Bergamot];
-        let gpu = inturp_core::asr::gpus().first().map(|g| g.vram_total_mb >= 3000).unwrap_or(false);
-        ids.push(if gpu && !light { ModelId::Turbo } else { ModelId::Small });
-        for id in ids {
-            if !models::is_present(id) {
-                e.download(id)?;
-            }
-        }
-        Ok(())
-    })
-    .await
-    .map_err(|e| e.to_string())?
+fn prepare_models(state: tauri::State<'_, AppState>, light: bool) {
+    state.engine.prepare_background(light);
 }
 
 #[tauri::command]
-fn models_ready() -> bool {
-    models::is_present(ModelId::Base) && models::is_present(ModelId::Bergamot)
+fn models_ready(light: Option<bool>) -> bool {
+    Engine::needed_models(light.unwrap_or(false)).into_iter().all(models::is_present)
 }
 
 #[derive(serde::Serialize)]

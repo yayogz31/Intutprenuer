@@ -71,8 +71,8 @@ fn main() {
                     }
                     "retranscribe" => Ok(serde_json::json!(eng.retranscribe(a["seg"].as_u64().unwrap_or(0), lang(&a["lang"])))),
                     "diagnostics" => Ok(serde_json::json!(eng.diagnostics())),
-                    "models_ready" => Ok(serde_json::json!(true)),
-                    "prepare_models" => Ok(serde_json::Value::Null),
+                    "models_ready" => Ok(serde_json::json!(Engine::needed_models(a["light"].as_bool().unwrap_or(false)).into_iter().all(inturp_core::models::is_present))),
+                    "prepare_models" => { eng.prepare_background(a["light"].as_bool().unwrap_or(false)); Ok(serde_json::Value::Null) }
                     "storage" => Ok(serde_json::json!({"app": 20_000_000, "models": 700_000_000, "config": 2048, "webview": 0, "folder": "(test)"})),
                     "cleanup" => Ok(serde_json::json!({"freed_mb": 0})),
                     "save_config" => { *saved.lock().unwrap() = a["data"].as_str().unwrap_or("{}").to_string(); Ok(serde_json::Value::Null) }

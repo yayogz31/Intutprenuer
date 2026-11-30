@@ -126,7 +126,7 @@ pub struct Progress {
 
 /// Descarga lo que falte de un modelo. Escribe en `tmp/` y solo mueve el archivo a su lugar
 /// cuando el SHA-256 coincide. Si se cancela o falla, borra lo descargado a medias.
-pub fn ensure(id: ModelId, cancel: &Arc<AtomicBool>, on_progress: &dyn Fn(Progress)) -> Result<(), String> {
+pub fn ensure(id: ModelId, cancel: &Arc<AtomicBool>, on_progress: &dyn Fn(Progress), on_log: &dyn Fn(&str)) -> Result<(), String> {
     // una descarga a la vez (el arranque y la preparación inicial pueden pedir el mismo modelo)
     static LOCK: std::sync::Mutex<()> = std::sync::Mutex::new(());
     let _guard = LOCK.lock().unwrap_or_else(|e| e.into_inner());
@@ -158,30 +158,75 @@ pub fn ensure(id: ModelId, cancel: &Arc<AtomicBool>, on_progress: &dyn Fn(Progre
             continue;
         }
         let part = tmp.join(format!("{}.part", f.rel.replace(['/', '\\'], "_")));
-        let res = (|| -> Result<(), String> {
-            let resp = agent.get(f.url).call().map_err(|e| format!("download failed: {e}"))?;
-            let mut body = resp.into_body();
-            let mut rd = body.as_reader();
-            let mut out = std::fs::File::create(&part).map_err(|e| format!("cannot write: {e}"))?;
-            let mut h = Sha256::new();
-            let mut buf = vec![0u8; 1 << 16];
-            let mut got: u64 = 0;
-            loop {
-                if cancel.load(Ordering::Relaxed) {
-                    return Err("cancelled".into());
+        let _ = std::fs::remove_file(&part);
+        // Reintentos: si la conexión se corta (red inestable, antivirus que inspecciona la descarga…),
+        // se sigue desde donde iba con una petición "Range" en lugar de empezar de cero.
+        let mut got: u64 = 0;
+        let mut h = Sha256::new();
+        let mut last_err = String::new();
+        let mut ok = false;
+        for attempt in 0..6u32 {
+            if cancel.load(Ordering::Relaxed) {
+                last_err = "cancelled".into();
+                break;
+            }
+            if attempt > 0 {
+                std::thread::sleep(std::time::Duration::from_secs((2 * attempt as u64).min(10)));
+            }
+            let r = (|| -> Result<bool, String> {
+                // solo pruebas: INTURP_TEST_MIRROR=http://127.0.0.1:PUERTO/ sirve los archivos desde un servidor local
+                let url = match std::env::var("INTURP_TEST_MIRROR") {
+                    Ok(m) if !m.is_empty() => format!("{m}{}", f.rel.rsplit('/').next().unwrap_or(f.rel)),
+                    _ => f.url.to_string(),
+                };
+                let mut req = agent.get(&url);
+                if got > 0 {
+                    req = req.header("Range", &format!("bytes={got}-"));
                 }
-                let n = rd.read(&mut buf).map_err(|e| format!("download interrupted: {e}"))?;
-                if n == 0 {
+                let resp = req.call().map_err(|e| format!("download failed: {e}"))?;
+                if got > 0 && resp.status().as_u16() != 206 {
+                    // el servidor no permite continuar: se empieza de nuevo
+                    got = 0;
+                    h = Sha256::new();
+                }
+                let mut out = std::fs::OpenOptions::new().create(true).write(true).append(got > 0).truncate(got == 0).open(&part).map_err(|e| format!("cannot write: {e}"))?;
+                let mut body = resp.into_body();
+                let mut rd = body.as_reader();
+                let mut buf = vec![0u8; 1 << 16];
+                loop {
+                    if cancel.load(Ordering::Relaxed) {
+                        return Err("cancelled".into());
+                    }
+                    let n = rd.read(&mut buf).map_err(|e| format!("download interrupted: {e}"))?;
+                    if n == 0 {
+                        break;
+                    }
+                    out.write_all(&buf[..n]).map_err(|e| format!("cannot write: {e}"))?;
+                    h.update(&buf[..n]);
+                    got += n as u64;
+                    report(done + got);
+                }
+                out.sync_all().ok();
+                Ok(got >= f.size)
+            })();
+            match r {
+                Ok(true) => {
+                    ok = true;
                     break;
                 }
-                out.write_all(&buf[..n]).map_err(|e| format!("cannot write: {e}"))?;
-                h.update(&buf[..n]);
-                got += n as u64;
-                report(done + got);
+                Ok(false) => last_err = format!("download ended early ({got} of {} bytes)", f.size),
+                Err(e) => last_err = e,
             }
-            out.sync_all().ok();
-            drop(out);
-            let hex: String = h.finalize().iter().map(|b| format!("{b:02x}")).collect();
+            if last_err == "cancelled" {
+                break;
+            }
+            on_log(&format!("download retry {} for {}: {}", attempt + 1, f.rel, last_err));
+        }
+        let res = (|| -> Result<(), String> {
+            if !ok {
+                return Err(last_err.clone());
+            }
+            let hex: String = std::mem::take(&mut h).finalize().iter().map(|b| format!("{b:02x}")).collect();
             if got != f.size || hex != f.sha256 {
                 return Err("the downloaded file is damaged (checksum mismatch)".into());
             }
@@ -190,6 +235,7 @@ pub fn ensure(id: ModelId, cancel: &Arc<AtomicBool>, on_progress: &dyn Fn(Progre
             }
             std::fs::rename(&part, &dest).map_err(|e| format!("cannot save: {e}"))?;
             done += f.size;
+            on_log(&format!("downloaded {} ({} MB, SHA-256 ok)", f.rel, f.size / 1_048_576));
             Ok(())
         })();
         if let Err(e) = res {

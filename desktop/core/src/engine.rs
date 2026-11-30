@@ -12,6 +12,7 @@
 use crate::asr::{self, Model, Options, Word, SR};
 use crate::audio::{self, Capture, Source, BLOCK};
 use crate::models::{self, ModelId};
+use crate::guard;
 use crate::text;
 use crate::vad::{Vad, VadEvent};
 use std::collections::VecDeque;
@@ -34,6 +35,9 @@ pub struct StartOptions {
     pub lang: LangMode,
     #[serde(default)]
     pub light: bool,
+    /// Dispositivos elegidos en Settings.
+    #[serde(default)]
+    pub devices: audio::DeviceChoice,
 }
 
 #[derive(Debug, Clone, serde::Serialize)]
@@ -45,7 +49,11 @@ pub enum Event {
     Refined { seg: u64, lang: &'static str, text: String, margin: f32, ms: u64, lat_ms: u64, model: String, forced: bool, skipped: bool, group_segs: Vec<u64> },
     Engine { fast: String, accurate: String, gpu: Option<String>, vram_mb: Option<u64> },
     Progress { label: String, pct: u32, done_mb: u64, total_mb: u64 },
+    /// Nivel del audio que entra (0–1), ~6 veces por segundo, para el medidor. No incluye el audio.
+    Level { level: f32 },
     Notice { level: &'static str, code: String, message: String },
+    /// Preparación inicial (descarga única de modelos): "running" | "done" | "error".
+    Setup { state: &'static str, message: String },
     Ended,
 }
 
@@ -97,6 +105,8 @@ struct Pipeline {
     /// Último texto inmediato de cada frase (respaldo si el final sale vacío).
     last_partial: Option<(u64, String, bool)>,
     phrase_end_at: Vec<(u64, Instant)>,
+    level_acc: f32,
+    level_n: u32,
 }
 
 impl Pipeline {
@@ -126,6 +136,8 @@ impl Pipeline {
             hints: Vec::new(),
             last_partial: None,
             phrase_end_at: Vec::new(),
+            level_acc: 0.0,
+            level_n: 0,
         }
     }
 }
@@ -181,6 +193,7 @@ struct Shared {
     diag: Mutex<VecDeque<String>>,
     shutdown: AtomicBool,
     cancel_dl: Arc<AtomicBool>,
+    preparing: AtomicBool,
     t0: Instant,
 }
 
@@ -202,6 +215,7 @@ impl Shared {
 pub struct Engine {
     sh: Arc<Shared>,
     capture: Mutex<Option<Capture>>,
+    devices: Mutex<audio::DeviceChoice>,
     paused_at: Mutex<Option<Instant>>,
     test_wav: Option<PathBuf>,
     realtime: bool,
@@ -229,6 +243,7 @@ impl Engine {
             diag: Mutex::new(VecDeque::new()),
             shutdown: AtomicBool::new(false),
             cancel_dl: Arc::new(AtomicBool::new(false)),
+            preparing: AtomicBool::new(false),
             t0: Instant::now(),
         });
         let removed = models::cleanup();
@@ -239,7 +254,7 @@ impl Engine {
         std::thread::Builder::new().name("asr-fast".into()).spawn(move || fast_worker(s1)).expect("hilo");
         let s2 = sh.clone();
         std::thread::Builder::new().name("asr-accurate".into()).spawn(move || acc_worker(s2)).expect("hilo");
-        let eng = Arc::new(Engine { sh, capture: Mutex::new(None), paused_at: Mutex::new(None), test_wav, realtime });
+        let eng = Arc::new(Engine { sh, capture: Mutex::new(None), devices: Mutex::new(audio::DeviceChoice::default()), paused_at: Mutex::new(None), test_wav, realtime });
         // libera la GPU tras unos minutos en Pausa
         let weak = Arc::downgrade(&eng);
         std::thread::Builder::new()
@@ -318,6 +333,7 @@ impl Engine {
         self.sh.gen.fetch_add(1, Ordering::SeqCst);
         self.sh.abort.store(false, Ordering::Relaxed);
         self.sh.light.store(o.light, Ordering::Relaxed);
+        *self.devices.lock().unwrap() = o.devices.clone();
         self.sh.gpu_released.store(false, Ordering::Relaxed);
         self.sh.ended.store(false, Ordering::Relaxed);
         {
@@ -354,12 +370,16 @@ impl Engine {
             audio::start_file(w, self.realtime, sink, Box::new(move || sh2.log("test file finished")))?
         } else {
             let sh2 = self.sh.clone();
-            audio::start(source, sink, Box::new(move |e| sh2.notice("error", &e, "The audio device stopped responding. Press Pause and Resume, or End and Start again.")))
+            let choice = self.devices.lock().unwrap().clone();
+            guard::mark(match source { Source::Mic => "opening the microphone", Source::System => "opening system audio", Source::Mix => "opening system audio and the microphone" });
+            let r = audio::start(source, &choice, sink, Box::new(move |e| sh2.notice("error", &e, "The audio device stopped responding. Press Pause and Resume, or End and Start again.")))
                 .map_err(|e| {
                     self.sh.running.store(false, Ordering::Relaxed);
                     (self.sh.emit)(Event::State { state: "idle" });
                     e
-                })?
+                });
+            guard::mark("call in progress");
+            r?
         };
         self.sh.log(format!("capture: {}", cap.description));
         *self.capture.lock().unwrap() = Some(cap);
@@ -423,6 +443,7 @@ impl Engine {
         self.sh.fast_cv.notify_all();
         self.sh.acc_cv.notify_all();
         self.sh.log("end: call content erased, models unloaded");
+        guard::clear();
         (self.sh.emit)(Event::Ended);
         (self.sh.emit)(Event::State { state: "idle" });
     }
@@ -464,6 +485,47 @@ impl Engine {
     /// Descarga un modelo con progreso (bloquea hasta terminar).
     pub fn download(&self, id: ModelId) -> Result<(), String> {
         download_with_progress(&self.sh, id)
+    }
+
+    /// Modelos que necesita este equipo: rápido, traducción y el preciso que corresponda (GPU o CPU).
+    pub fn needed_models(light: bool) -> Vec<ModelId> {
+        let gpu = asr::gpus().first().map(|g| g.vram_total_mb >= 3000).unwrap_or(false);
+        vec![ModelId::Base, ModelId::Bergamot, if gpu && !light { ModelId::Turbo } else { ModelId::Small }]
+    }
+
+    /// Preparación inicial en segundo plano: descarga lo que falte y avisa con eventos `setup`.
+    /// No deja ninguna llamada de la ventana esperando (las descargas pueden tardar minutos).
+    pub fn prepare_background(self: &Arc<Self>, light: bool) {
+        if self.sh.preparing.swap(true, Ordering::SeqCst) {
+            return; // ya está en curso
+        }
+        let me = self.clone();
+        std::thread::Builder::new()
+            .name("prepare".into())
+            .spawn(move || {
+                (me.sh.emit)(Event::Setup { state: "running", message: String::new() });
+                let mut err = None;
+                for id in Engine::needed_models(light) {
+                    if !models::is_present(id) {
+                        if let Err(e) = me.download(id) {
+                            err = Some(e);
+                            break;
+                        }
+                    }
+                }
+                me.sh.preparing.store(false, Ordering::SeqCst);
+                match err {
+                    None => {
+                        me.sh.log("setup: all models ready");
+                        (me.sh.emit)(Event::Setup { state: "done", message: String::new() });
+                    }
+                    Some(e) => {
+                        me.sh.log(format!("setup failed: {e}"));
+                        (me.sh.emit)(Event::Setup { state: "error", message: e });
+                    }
+                }
+            })
+            .expect("hilo");
     }
 
     pub fn cancel_downloads(&self) {
@@ -519,9 +581,10 @@ fn download_with_progress(sh: &Arc<Shared>, id: ModelId) -> Result<(), String> {
     let label = models::spec(id).label.to_string();
     sh.log(format!("download: {label}"));
     let emit = sh.emit.clone();
+    let shl = sh.clone();
     let r = models::ensure(id, &sh.cancel_dl, &|p| {
         emit(Event::Progress { label: label.clone(), pct: p.pct, done_mb: p.done / 1_048_576, total_mb: p.total / 1_048_576 });
-    });
+    }, &|m| shl.log(m));
     if let Err(e) = &r {
         sh.log(format!("download failed: {e}"));
     }
@@ -535,6 +598,15 @@ fn on_audio(sh: &Arc<Shared>, gen: u64, block: &[f32]) {
     }
     let mut b = block.to_vec();
     let mut p = sh.pipe.lock().unwrap();
+    let lvl = crate::vad::rms(&b);
+    p.level_acc = p.level_acc.max(lvl);
+    p.level_n += 1;
+    if p.level_n >= 8 {
+        let level = (p.level_acc * 6.0).min(1.0);
+        p.level_acc = 0.0;
+        p.level_n = 0;
+        (sh.emit)(Event::Level { level });
+    }
     let ev = p.vad.push(&mut b);
     p.clock += b.len() as u64;
     match ev {
@@ -739,10 +811,16 @@ fn fast_worker(sh: Arc<Shared>) {
         }
         BUSY.fetch_add(1, Ordering::SeqCst);
         let m = model.as_mut().unwrap();
-        if job.is_final {
-            run_fast_final(&sh, m, job, gen);
-        } else {
-            run_partial(&sh, m, job, gen);
+        let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            if job.is_final {
+                run_fast_final(&sh, m, job, gen);
+            } else {
+                run_partial(&sh, m, job, gen);
+            }
+        }));
+        if r.is_err() {
+            sh.log("fast engine: internal error, model reloaded");
+            model = None;
         }
         BUSY.fetch_sub(1, Ordering::SeqCst);
     }
@@ -1006,7 +1084,8 @@ fn acc_worker(sh: Arc<Shared>) {
                 let gen = sh.gen.load(Ordering::SeqCst);
                 sh.abort.store(false, Ordering::Relaxed);
                 let m = model.as_mut().unwrap();
-                let r = run_accurate(&sh, m, &j);
+                let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_accurate(&sh, m, &j)))
+                    .unwrap_or_else(|_| Err("internal error".into()));
                 if gen == sh.gen.load(Ordering::SeqCst) {
                     match r {
                         Ok(ev) => (sh.emit)(ev),
@@ -1046,11 +1125,27 @@ fn load_accurate(sh: &Arc<Shared>, gpu_failed: &mut bool) -> Option<Model> {
     if !sh.accq.lock().unwrap().want_loaded {
         return None;
     }
+    // Antes de cargar en la GPU dentro de la app, se prueba en un proceso aparte: si el driver o la
+    // tarjeta fallan, se cae ese proceso y no la app. El resultado se recuerda (no se repite cada llamada).
+    let mut flash = true;
+    if use_gpu && GPU_PROBE.load(Ordering::Relaxed) {
+        match gpu_check(sh, &gpus[0].name, id) {
+            Some(f) => flash = f,
+            None => {
+                *gpu_failed = true;
+                sh.notice("warn", "GPU_UNAVAILABLE", "The graphics card could not run the speech engine safely. Using the processor instead (a bit slower).");
+                return load_accurate(sh, gpu_failed);
+            }
+        }
+    }
     let before = asr::gpu_free_mb();
     let t = Instant::now();
     let threads = if use_gpu { 2 } else { threads_fast() };
+    if use_gpu {
+        guard::mark("loading the accuracy engine on the graphics card");
+    }
     let name = if use_gpu { format!("Whisper large-v3-turbo · GPU ({})", gpus[0].name) } else if force_turbo { "Whisper large-v3-turbo · CPU (test)".to_string() } else if light { "Whisper small · CPU (Light mode)".to_string() } else { "Whisper small · CPU".to_string() };
-    let r = Model::load(&models::main_file(id), use_gpu, threads, &name);
+    let r = Model::load_with(&models::main_file(id), use_gpu, flash || !use_gpu, threads, &name);
     let m = match r {
         Ok(m) if !m.gpu => Some(m),
         Ok(mut m) => {
@@ -1069,6 +1164,7 @@ fn load_accurate(sh: &Arc<Shared>, gpu_failed: &mut bool) -> Option<Model> {
             None
         }
     };
+    guard::mark("call in progress");
     match m {
         Some(m) => {
             let after = asr::gpu_free_mb();
@@ -1092,6 +1188,70 @@ fn load_accurate(sh: &Arc<Shared>, gpu_failed: &mut bool) -> Option<Model> {
             None
         }
     }
+}
+
+/// La app activa la prueba de GPU en proceso aparte (`Inturpreneur.exe --gpu-probe`).
+static GPU_PROBE: AtomicBool = AtomicBool::new(false);
+pub fn enable_gpu_probe() {
+    GPU_PROBE.store(true, Ordering::Relaxed);
+}
+
+/// Prueba la GPU en un proceso aparte. Devuelve `Some(flash_attention)` si funciona, `None` si no.
+fn gpu_check(sh: &Arc<Shared>, gpu_name: &str, id: ModelId) -> Option<bool> {
+    let key = format!("{gpu_name}|{id:?}|{}", env!("CARGO_PKG_VERSION"));
+    if let Some(v) = guard::config_get("_gpu") {
+        if v["key"].as_str() == Some(key.as_str()) {
+            sh.log(format!("gpu check (remembered): ok={} flash={}", v["ok"], v["flash"]));
+            return if v["ok"].as_bool() == Some(true) { Some(v["flash"].as_bool().unwrap_or(false)) } else { None };
+        }
+    }
+    let exe = std::env::current_exe().ok()?;
+    let model = models::main_file(id);
+    guard::mark("testing the graphics card");
+    let mut verdict = None;
+    let mut detail = String::new();
+    for flash in [true, false] {
+        let t = Instant::now();
+        let mut cmd = std::process::Command::new(&exe);
+        cmd.arg("--gpu-probe").arg(&model).arg(if flash { "1" } else { "0" }).stdout(std::process::Stdio::piped()).stderr(std::process::Stdio::null());
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            cmd.creation_flags(0x0800_0000); // sin ventana
+        }
+        let out = match cmd.spawn() {
+            Ok(mut child) => {
+                // la primera vez se compilan los programas de la GPU: puede tardar
+                let limit = Duration::from_secs(300);
+                loop {
+                    match child.try_wait() {
+                        Ok(Some(_)) => break child.wait_with_output().ok(),
+                        Ok(None) if t.elapsed() > limit => {
+                            let _ = child.kill();
+                            break None;
+                        }
+                        Ok(None) => std::thread::sleep(Duration::from_millis(200)),
+                        Err(_) => break None,
+                    }
+                }
+            }
+            Err(e) => {
+                detail = format!("cannot start probe: {e}");
+                None
+            }
+        };
+        let text = out.as_ref().map(|o| String::from_utf8_lossy(&o.stdout).to_string()).unwrap_or_default();
+        let code = out.as_ref().and_then(|o| o.status.code());
+        sh.log(format!("gpu check (flash attention {}): exit {:?} in {} ms — {}", if flash { "on" } else { "off" }, code, t.elapsed().as_millis(), text.trim()));
+        if code == Some(0) && text.contains("PROBE_OK") {
+            verdict = Some(flash);
+            break;
+        }
+        detail = format!("exit {code:?}");
+    }
+    guard::mark("call in progress");
+    guard::config_set("_gpu", serde_json::json!({ "key": key, "ok": verdict.is_some(), "flash": verdict.unwrap_or(false), "detail": detail }));
+    verdict
 }
 
 fn run_accurate(sh: &Arc<Shared>, m: &mut Model, j: &AccJob) -> Result<Event, String> {

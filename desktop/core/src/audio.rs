@@ -121,6 +121,8 @@ fn open(dev: &cpal::Device, loopback: bool, q: Queue, err_flag: Arc<AtomicBool>)
             dev.build_input_stream(
                 scfg.clone(),
                 move |data: &[$t], _: &cpal::InputCallbackInfo| {
+                    // un error aquí cerraría la app (este código lo llama Windows): se atrapa
+                    let _ = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
                     mono.clear();
                     for fr in data.chunks(ch) {
                         let s: f32 = fr.iter().map(|&x| $conv(x)).sum::<f32>() / ch as f32;
@@ -139,6 +141,7 @@ fn open(dev: &cpal::Device, loopback: bool, q: Queue, err_flag: Arc<AtomicBool>)
                             qq.drain(..n);
                         }
                     }
+                    }));
                 },
                 err_cb,
                 None,
@@ -157,26 +160,66 @@ fn open(dev: &cpal::Device, loopback: bool, q: Queue, err_flag: Arc<AtomicBool>)
     Ok(stream)
 }
 
+/// Dispositivos elegidos en Settings (`None` = automático).
+#[derive(Debug, Clone, Default, serde::Deserialize)]
+pub struct DeviceChoice {
+    /// Micrófono por nombre; `None` = el predeterminado de Windows.
+    #[serde(default)]
+    pub input: Option<String>,
+    /// Salida a escuchar por nombre; `None` = TODAS las salidas (bocinas, audífonos, headset de llamadas).
+    #[serde(default)]
+    pub output: Option<String>,
+}
+
 /// Empieza a capturar. `sink` recibe bloques de 20 ms a 16 kHz desde un hilo propio.
-pub fn start(source: Source, sink: Box<dyn FnMut(&[f32]) + Send>, on_error: Box<dyn Fn(String) + Send>) -> Result<Capture, String> {
+///
+/// Audio del sistema: se abre en modo loopback cada dispositivo de salida REAL (por su nombre). No se usa
+/// el "dispositivo predeterminado virtual" de Windows: con él la captura loopback no es confiable.
+/// Por defecto se escuchan todas las salidas a la vez, así se capta la llamada aunque vaya al headset
+/// de comunicaciones y no a las bocinas.
+pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) + Send>, on_error: Box<dyn Fn(String) + Send>) -> Result<Capture, String> {
     let host = cpal::default_host();
     let mut streams = Vec::new();
     let mut queues: Vec<Queue> = Vec::new();
     let mut desc = Vec::new();
     let err_flag = Arc::new(AtomicBool::new(false));
     if matches!(source, Source::Mic | Source::Mix) {
-        let dev = host.default_input_device().ok_or("MIC_NOT_FOUND")?;
+        let chosen = choice.input.as_ref().and_then(|n| host.input_devices().ok().and_then(|mut it| it.find(|d| &dev_name(d) == n)));
+        let dev = match chosen {
+            Some(d) => d,
+            None => host.default_input_device().ok_or("MIC_NOT_FOUND")?,
+        };
         let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
         streams.push(open(&dev, false, q.clone(), err_flag.clone()).map_err(|e| format!("MIC_FAILED: {e}"))?);
         desc.push(format!("Microphone: {}", dev_name(&dev)));
         queues.push(q);
     }
     if matches!(source, Source::System | Source::Mix) {
-        let dev = host.default_output_device().ok_or("OUTPUT_NOT_FOUND")?;
-        let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
-        streams.push(open(&dev, true, q.clone(), err_flag.clone()).map_err(|e| format!("LOOPBACK_FAILED: {e}"))?);
-        desc.push(format!("System audio: {}", dev_name(&dev)));
-        queues.push(q);
+        let outs: Vec<cpal::Device> = host.output_devices().map(|i| i.collect()).unwrap_or_default();
+        let outs: Vec<cpal::Device> = match &choice.output {
+            Some(n) => outs.into_iter().filter(|d| &dev_name(d) == n).collect(),
+            None => outs,
+        };
+        if outs.is_empty() {
+            return Err("OUTPUT_NOT_FOUND".into());
+        }
+        let mut errs = Vec::new();
+        let mut opened = 0;
+        for dev in &outs {
+            let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
+            match open(dev, true, q.clone(), err_flag.clone()) {
+                Ok(st) => {
+                    streams.push(st);
+                    desc.push(format!("System audio: {}", dev_name(dev)));
+                    queues.push(q);
+                    opened += 1;
+                }
+                Err(e) => errs.push(format!("{}: {e}", dev_name(dev))),
+            }
+        }
+        if opened == 0 {
+            return Err(format!("LOOPBACK_FAILED: {}", errs.join("; ")));
+        }
     }
     let stop = Arc::new(AtomicBool::new(false));
     let stop2 = stop.clone();

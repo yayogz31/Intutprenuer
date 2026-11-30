@@ -98,10 +98,14 @@ pub struct Options<'a> {
 
 impl Model {
     pub fn load(path: &std::path::Path, gpu: bool, threads: usize, name: &str) -> Result<Model, String> {
+        Model::load_with(path, gpu, true, threads, name)
+    }
+
+    pub fn load_with(path: &std::path::Path, gpu: bool, flash: bool, threads: usize, name: &str) -> Result<Model, String> {
         quiet();
         let mut cp = WhisperContextParameters::default();
         cp.use_gpu(gpu);
-        cp.flash_attn(true); // menos memoria (VRAM en la GPU, RAM en el procesador)
+        cp.flash_attn(flash); // menos memoria (VRAM en la GPU, RAM en el procesador)
         let p = path.to_str().ok_or("invalid model path")?;
         let ctx = WhisperContext::new_with_params(p, cp).map_err(|e| format!("could not load the model: {e:?}"))?;
         let state = ctx.create_state().map_err(|e| format!("could not start the model: {e:?}"))?;
