@@ -41,6 +41,7 @@
       <div class="ctl-group">
         <button id="btnVocab" class="btn ghost" title="Fix misheard words and set your preferred translations">Vocabulary</button>
         <span id="status" class="status idle">Idle</span>
+        <span id="level" class="level" title="Audio level — shows that sound is coming in" aria-label="Audio level"><i></i></span>
         <span id="timer" class="timer">00:00</span>
         <button id="btnSettings" class="btn ghost icon" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
       </div>
@@ -48,6 +49,7 @@
   </header>
 
   <div id="notice" class="notice" hidden></div>
+  <div id="updateBar" class="notice update-bar" hidden><span id="updateText"></span> <button id="btnUpdateNow" type="button" class="btn start tiny">Update now</button> <button id="btnUpdateLater" type="button" class="btn ghost tiny">Later</button></div>
 
   <main id="grid" class="grid t-assist">
     <div id="sideTabs" class="side-tabs">
@@ -160,9 +162,16 @@
       <p class="hint">Text appears instantly; a moment later the accuracy engine re-checks each sentence and corrects it (marked ✓). Everything runs on this computer.</p>
       <p id="engineInfo" class="hint">The speech engine starts when you press Start.</p>
       <label class="row"><input id="cfgLight" type="checkbox"> Light mode — smaller engine on the processor (use it while Blender or Unity is open)</label>
+      <label>System audio — what to listen to
+        <select id="selOutDev"><option value="">All speakers and headsets (recommended)</option></select>
+      </label>
+      <label>Microphone
+        <select id="selInDev"><option value="">Windows default</option></select>
+      </label>
       <div class="row">
         <button id="btnFreeGpu" type="button" class="btn ghost tiny" disabled title="Unload the accuracy engine from the graphics card now">Free GPU now</button>
         <button id="btnCopyDiag" type="button" class="btn ghost tiny">Copy diagnostics</button>
+        <button id="btnRetryGpu" type="button" class="btn ghost tiny" title="Use the graphics card again after it was switched off for safety">Try graphics card again</button>
       </div>
       <p class="hint">The graphics card is only used while someone is speaking during a call. It is released when you press End, or after 3 minutes in Pause.</p>
       <textarea id="diagText" class="diag-text" rows="6" readonly hidden></textarea>
@@ -171,6 +180,9 @@
       <h3>Storage</h3>
       <p id="storageInfo" class="hint"></p>
       <div class="row"><button id="btnCleanup" type="button" class="btn ghost tiny" title="Remove leftovers and unused models">Clean up</button></div>
+      <h3>Updates</h3>
+      <p id="versionInfo" class="hint"></p>
+      <div class="row"><button id="btnCheckUpdate" type="button" class="btn ghost tiny">Check for updates</button></div>
 
       <h3>Glossary</h3>
       <p class="hint">Import your vocabulary as CSV (term, translation, definition, domain) separated by comma, semicolon or tab. Domains: medical, legal, banking, insurance, general.</p>

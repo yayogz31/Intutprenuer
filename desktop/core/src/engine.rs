@@ -772,6 +772,7 @@ fn fast_worker(sh: Arc<Shared>) {
                     model = None;
                     sh.fast_loaded.store(false, Ordering::Relaxed);
                     sh.log("fast engine unloaded");
+                    crate::mem::release_free_memory();
                     q = sh.fastq.lock().unwrap();
                     continue;
                 }
@@ -1043,6 +1044,7 @@ fn acc_worker(sh: Arc<Shared>) {
                     drop(q);
                     let before = asr::gpu_free_mb();
                     model = None; // libera VRAM / RAM
+                    crate::mem::release_free_memory();
                     let after = asr::gpu_free_mb();
                     sh.log(format!("accuracy engine unloaded (VRAM free {:?} → {:?} MB)", before, after));
                     *sh.acc_name.lock().unwrap() = String::new();
@@ -1198,6 +1200,10 @@ pub fn enable_gpu_probe() {
 
 /// Prueba la GPU en un proceso aparte. Devuelve `Some(flash_attention)` si funciona, `None` si no.
 fn gpu_check(sh: &Arc<Shared>, gpu_name: &str, id: ModelId) -> Option<bool> {
+    if guard::config_get("_gpu_unsafe").and_then(|v| v.as_bool()) == Some(true) {
+        sh.log("gpu check: skipped (the app closed while using the graphics card last time; Settings → Try graphics card again)");
+        return None;
+    }
     let key = format!("{gpu_name}|{id:?}|{}", env!("CARGO_PKG_VERSION"));
     if let Some(v) = guard::config_get("_gpu") {
         if v["key"].as_str() == Some(key.as_str()) {

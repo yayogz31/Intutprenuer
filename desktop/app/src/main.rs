@@ -113,6 +113,71 @@ fn save_config(data: String) -> Res<()> {
     write_config(&data, None)
 }
 
+/// Dispositivos de audio para el selector de Settings.
+#[tauri::command]
+fn list_devices() -> inturp_core::audio::Devices {
+    inturp_core::audio::list_devices()
+}
+
+/// Vuelve a intentar usar la tarjeta gráfica (después de que una prueba falló o la app se cerró en la GPU).
+#[tauri::command]
+fn retry_gpu() {
+    inturp_core::guard::config_set("_gpu", serde_json::Value::Null);
+    inturp_core::guard::config_set("_gpu_unsafe", serde_json::Value::Bool(false));
+}
+
+/// ¿Hay una versión nueva en GitHub Releases? (solo consulta la lista pública de versiones)
+#[tauri::command]
+async fn check_update() -> Res<Option<inturp_core::update::UpdateInfo>> {
+    tauri::async_runtime::spawn_blocking(|| inturp_core::update::check(env!("CARGO_PKG_VERSION"))).await.map_err(|e| e.to_string())?
+}
+
+/// Descarga la actualización (con progreso), la verifica, abre el instalador en modo "actualizar"
+/// (conserva modelos, vocabulario y configuración; vuelve a abrir la app) y cierra la app.
+#[tauri::command]
+fn install_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, info: serde_json::Value) -> Res<()> {
+    if state.engine.is_running() {
+        return Err("Finish the call before updating.".into());
+    }
+    let info = inturp_core::update::UpdateInfo {
+        version: info["version"].as_str().unwrap_or("").into(),
+        url: info["url"].as_str().unwrap_or("").into(),
+        name: info["name"].as_str().unwrap_or("setup.exe").into(),
+        size: info["size"].as_u64().unwrap_or(0),
+        sha256: info["sha256"].as_str().map(String::from),
+        notes: String::new(),
+    };
+    // solo instaladores de este mismo repositorio
+    if !info.url.starts_with("https://github.com/yayogz31/Intutprenuer/releases/download/") || !info.name.ends_with("-setup.exe") || info.name.contains(['/', '\\']) {
+        return Err("invalid update".into());
+    }
+    std::thread::spawn(move || {
+        let h = app.clone();
+        let r = inturp_core::update::download(&info, &|pct| {
+            let _ = h.emit("update", serde_json::json!({ "state": "downloading", "pct": pct }));
+        });
+        match r {
+            Ok(path) => {
+                let _ = app.emit("update", serde_json::json!({ "state": "installing" }));
+                let ok = std::process::Command::new(&path).args(["/P", "/UPDATE", "/R"]).spawn().is_ok();
+                if ok {
+                    std::thread::sleep(std::time::Duration::from_millis(800));
+                    if let Some(st) = app.try_state::<AppState>() {
+                        st.engine.shutdown();
+                    }
+                    app.exit(0);
+                } else {
+                    let _ = app.emit("update", serde_json::json!({ "state": "error", "message": "could not start the installer" }));
+                }
+            }
+            Err(e) => {
+                let _ = app.emit("update", serde_json::json!({ "state": "error", "message": e }));
+            }
+        }
+    });
+    Ok(())
+}
+
 // ───────────── Configuración (un solo archivo) ─────────────
 
 const CONFIG_KEYS: &[&str] = &["inturp.cfg", "inturp.fixes", "inturp.myterms", "inturp.cards", "inturp.cardOverrides", "inturp.gloss", "inturp.lastEs"];
@@ -272,31 +337,50 @@ fn main() {
     if args.len() >= 4 && args[1] == "--smoke" {
         std::process::exit(smoke(&args[2], &args[3]));
     }
+    if args.len() >= 4 && args[1] == "--gpu-probe" {
+        std::process::exit(gpu_probe(&args[2], &args[3] == "1"));
+    }
+    if args.len() >= 2 && args[1] == "--check-update" {
+        // solo pruebas (CI): consulta la lista de versiones y la imprime
+        println!("{:?}", inturp_core::update::check(env!("CARGO_PKG_VERSION")));
+        return;
+    }
+    // una sola ventana: si ya está abierta, se trae al frente y esta copia se cierra
+    if single_instance::already_running() {
+        single_instance::focus_existing();
+        return;
+    }
     let _ = std::fs::create_dir_all(paths::home());
+    // ¿la sesión anterior se cerró de golpe? (marca de etapa; nunca contiene datos de la llamada)
+    let last_stage = inturp_core::guard::take_previous().filter(|s| s != "idle");
+    if let Some(st) = &last_stage {
+        if st.contains("graphics card") {
+            // modo seguro: no volver a usar la GPU hasta que el usuario lo pida en Settings
+            inturp_core::guard::config_set("_gpu_unsafe", serde_json::Value::Bool(true));
+        }
+    }
     clean_webview_cache();
+    clean_update_leftovers();
 
     tauri::Builder::default()
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
-            if let Some(w) = app.get_webview_window("main") {
-                let _ = w.unminimize();
-                let _ = w.set_focus();
-            }
-        }))
         .register_uri_scheme_protocol("models", |_ctx, req| serve_model(&req))
         .invoke_handler(tauri::generate_handler![
-            start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, diagnostics, prepare_models, models_ready, storage, cleanup, save_config
+            start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, diagnostics, prepare_models, models_ready, storage, cleanup, save_config,
+            list_devices, retry_gpu, check_update, install_update
         ])
-        .setup(|app| {
+        .setup(move |app| {
             let handle = app.handle().clone();
             let engine = Engine::new(Arc::new(move |e: Event| {
                 let _ = handle.emit("core", e);
             }), std::env::var_os("INTURP_TEST_WAV").map(Into::into), true);
             app.manage(AppState { engine });
+            inturp_core::engine::enable_gpu_probe();
 
             let mut cfg = read_config();
             let win = cfg.remove("_window");
+            cfg.retain(|k, _| !k.starts_with('_'));
             let models_base = if cfg!(windows) { "http://models.localhost/" } else { "models://localhost/" };
-            let boot = serde_json::json!({ "cfg": cfg, "modelsBase": models_base, "version": env!("CARGO_PKG_VERSION") });
+            let boot = serde_json::json!({ "cfg": cfg, "modelsBase": models_base, "version": env!("CARGO_PKG_VERSION"), "lastStage": last_stage });
             let init = format!("window.__INTURP_BOOT = {};", boot);
 
             let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -348,6 +432,98 @@ fn main() {
         .run(|_app, ev| {
             if let tauri::RunEvent::Exit = ev {
                 clean_webview_cache();
+                inturp_core::guard::clear();
             }
         });
+}
+
+/// Prueba de la tarjeta gráfica en un proceso aparte (la llama el núcleo antes de usar la GPU).
+/// Si el driver falla, se cierra este proceso y no la app. Imprime "PROBE_OK vram=<MB>".
+fn gpu_probe(model: &str, flash: bool) -> i32 {
+    let before = inturp_core::asr::gpu_free_mb();
+    let mut m = match inturp_core::asr::Model::load_with(std::path::Path::new(model), true, flash, 2, "probe") {
+        Ok(m) => m,
+        Err(e) => {
+            println!("PROBE_FAIL load: {e}");
+            return 2;
+        }
+    };
+    // 2 s con un tono suave: obliga a correr el codificador y el decodificador en la GPU
+    let audio: Vec<f32> = (0..32_000).map(|i| ((i as f32) * 0.05).sin() * 0.02).collect();
+    let opts = inturp_core::asr::Options { lang: "en", prompt: "", short_ctx: false, beam: true, abort: None };
+    match m.transcribe(&audio, &opts) {
+        Ok(_) => {
+            let after = inturp_core::asr::gpu_free_mb();
+            let vram = match (before, after) {
+                (Some(b), Some(a)) if b > a => b - a,
+                _ => 0,
+            };
+            println!("PROBE_OK vram={vram}");
+            0
+        }
+        Err(e) => {
+            println!("PROBE_FAIL run: {e}");
+            3
+        }
+    }
+}
+
+/// Restos de actualizaciones: el instalador descargado (carpeta tmp de la app) y la copia temporal que el
+/// desinstalador de NSIS deja en %TEMP% (~nsuX.tmp) al actualizar. Solo se borran copias de NUESTRO desinstalador.
+fn clean_update_leftovers() {
+    let _ = std::fs::remove_dir_all(paths::tmp_dir().join("update"));
+    #[cfg(windows)]
+    if let Ok(temp) = std::env::var("TEMP") {
+        if let Ok(rd) = std::fs::read_dir(&temp) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                if !(name.starts_with("~nsu") && name.ends_with(".tmp")) || !e.path().is_dir() {
+                    continue;
+                }
+                let files: Vec<_> = std::fs::read_dir(e.path()).map(|r| r.flatten().collect()).unwrap_or_default();
+                let ours = !files.is_empty()
+                    && files.iter().all(|f| {
+                        let b = std::fs::read(f.path()).unwrap_or_default();
+                        let utf16: Vec<u8> = "Inturpreneur".encode_utf16().flat_map(|c| c.to_le_bytes()).collect();
+                        b.len() < 4_000_000 && (b.windows(12).any(|w| w == b"Inturpreneur") || b.windows(utf16.len()).any(|w| w == utf16.as_slice()))
+                    });
+                if ours {
+                    let _ = std::fs::remove_dir_all(e.path());
+                }
+            }
+        }
+    }
+}
+
+/// Una sola ventana de la app (candado de Windows con nombre).
+mod single_instance {
+    #[cfg(windows)]
+    pub fn already_running() -> bool {
+        use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+        use windows_sys::Win32::System::Threading::CreateMutexW;
+        let name: Vec<u16> = "Local\\Inturpreneur.SingleInstance\0".encode_utf16().collect();
+        unsafe {
+            let h = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
+            // el candado se queda abierto mientras viva el proceso
+            !h.is_null() && GetLastError() == ERROR_ALREADY_EXISTS
+        }
+    }
+    #[cfg(windows)]
+    pub fn focus_existing() {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE};
+        let title: Vec<u16> = "Inturpreneur\0".encode_utf16().collect();
+        unsafe {
+            let w = FindWindowW(std::ptr::null(), title.as_ptr());
+            if !w.is_null() {
+                ShowWindow(w, SW_RESTORE);
+                SetForegroundWindow(w);
+            }
+        }
+    }
+    #[cfg(not(windows))]
+    pub fn already_running() -> bool {
+        false
+    }
+    #[cfg(not(windows))]
+    pub fn focus_existing() {}
 }

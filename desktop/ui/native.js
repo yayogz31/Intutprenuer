@@ -25,8 +25,8 @@
     available: !!(T && T.core),
     version: boot.version || "",
     invoke,
-    listen(fn) {
-      if (T && T.event) T.event.listen("core", (e) => fn(e.payload));
+    listen(fn, name) {
+      if (T && T.event) T.event.listen(name || "core", (e) => fn(e.payload));
     },
     /** URL de un archivo de la carpeta de modelos (solo lectura, servido por la app). */
     modelUrl(path) {

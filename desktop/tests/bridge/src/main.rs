@@ -77,6 +77,10 @@ fn main() {
                     "cleanup" => Ok(serde_json::json!({"freed_mb": 0})),
                     "save_config" => { *saved.lock().unwrap() = a["data"].as_str().unwrap_or("{}").to_string(); Ok(serde_json::Value::Null) }
                     "test_saved_config" => Ok(serde_json::json!(*saved.lock().unwrap())),
+                    "list_devices" => Ok(serde_json::to_value(inturp_core::audio::list_devices()).unwrap()),
+                    "retry_gpu" => Ok(serde_json::Value::Null),
+                    "check_update" => Ok(serde_json::Value::Null),
+                    "install_update" => Err("not available in tests".into()),
                     "test_rss" => Ok(serde_json::json!(inturp_core::mem::rss_mb())),
                     _ => Err(format!("unknown command {cmd}")),
                 };

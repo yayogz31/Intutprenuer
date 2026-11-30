@@ -1057,6 +1057,7 @@
 
   function setState(s) {
     state = s;
+    if (s !== "running" && $("level")) $("level").firstElementChild.style.width = "0%";
     const st = $("status");
     st.className = "status " + ({ idle: "idle", running: "run", paused: "paused" }[s]);
     st.textContent = { idle: "Idle", running: "Listening", paused: "Paused" }[s];
@@ -1078,8 +1079,8 @@
   const ERRORS = {
     MIC_NOT_FOUND: "Microphone not found — connect one or choose “System audio” as the source.",
     MIC_FAILED: "The microphone could not be opened — check Windows privacy settings (Microphone access) and try again.",
-    OUTPUT_NOT_FOUND: "No speakers or headphones found — the app listens to the audio that plays on them.",
-    LOOPBACK_FAILED: "System audio could not be captured — choose “Microphone” as the source, or restart the app.",
+    OUTPUT_NOT_FOUND: "No speakers or headphones found — connect them, or choose another device in Settings → System audio.",
+    LOOPBACK_FAILED: "System audio could not be captured — choose another device in Settings → System audio, or use “Microphone”.",
     AUDIO_DEVICE_LOST: "The audio device stopped responding — press Pause and Resume.",
   };
   function friendly(err) {
@@ -1102,6 +1103,23 @@
     if (key === hintsKey) return;
     hintsKey = key;
     window.Native.invoke("set_hints", { terms: out }).catch(() => {});
+  }
+  // ── Actualizaciones (GitHub Releases): al abrir la app y con "Check for updates"; se instalan solo si aceptas ──
+  let pendingUpdate = null;
+  async function checkUpdate(manual) {
+    try {
+      const u = await window.Native.invoke("check_update");
+      if (!u) { if (manual) toast("You have the latest version", 3000); return; }
+      pendingUpdate = u;
+      $("updateText").textContent = `Update available — Inturpreneur ${u.version} (${Math.max(1, Math.round(u.size / 1048576))} MB). Your models, vocabulary and settings are kept.`;
+      $("btnUpdateNow").disabled = false; $("btnUpdateLater").disabled = false;
+      $("updateBar").hidden = false;
+    } catch (e) { if (manual) toast("Could not check for updates — check your internet connection", 4000); }
+  }
+  function onUpdate(ev) {
+    if (ev.state === "downloading") $("updateText").textContent = `Downloading the update… ${ev.pct}%`;
+    else if (ev.state === "installing") $("updateText").textContent = "Installing — the app will restart in a moment…";
+    else if (ev.state === "error") { $("updateText").textContent = "Could not update — " + ev.message; $("btnUpdateNow").disabled = false; $("btnUpdateLater").disabled = false; }
   }
   function onCore(ev) {
     switch (ev.type) {
@@ -1126,6 +1144,11 @@
         if (ev.level === "error") notice(ERRORS[ev.code] || ev.message, true);
         else { toast(ev.message, 6000); }
         break;
+      case "level": {
+        const bar = $("level").firstElementChild;
+        bar.style.width = (state === "running" ? Math.round(Math.min(1, ev.level) * 100) : 0) + "%";
+        break;
+      }
       case "setup":
         if (ev.state === "done") { notice(""); toast("Ready — from now on everything works offline", 5000); }
         else if (ev.state === "error") notice("Could not finish the one-time download — check your internet connection, then press Start (it continues where it stopped).", true);
@@ -1149,7 +1172,7 @@
     prepareModels();   // si quedó algo sin descargar, se retoma en segundo plano
     try {
       sendHints();
-      await window.Native.invoke("start", { opts: { source: cfg.source, lang: nativeLang(), light: !!cfg.light } });
+      await window.Native.invoke("start", { opts: { source: cfg.source, lang: nativeLang(), light: !!cfg.light, devices: { input: cfg.inDev || null, output: cfg.outDev || null } } });
     } catch (err) {
       session = null; setState("idle");
       $("transcript").innerHTML = `<p class="empty">Press <b>Start</b> to begin. Nothing is saved: everything is erased when the call ends.</p>`;
@@ -1467,6 +1490,30 @@
       box.focus(); box.select();
       copy(info);
     };
+    // dispositivos de audio
+    const fillDevices = async () => {
+      try {
+        const d = await window.Native.invoke("list_devices");
+        const opt = (v, t) => `<option value="${esc(v)}">${esc(t)}</option>`;
+        $("selOutDev").innerHTML = opt("", "All speakers and headsets (recommended)") + d.outputs.map((n) => opt(n, n + (n === d.default_output ? " (default)" : ""))).join("");
+        $("selInDev").innerHTML = opt("", "Windows default" + (d.default_input ? " — " + d.default_input : "")) + d.inputs.map((n) => opt(n, n)).join("");
+        $("selOutDev").value = cfg.outDev || ""; $("selInDev").value = cfg.inDev || "";
+      } catch { /* sin audio */ }
+    };
+    $("selOutDev").onchange = (e) => { cfg.outDev = e.target.value; saveCfg(); };
+    $("selInDev").onchange = (e) => { cfg.inDev = e.target.value; saveCfg(); };
+    $("btnSettings").addEventListener("click", fillDevices);
+    $("btnRetryGpu").onclick = () => { window.Native.invoke("retry_gpu").then(() => toast("The graphics card will be tested again on the next call", 4000)).catch(() => {}); };
+    $("versionInfo").textContent = `Inturpreneur ${window.Native.version || ""} — updates are only installed when you choose.`;
+    $("btnCheckUpdate").onclick = () => checkUpdate(true);
+    $("btnUpdateLater").onclick = () => { $("updateBar").hidden = true; };
+    $("btnUpdateNow").onclick = () => {
+      if (!pendingUpdate) return;
+      if (state !== "idle") { toast("Finish the call before updating", 4000); return; }
+      $("btnUpdateNow").disabled = true; $("btnUpdateLater").disabled = true;
+      $("updateText").textContent = "Downloading the update…";
+      window.Native.invoke("install_update", { info: pendingUpdate }).catch((e) => { $("updateText").textContent = "Could not update — " + e; $("btnUpdateNow").disabled = false; $("btnUpdateLater").disabled = false; });
+    };
     $("cfgLight").checked = !!cfg.light;
     $("cfgLight").onchange = (e) => { cfg.light = e.target.checked; saveCfg(); toast(cfg.light ? "Light mode: applies from the next call" : "Full accuracy: applies from the next call", 3500); };
     $("btnFreeGpu").onclick = () => { window.Native.invoke("free_gpu").then(() => toast("Graphics card released — the call continues with the fast engine", 4000)).catch(() => {}); };
@@ -1572,6 +1619,15 @@
     }).catch(() => {});
   }
   prepareModels();
+  window.Native.listen(onUpdate, "update");
+  setTimeout(() => checkUpdate(false), 4000);   // una vez al abrir; nunca en segundo plano
+  // ¿la sesión anterior se cerró de golpe? (solo se sabe la etapa, nunca el contenido)
+  const lastStage = (window.__INTURP_BOOT || {}).lastStage;
+  if (lastStage) notice(/graphics card/.test(lastStage)
+    ? "The app closed unexpectedly last time while using the graphics card. For safety it now uses the processor. You can try the graphics card again in Settings."
+    : /audio|microphone/.test(lastStage)
+      ? `The app closed unexpectedly last time while ${lastStage}. Try another device in Settings → System audio, or choose “Microphone”.`
+      : `The app closed unexpectedly last time (${lastStage}). If it happens again, open Settings → Copy diagnostics and send it.`, true);
   // Gancho mínimo para pruebas automáticas (no expone datos de llamadas).
   window.__inturp = { analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();

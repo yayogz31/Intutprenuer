@@ -306,3 +306,9 @@ button.fix:hover { color: var(--tx); border-color: var(--acc); }
 .lookup .tr { color: var(--acc); }
 .lookup .lk-l { font-size: 10px; font-weight: 700; color: var(--mut); border: 1px solid var(--line2); border-radius: 4px; padding: 0 4px; }
 .lookup .btn { margin-left: auto; }
+
+/* medidor de nivel de audio y barra de actualización (app de escritorio) */
+.level { display: inline-block; width: 46px; height: 6px; border-radius: 99px; background: var(--line2); overflow: hidden; vertical-align: middle; }
+.level i { display: block; height: 100%; width: 0; background: var(--ok); border-radius: 99px; transition: width .12s linear; }
+.update-bar { display: flex; align-items: center; gap: 10px; }
+.update-bar[hidden] { display: none; }
