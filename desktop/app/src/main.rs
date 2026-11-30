@@ -195,7 +195,11 @@ fn test_report(app: tauri::AppHandle, data: String) -> Res<()> {
 /// Abre el instalador descargado en modo actualización: barra de progreso sin preguntas (/P), conserva
 /// modelos y configuración (/UPDATE) y vuelve a abrir la app al terminar (/R).
 fn launch_installer(path: &std::path::Path) -> bool {
-    std::process::Command::new(path).args(["/P", "/UPDATE", "/R"]).spawn().is_ok()
+    // marca de tiempo para medir la actualización (la lee la versión nueva al abrir y la borra)
+    let stamp = format!("{} {}", std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0), env!("CARGO_PKG_VERSION"));
+    let _ = std::fs::write(paths::tmp_dir().join("update").join("started.txt"), stamp);
+    // /INTURPOPEN: el instalador abre la app al terminar con un Exec normal (installer-hooks.nsh), en vez de /R
+    std::process::Command::new(path).args(["/P", "/UPDATE", "/INTURPOPEN"]).spawn().is_ok()
 }
 
 // ───────────── Configuración (un solo archivo) ─────────────
@@ -417,6 +421,9 @@ fn main() {
             let engine = Engine::new(Arc::new(move |e: Event| {
                 let _ = handle.emit("core", e);
             }), std::env::var_os("INTURP_TEST_WAV").map(Into::into), true);
+            if let Some(n) = UPDATE_NOTE.lock().unwrap().take() {
+                engine.note(n);
+            }
             app.manage(AppState { engine });
             inturp_core::engine::enable_gpu_probe();
 
@@ -567,7 +574,16 @@ fn gpu_probe(model: &str, flash: bool) -> i32 {
 
 /// Restos de actualizaciones: el instalador descargado (carpeta tmp de la app) y la copia temporal que el
 /// desinstalador de NSIS deja en %TEMP% (~nsuX.tmp) al actualizar. Solo se borran copias de NUESTRO desinstalador.
+/// Lo que tardó la última actualización (para el diagnóstico), leído antes de borrar sus restos.
+static UPDATE_NOTE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+
 fn clean_update_leftovers() {
+    if let Ok(t) = std::fs::read_to_string(paths::tmp_dir().join("update").join("started.txt")) {
+        let mut it = t.split_whitespace();
+        let (start, from) = (it.next().and_then(|x| x.parse::<u64>().ok()).unwrap_or(0), it.next().unwrap_or("?").to_string());
+        let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+        *UPDATE_NOTE.lock().unwrap() = Some(format!("updated from {from} to {} in {} s (installer + restart)", env!("CARGO_PKG_VERSION"), now.saturating_sub(start)));
+    }
     let _ = std::fs::remove_dir_all(paths::tmp_dir().join("update"));
     #[cfg(windows)]
     if let Ok(temp) = std::env::var("TEMP") {

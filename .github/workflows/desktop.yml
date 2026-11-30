@@ -183,7 +183,8 @@ jobs:
           while ((Get-Process -Name $setupName -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
           if (Get-Process -Name $setupName -ErrorAction SilentlyContinue) { throw "El instalador se quedó esperando (¿mostró un aviso?)" }
           Start-Sleep -Seconds 3
-          # la app que el instalador volvió a abrir (/R): se cierra como lo haría el usuario
+          # el instalador debe volver a abrir la app (/INTURPOPEN); se cierra como lo haría el usuario
+          if (@(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue).Count -lt 1) { throw "Al terminar la actualización, el instalador no volvió a abrir la app" }
           foreach ($p in @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(15000)) { $p.Kill(); Start-Sleep 2; Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue } }
           if (-not (Test-Path $marker)) { throw "El instalador cerró la app a la fuerza en vez de esperar a que se cerrara" }
           $t1 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
@@ -242,7 +243,7 @@ jobs:
           Copy-Item $out smoke.json
           if ($p.ExitCode -ne 0 -or $r.finals -lt 1) { throw "La prueba de humo falló" }
           # velocidad: el texto de cada frase debe salir rápido (en Linux ~0.5 s; sin /O2 eran ~10 s)
-          $fast = [regex]::Matches($r.diagnostics, "final: [\d.]+s audio, (\d+) ms \(fast\)") | ForEach-Object { [int]$_.Groups[1].Value }
+          $fast = [regex]::Matches($r.diagnostics, "final: [\d.]+s audio, (\d+) ms \(fast") | ForEach-Object { [int]$_.Groups[1].Value }
           $avg = ($fast | Measure-Object -Average).Average
           "Modelo rápido: $([math]::Round($avg)) ms por frase en promedio ($($fast -join ', ') ms)"
           if ($avg -gt 3000) { throw "El reconocimiento es demasiado lento en Windows ($([math]::Round($avg)) ms por frase)" }

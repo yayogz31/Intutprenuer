@@ -24,6 +24,17 @@ Var InturpWait
   ${EndIf}
 !macroend
 
+; Al terminar una actualización pedida desde la app (/INTURPOPEN), se abre la versión nueva con un Exec normal
+; (la instalación es por usuario, sin permisos de administrador). No se usa /R: su forma de reabrir la app
+; a través del Explorador puede dejar la ventana del instalador trabada.
+!macro NSIS_HOOK_POSTINSTALL
+  ClearErrors
+  ${GetOptions} $CMDLINE "/INTURPOPEN" $0
+  ${IfNot} ${Errors}
+    Exec '"$INSTDIR\${MAINBINARYNAME}.exe"'
+  ${EndIf}
+!macroend
+
 ; Limpieza total al desinstalar (nunca durante una actualización).
 ; Todo lo de la app vive en la carpeta de instalación: modelos, caché de la ventana y configuración.
 !macro NSIS_HOOK_POSTUNINSTALL

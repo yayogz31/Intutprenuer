@@ -72,6 +72,9 @@ const PRE_ROLL: usize = SR * 3 / 10; // 300 ms antes del inicio de la voz
 const PARTIAL_EVERY: usize = SR * 35 / 100; // texto inmediato cada 0.35 s de audio nuevo
 // habla continua (sin pausas): la frase se cierra a los 7 s en el punto más bajo; la fila sigue unida
 const MAX_PHRASE: usize = SR * 7;
+/// El texto inmediato sirve como final si le faltan como máximo 0.45 s del final de la frase. La frase se
+/// cierra tras 0.6 s de silencio, así que ese texto ya se calculó con la voz completa.
+const REUSE_TAIL: usize = SR * 45 / 100;
 const JOIN_GAP: u64 = (SR as u64 * 16) / 10; // pausas < 1.6 s: misma fila
 const HISTORY: usize = 30; // audio de las últimas 30 frases (para corregir idioma)
 const PAUSE_UNLOAD: Duration = Duration::from_secs(180); // en Pausa, libera la GPU tras 3 min
@@ -107,6 +110,9 @@ struct Pipeline {
     hints: Vec<String>,
     /// Último texto inmediato de cada frase (respaldo si el final sale vacío).
     last_partial: Option<(u64, String, bool)>,
+    /// Último texto inmediato completo (frase, muestras de audio, inglés, resultado): si ya cubría toda la
+    /// frase, el final lo reutiliza en vez de volver a transcribir (el texto final sale al instante).
+    last_partial_tr: Option<(u64, usize, bool, crate::asr::Transcript)>,
     phrase_end_at: Vec<(u64, Instant)>,
     level_acc: f32,
     level_n: u32,
@@ -139,6 +145,7 @@ impl Pipeline {
             recent: VecDeque::new(),
             hints: Vec::new(),
             last_partial: None,
+            last_partial_tr: None,
             phrase_end_at: Vec::new(),
             level_acc: 0.0,
             level_n: 0,
@@ -228,6 +235,10 @@ pub struct Engine {
 }
 
 impl Engine {
+    /// Agrega una línea al diagnóstico en memoria (nunca contiene texto de la llamada).
+    pub fn note(&self, s: impl Into<String>) {
+        self.sh.log(s);
+    }
     /// `test_wav`: solo para pruebas — reemplaza la captura por un archivo WAV.
     pub fn new(emit: Emit, test_wav: Option<PathBuf>, realtime: bool) -> Arc<Engine> {
         let sh = Arc::new(Shared {
@@ -897,13 +908,20 @@ fn run_partial(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     if gen != sh.gen.load(Ordering::SeqCst) {
         return;
     }
-    // si la frase ya se cerró, el parcial ya no sirve
-    let still = { let p = sh.pipe.lock().unwrap(); p.seg + 1 == job.seg && p.vad.speaking };
-    if let (Ok(t), true) = (r, still) {
+    // si la frase ya se cerró mientras se calculaba, no se muestra, pero el final todavía puede usarlo
+    // (el modelo rápido procesa el final justo después)
+    let (still, closed_now) = { let p = sh.pipe.lock().unwrap(); (p.seg + 1 == job.seg && p.vad.speaking, p.seg == job.seg) };
+    if let Ok(t) = r {
         let text = text::clean(&t.text);
-        if !text.is_empty() && !text::garbage(&text, secs) {
-            sh.pipe.lock().unwrap().last_partial = Some((job.seg, text.clone(), en));
-            (sh.emit)(Event::Partial { seg: job.seg, lang: lang_str(en), text });
+        if !text.is_empty() && !text::garbage(&text, secs) && (still || closed_now) {
+            {
+                let mut p = sh.pipe.lock().unwrap();
+                p.last_partial = Some((job.seg, text.clone(), en));
+                p.last_partial_tr = Some((job.seg, job.audio.len(), en, t.clone()));
+            }
+            if still {
+                (sh.emit)(Event::Partial { seg: job.seg, lang: lang_str(en), text });
+            }
         }
     }
 }
@@ -933,8 +951,22 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         },
     };
     let t = Instant::now();
+    // ¿el último texto inmediato ya incluía toda la frase? (se calculó durante el silencio final, sobre casi el
+    // mismo audio y con el mismo modelo): se usa tal cual y el final sale al instante. Nunca si el audio del
+    // texto inmediato es más largo que la frase (frase cortada a la mitad: tendría palabras de la siguiente).
+    let reuse_tr = {
+        let mut p = sh.pipe.lock().unwrap();
+        match p.last_partial_tr.take() {
+            Some((s, len, pen, tr)) if s == job.seg && pen == en && len <= job.audio.len() && len + REUSE_TAIL >= job.audio.len() => Some(tr),
+            _ => None,
+        }
+    };
+    let reused = reuse_tr.is_some();
     // sin contexto: con el modelo rápido, un initial_prompt corta las frases (probado); los términos van al preciso
-    let r = m.transcribe(&job.audio, &Options { lang: lang_str(en), prompt: "", short_ctx: true, beam: false, abort: None });
+    let r = match reuse_tr {
+        Some(tr) => Ok(tr),
+        None => m.transcribe(&job.audio, &Options { lang: lang_str(en), prompt: "", short_ctx: true, beam: false, abort: None }),
+    };
     if gen != sh.gen.load(Ordering::SeqCst) {
         return;
     }
@@ -1013,7 +1045,7 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     };
     let lat = ended_at.map(|t| t.elapsed().as_millis() as u64).unwrap_or(0);
     lat_add(1, t.elapsed().as_millis() as u64);
-    sh.log(format!("seg {} final: {:.1}s audio, {} ms (fast), lang {} margin {:.1}", job.seg, secs, t.elapsed().as_millis(), lang_str(en), margin));
+    sh.log(format!("seg {} final: {:.1}s audio, {} ms (fast{}), lang {} margin {:.1}", job.seg, secs, t.elapsed().as_millis(), if reused { ", from immediate text" } else { "" }, lang_str(en), margin));
     // sin texto en el rápido: el preciso igual lo revisa (puede ser voz poco clara)
     if !text.is_empty() {
         (sh.emit)(Event::Final { seg: job.seg, group, lang: lang_str(en), text: text.clone(), conf, words, margin, lat_ms: lat });
