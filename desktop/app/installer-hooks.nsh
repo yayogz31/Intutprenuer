@@ -1,7 +1,8 @@
 ; Inturpreneur — ganchos del instalador.
 
 ; Actualización desde la app ("Update now"): la app abre este instalador y se cierra sola. Antes de revisar si
-; la app sigue abierta, se espera (hasta 20 s) a que termine de cerrarse. Así nunca aparece
+; la app sigue abierta, se espera a que termine de cerrarse; si a los 10 s sigue (atorada), se termina, y se
+; espera hasta 25 s en total. Así nunca aparece
 ; "insufficient permissions to close Inturpreneur" (cuando Windows no deja cerrarla a la fuerza, p. ej. por un antivirus).
 Var InturpWait
 !macro NSIS_HOOK_PREINSTALL
@@ -16,7 +17,12 @@ Var InturpWait
       FileClose $0
     ${Else}
       IntOp $InturpWait $InturpWait + 1
-      ${If} $InturpWait < 40
+      ${If} $InturpWait = 20
+        ; 10 s y sigue abierta (atorada al cerrarse): se termina ese proceso de la app
+        nsExec::Exec '"$SYSDIR\taskkill.exe" /F /IM "${MAINBINARYNAME}.exe"'
+        Pop $0
+      ${EndIf}
+      ${If} $InturpWait < 50
         Sleep 500
         Goto inturp_wait_app
       ${EndIf}

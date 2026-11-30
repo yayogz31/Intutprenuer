@@ -166,8 +166,8 @@ fn install_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, info
                     }
                     // si la ventana tardara en cerrarse, se termina igual: el instalador no debe encontrarla abierta
                     std::thread::spawn(|| {
-                        std::thread::sleep(std::time::Duration::from_secs(4));
-                        std::process::exit(0);
+                        std::thread::sleep(std::time::Duration::from_secs(3));
+                        hard_exit(0);
                     });
                     app.exit(0);
                 } else {
@@ -190,6 +190,18 @@ fn test_report(app: tauri::AppHandle, data: String) -> Res<()> {
     let _ = std::fs::write(path, data);
     app.exit(0);
     Ok(())
+}
+
+/// Termina el proceso de inmediato. En Windows no se usa la salida normal (ExitProcess): con el driver de
+/// NVIDIA (Vulkan) puede quedarse atorada al cerrar, el proceso sigue vivo sin ventana y entonces el
+/// instalador dice "insufficient permissions to close". Todo lo importante ya se guardó o se borró antes.
+fn hard_exit(code: i32) -> ! {
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::System::Threading::{GetCurrentProcess, TerminateProcess};
+        TerminateProcess(GetCurrentProcess(), code as u32);
+    }
+    std::process::exit(code)
 }
 
 /// Abre el instalador descargado en modo actualización: barra de progreso sin preguntas (/P), conserva
@@ -490,7 +502,7 @@ fn main() {
                 single_instance::release();
                 std::thread::spawn(|| {
                     std::thread::sleep(std::time::Duration::from_secs(5));
-                    std::process::exit(0);
+                    hard_exit(0);
                 });
                 // termina la llamada: borra todo y libera la GPU
                 if let Some(st) = window.app_handle().try_state::<AppState>() {
@@ -504,6 +516,9 @@ fn main() {
             if let tauri::RunEvent::Exit = ev {
                 clean_webview_cache();
                 inturp_core::guard::clear();
+                // se termina aquí mismo: la salida normal de Windows puede atorarse en el driver de video
+                // (el proceso queda vivo sin ventana y el instalador no puede reemplazar la app)
+                hard_exit(0);
             }
         });
 }
