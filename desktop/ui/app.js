@@ -736,6 +736,11 @@
     if (words(text).join(" ") === words(row._text).join(" ")) return;
     const vw = row._parts.flatMap((p) => p.vwords || []);
     if (!safeRefinement({ text: row._text, vwords: vw.length ? vw : null }, text)) return;
+    // reemplazar una fila entera exige más: no puede perder palabras que ya estaban en pantalla (información cortada)
+    const wOld = words(row._text).filter((w) => !/\d/.test(w) && w.length > 2), have = new Set(words(text));
+    const lost = wOld.filter((w) => !have.has(w) && ![...have].some((x) => x.length > 3 && lev(x, w) <= 2));
+    const nw = (t) => words(t).filter((w) => !/\d/.test(w)).length;   // sin contar números ("2 0 24" → "2024")
+    if (lost.length > 1 || nw(text) < nw(row._text) * 0.85) return;
     const a = analyze(text);
     const now = Date.now();
     for (const e of a.terms) { const v = session.termsSeen.get(e) || { n: 0, t: 0 }; if (!row._parts.some((p) => p.terms && p.terms.has(e))) v.n++; v.t = now; session.termsSeen.set(e, v); }
@@ -1240,6 +1245,8 @@
         if (session) { lastLang = ev.lang; handleFinal(ev.text, ev.lang, null, ev.conf, { seg: ev.seg, group: ev.group, words: ev.words, auto: cfg.lang === "auto" }); }
         break;
       case "refined":
+        // frase que solo entendió el modelo preciso (el rápido no dio texto): se crea su fila
+        if (ev.orphan) { if (session && !ev.skipped && ev.text) { lastLang = ev.lang; handleFinal(ev.text, ev.lang, null, 0.9, { group: ev.seg, refined: true }); } break; }
         if (ev.group_segs && ev.group_segs.length > 1) { applyRowRefinement(ev.group_segs, ev.skipped ? "" : ev.text, ev.lang); break; }
         onAiMessage({ data: { type: "asr", id: ev.seg, text: ev.skipped ? "" : ev.text, lang: ev.lang, margin: Math.abs(ev.margin || 0) } });
         break;

@@ -9,7 +9,10 @@ const sc = JSON.parse(fs.readFileSync(path.join(here, "escenarios.json"), "utf8"
 const ev = fs.readFileSync(file, "utf8").split("\n").filter(Boolean).map((l) => JSON.parse(l));
 const strip = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const words = (s) => strip(s).replace(/[$,]/g, " ").replace(/[^\p{L}\p{N}\s']/gu, " ").split(/\s+/).filter((w) => w && !/\d/.test(w));
-const digits = (s) => KeyInfo.numberGroups(strip(s).replace(/(\d)(st|nd|rd|th)\b/g, "$1").replace(/(\d),(\d{3})/g, "$1$2")).map((g) => g.digits).join("");
+// igual que la interfaz (app.js → safeRefinement → digitsOf): para imitar exactamente qué correcciones acepta
+const digitsUI = (t) => KeyInfo.numberGroups(strip(t).replace(/(\d)(st|nd|rd|th)\b/g, "$1")).map((g) => g.digits).join("");
+// para medir: cifras escritas ("$1,250.75", "9:30", "555-12-3456") y dichas con palabras ("siete, ocho") en orden
+const digits = (s) => KeyInfo.numberGroups(strip(s).replace(/(\d)(st|nd|rd|th)\b/g, "$1").replace(/(\d),(\d{3})/g, "$1$2").replace(/(\d)[.:\-](?=\d)/g, "$1 ")).map((g) => g.digits).join("");
 function wer(ref, hyp) {
   const r = words(ref), h = words(hyp); const d = Array.from({ length: r.length + 1 }, (_, i) => [i]);
   for (let j = 1; j <= h.length; j++) d[0][j] = j;
@@ -19,7 +22,8 @@ function wer(ref, hyp) {
 const segs = new Map();
 for (const e of ev) {
   if (e.type === "final") segs.set(e.seg, { fast: e.text, words: e.words, lang: e.lang, group: e.group, lat: e.lat_ms, ref: null });
-  if (e.type === "refined" && segs.has(e.seg) && !e.skipped && e.text) {
+  if (e.type === "refined" && e.orphan && !e.skipped && e.text) segs.set(e.seg, { fast: "", refined: e.text, ui: null, orphan: true, lang: e.lang, group: e.seg, rlat: e.lat_ms });
+  if (e.type === "refined" && segs.has(e.seg) && !e.skipped && e.text && !e.orphan) {
     if (e.group_segs && e.group_segs.length > 1 && e.group_segs.every((g) => segs.has(g) && segs.get(g).group === segs.get(e.group_segs[0]).group)) {
       // corrección de la fila completa: igual que la interfaz, reemplaza todas sus partes
       const parts = e.group_segs.map((g) => segs.get(g)).filter(Boolean);
@@ -44,7 +48,7 @@ function safe(part, newText) {
   const near = (w) => have.has(w) || wn.some((x) => (w.length >= 4 && Math.abs(x.length - w.length) <= 2 && lev(x, w) <= 2) || (w.length >= 3 && x.length >= 3 && x.slice(0, 3) === w.slice(0, 3)));
   const missing = sure.filter((w) => !near(w)).length;
   if (missing > Math.max(2, Math.round(sure.length * 0.5))) return false;
-  const dOld = digits(part.text), dNew = digits(newText);
+  const dOld = digitsUI(part.text), dNew = digitsUI(newText);
   const subseq = (a, b) => { let i = 0; for (const c of b) if (c === a[i]) i++; return i === a.length; };
   const rOld = (part.text.match(/\d/g) || []).join(""), rNew = (newText.match(/\d/g) || []).join("");
   if (dOld.length >= 1 && !subseq(dOld, dNew) && !(rOld.length >= 1 && subseq(rOld, rNew) && subseq(rOld, dNew + rNew))) return false;
@@ -52,11 +56,15 @@ function safe(part, newText) {
   if (dOld.length >= 1 && dNew.length - heard > Math.max(3, Math.ceil(heard * 0.5))) return false;
   return true;
 }
-for (const s of segs.values()) s.ui = s.refined && safe({ text: s.fast, vwords: s.words }, s.refined) ? s.refined : s.fast;
+for (const s of segs.values()) s.ui = s.orphan ? s.refined : s.refined && safe({ text: s.fast, vwords: s.words }, s.refined) ? s.refined : s.fast;
 for (const s of segs.values()) if (s.rowfix) {
   const parts = [...segs.values()].filter((x) => x === s || x.covered === s);
   const shown = parts.map((x) => x.ui).join(" ");
-  if (safe({ text: shown, vwords: s.rowfix.whole.words }, s.rowfix.text)) { s.ui = s.rowfix.text; s.refined = s.rowfix.text; for (const x of parts) if (x !== s) { x.ui = ""; x.refined = ""; } }
+  const wOld = W(shown).filter((w) => !/\d/.test(w) && w.length > 2), have = new Set(W(s.rowfix.text));
+  const lost = wOld.filter((w) => !have.has(w) && ![...have].some((x) => x.length > 3 && lev(x, w) <= 2));
+  const nw = (t) => W(t).filter((w) => !/\d/.test(w)).length;
+  const rowOk = lost.length <= 1 && nw(s.rowfix.text) >= nw(shown) * 0.85;
+  if (rowOk && safe({ text: shown, vwords: s.rowfix.whole.words }, s.rowfix.text)) { s.ui = s.rowfix.text; s.refined = s.rowfix.text; for (const x of parts) if (x !== s) { x.ui = ""; x.refined = ""; } }
 }
 const S = [...segs.values()];
 const ref = sc.parts.map((p) => p.ref).join(" ");
@@ -71,9 +79,17 @@ const summary = ev.find((e) => e.type === "summary") || {};
 const out = {
   escenario: name, frases: S.length, filas: groups, idiomas: langs,
   wer_rapido: +(wf.err / wf.n * 100).toFixed(1), wer_preciso_sin_filtro: +(wr.err / wr.n * 100).toFixed(1), wer_final: +(wb.err / wb.n * 100).toFixed(1), correcciones_aceptadas: S.filter((s) => s.refined && s.ui === s.refined).length + "/" + S.filter((s) => s.refined).length,
-  digitos_ok: dBest === dRef, digitos_ref: dRef, digitos_final: dBest, digitos_rapido: dFast,
+  // dígitos: con el lector de números (palabras → cifras) o tal como están escritos ("9.30")
+  digitos_ok: dBest === dRef || (best.match(/\d/g) || []).join("") === dRef, digitos_ref: dRef, digitos_final: dBest, digitos_rapido: dFast,
   latencia_texto_ms: avg(lat), latencia_correccion_ms: avg(rlat),
   ram_llamada_mb: summary.rss_call_mb, ram_pico_mb: summary.rss_peak_mb, ram_tras_end_mb: summary.rss_after_end_mb,
   texto: best,
 };
+// información no cortada (§4c.5): cada palabra/dato esperado aparece, en orden, en el texto final
+if (sc.orden) {
+  const flat = strip(best).replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/(\d)\s+(?=\d)/g, "$1");
+  let pos = 0; const faltan = [];
+  for (const w of sc.orden) { const i = flat.indexOf(strip(w), pos); if (i < 0) faltan.push(w); else pos = i + w.length; }
+  out.sin_cortes_ok = faltan.length === 0; out.sin_cortes_faltan = faltan;
+}
 console.log(JSON.stringify(out, null, 1));

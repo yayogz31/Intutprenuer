@@ -46,7 +46,7 @@ pub enum Event {
     State { state: &'static str },
     Partial { seg: u64, lang: &'static str, text: String },
     Final { seg: u64, group: u64, lang: &'static str, text: String, conf: f32, words: Vec<Word>, margin: f32, lat_ms: u64 },
-    Refined { seg: u64, lang: &'static str, text: String, margin: f32, ms: u64, lat_ms: u64, model: String, forced: bool, skipped: bool, group_segs: Vec<u64> },
+    Refined { seg: u64, lang: &'static str, text: String, margin: f32, ms: u64, lat_ms: u64, model: String, forced: bool, skipped: bool, group_segs: Vec<u64>, #[serde(skip_serializing_if = "std::ops::Not::not")] orphan: bool },
     Engine { fast: String, accurate: String, gpu: Option<String>, vram_mb: Option<u64> },
     Progress { label: String, pct: u32, done_mb: u64, total_mb: u64 },
     /// Nivel del audio que entra (0–1), ~6 veces por segundo, para el medidor. No incluye el audio.
@@ -164,6 +164,8 @@ struct AccJob {
     ended_at: Option<Instant>,
     /// Si no está vacío: el audio es la fila completa (estas frases unidas) y el texto reemplaza la fila.
     group_segs: Vec<u64>,
+    /// El modelo rápido no dio texto: si el preciso lo entiende, la interfaz crea la fila.
+    orphan: bool,
 }
 
 #[derive(Default)]
@@ -454,7 +456,7 @@ impl Engine {
         let mut q = self.sh.accq.lock().unwrap();
         q.want_loaded = false;
         for j in q.jobs.drain(..) {
-            (self.sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new() });
+            (self.sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new(), orphan: false });
         }
         drop(q);
         self.sh.abort.store(true, Ordering::Relaxed);
@@ -476,7 +478,7 @@ impl Engine {
             text::build_prompt(lang_str(en), &p.hints, &r)
         };
         let mut q = self.sh.accq.lock().unwrap();
-        q.jobs.push_front(AccJob { seg, audio, en, margin: 0.0, forced: true, prompt, ended_at: None, group_segs: Vec::new() });
+        q.jobs.push_front(AccJob { seg, audio, en, margin: 0.0, forced: true, prompt, ended_at: None, group_segs: Vec::new(), orphan: false });
         drop(q);
         self.sh.acc_cv.notify_all();
         true
@@ -905,14 +907,18 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         }
     };
     let mut text = text::clean(&tr.text);
-    // silencio o ruido que Whisper interpretó como palabras
-    if tr.no_speech > 0.6 && tr.conf < 0.5 {
+    // "¿no hay voz?" de Whisper no es confiable con audio telefónico, y el detector de voz ya oyó voz:
+    // solo se descartan 1–2 palabras sueltas muy dudosas (el típico "Thank you." inventado sobre ruido).
+    // Lo demás se conserva marcado como dudoso (la interfaz lo muestra atenuado y el modelo preciso lo revisa).
+    let doubtful = tr.no_speech > 0.6 && tr.conf < 0.5;
+    if doubtful && text.split_whitespace().count() <= 2 && tr.conf < 0.4 {
         text.clear();
     }
     if debug_text() && text.is_empty() {
         eprintln!("[debug] seg {} fast dropped: {:?} (no_speech {:.2}, conf {:.2})", job.seg, tr.text, tr.no_speech, tr.conf);
     }
-    let mut conf = tr.conf;
+    // texto dudoso: confianza baja para que la interfaz lo muestre como "Unclear audio · checking"
+    let mut conf = if doubtful { tr.conf.min(0.45) } else { tr.conf };
     let mut words = tr.words;
     // si la limpieza cortó una repetición, la lista de palabras se corta igual
     let n_words = text.split_whitespace().count();
@@ -967,17 +973,19 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     if !text.is_empty() {
         (sh.emit)(Event::Final { seg: job.seg, group, lang: lang_str(en), text: text.clone(), conf, words, margin, lat_ms: lat });
     }
-    if text.is_empty() && tr.no_speech > 0.8 {
+    // El modelo rápido no entendió nada, pero hay voz: igual se manda al modelo preciso (si entiende, la fila
+    // aparece con su texto). Así no se pierde una frase completa (información cortada).
+    let orphan = text.is_empty();
+    if orphan && secs < 0.6 {
         return;
-    }
-    if text.is_empty() {
-        return; // nada que corregir en pantalla
     }
     // Frase que continúa la anterior (pausa a la mitad): el modelo preciso transcribe la fila completa,
     // con todo su audio junto, para no perder el contexto (p. ej. un número dictado en partes).
     let (prompt, audio, group_segs) = {
         let p = sh.pipe.lock().unwrap();
-        let segs = if p.group_segs.len() > 1 && p.group_segs.last() == Some(&job.seg) { p.group_segs.clone() } else { Vec::new() };
+        // la fila completa solo se vuelve a escuchar con el modelo grande en GPU (el pequeño de CPU omite partes)
+        let acc_gpu = sh.acc_name.lock().unwrap().contains("GPU") || std::env::var("INTURP_TEST_ACCURATE").is_ok();
+        let segs = if acc_gpu && p.group_segs.len() > 1 && p.group_segs.last() == Some(&job.seg) { p.group_segs.clone() } else { Vec::new() };
         let mut audio = job.audio.clone();
         if !segs.is_empty() {
             let mut all: Vec<f32> = Vec::new();
@@ -1006,15 +1014,15 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     let mut q = sh.accq.lock().unwrap();
     if !group_segs.is_empty() {
         // además de la fila completa, esta frase se corrige sola (por si la interfaz no la unió)
-        q.jobs.push_back(AccJob { seg: job.seg, audio: job.audio.clone(), en, margin, forced: false, prompt: prompt.clone(), ended_at, group_segs: Vec::new() });
+        q.jobs.push_back(AccJob { seg: job.seg, audio: job.audio.clone(), en, margin, forced: false, prompt: prompt.clone(), ended_at, group_segs: Vec::new(), orphan: false });
     }
     // si se acumula trabajo, las frases más viejas se saltan (queda el texto del modelo rápido)
     while q.jobs.len() > 3 && !no_skip() {
         if let Some(old) = q.jobs.pop_front() {
-            (sh.emit)(Event::Refined { seg: old.seg, lang: lang_str(old.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: false, skipped: true, group_segs: Vec::new() });
+            (sh.emit)(Event::Refined { seg: old.seg, lang: lang_str(old.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: false, skipped: true, group_segs: Vec::new(), orphan: false });
         }
     }
-    q.jobs.push_back(AccJob { seg: job.seg, audio, en, margin, forced: false, prompt, ended_at, group_segs });
+    q.jobs.push_back(AccJob { seg: job.seg, audio, en, margin, forced: false, prompt, ended_at, group_segs: if orphan { Vec::new() } else { group_segs }, orphan });
     drop(q);
     sh.acc_cv.notify_all();
 }
@@ -1061,7 +1069,7 @@ fn acc_worker(sh: Arc<Shared>) {
                     }
                 } else if let Some(j) = q.jobs.pop_front() {
                     // sin modelo preciso: se responde "sin corrección"
-                    (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new() });
+                    (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new(), orphan: false });
                     continue;
                 }
                 q = sh.acc_cv.wait_timeout(q, Duration::from_millis(500)).unwrap().0;
@@ -1077,7 +1085,7 @@ fn acc_worker(sh: Arc<Shared>) {
                     let mut q = sh.accq.lock().unwrap();
                     q.want_loaded = false;
                     for j in q.jobs.drain(..) {
-                        (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new() });
+                        (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new(), orphan: false });
                     }
                 }
             }
@@ -1099,7 +1107,7 @@ fn acc_worker(sh: Arc<Shared>) {
                                 model = None;
                                 sh.notice("warn", "GPU_FAILED", "The graphics card stopped responding. Switched to the processor (a bit slower).");
                             }
-                            (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new() });
+                            (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new(), orphan: false });
                         }
                     }
                 }
@@ -1281,13 +1289,13 @@ fn run_accurate(sh: &Arc<Shared>, m: &mut Model, j: &AccJob) -> Result<Event, St
     let prompt = if en == j.en { j.prompt.clone() } else { String::new() };
     let tr = m.transcribe(&j.audio, &Options { lang: lang_str(en), prompt: &prompt, short_ctx: !m.gpu && !no_skip(), beam: m.gpu, abort: Some(sh.abort.clone()) })?;
     let mut text = text::clean(&tr.text);
-    if text::echoes_prompt(&text, &prompt) || (tr.no_speech > 0.6 && tr.conf < 0.5) {
+    if text::echoes_prompt(&text, &prompt) || (tr.no_speech > 0.8 && tr.conf < 0.4 && text.split_whitespace().count() <= 2) {
         text.clear();
     }
     let ms = t.elapsed().as_millis() as u64;
     let lat = j.ended_at.map(|x| x.elapsed().as_millis() as u64).unwrap_or(0);
     sh.log(format!("seg {} refined: {:.1}s audio, {} ms ({}), lang {}", j.seg, secs, ms, m.name, lang_str(en)));
-    Ok(Event::Refined { seg: j.seg, lang: lang_str(en), text, margin, ms, lat_ms: lat, model: m.name.clone(), forced: j.forced, skipped: false, group_segs: j.group_segs.clone() })
+    Ok(Event::Refined { seg: j.seg, lang: lang_str(en), text, margin, ms, lat_ms: lat, model: m.name.clone(), forced: j.forced, skipped: false, group_segs: j.group_segs.clone(), orphan: j.orphan })
 }
 
 #[cfg(test)]

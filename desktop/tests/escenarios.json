@@ -119,5 +119,61 @@
     "pause": 0.8
    }
   ]
+ },
+ "sin_cortes": {
+  "phone": true,
+  "digits": "452133101500",
+  "orden": [
+   "maria",
+   "gonzalez",
+   "4521",
+   "palm",
+   "avenue",
+   "miami",
+   "33101",
+   "metformin",
+   "500",
+   "milligrams",
+   "twice",
+   "day"
+  ],
+  "parts": [
+   {
+    "v": "en_US-lessac-medium",
+    "say": "The patient's name is María",
+    "ref": "The patient's name is María",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-lessac-medium",
+    "say": "González.",
+    "ref": "González.",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-lessac-medium",
+    "say": "She lives at forty-five twenty-one",
+    "ref": "She lives at 4521",
+    "pause": 1.5
+   },
+   {
+    "v": "en_US-lessac-medium",
+    "say": "Palm Avenue, Miami, Florida, three three one zero one.",
+    "ref": "Palm Avenue, Miami, Florida, 33101.",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-lessac-medium",
+    "say": "She takes metformin",
+    "ref": "She takes metformin",
+    "pause": 1.5
+   },
+   {
+    "v": "en_US-lessac-medium",
+    "say": "five hundred milligrams, twice a day.",
+    "ref": "500 milligrams, twice a day.",
+    "pause": 1.0
+   }
+  ]
  }
 }
