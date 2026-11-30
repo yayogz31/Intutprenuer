@@ -27,7 +27,7 @@ fn main() {
     let secs = inturp_core::audio::read_wav_16k(&wav).unwrap().len() as f64 / 16000.0;
     eng.set_hints(vec!["claim".into(), "adjuster".into(), "deductible".into(), "comprehensive insurance".into(), "metformina".into(), "Social Security".into()]);
     let r0 = inturp_core::mem::rss_mb().unwrap_or(0);
-    eng.start(StartOptions { source: inturp_core::audio::Source::Mic, lang, light }).expect("start");
+    eng.start(StartOptions { source: inturp_core::audio::Source::Mic, lang, light, devices: Default::default() }).expect("start");
     // espera a que termine el archivo y el trabajo pendiente
     let wait = if realtime { secs + 2.0 } else { 1.0 };
     std::thread::sleep(Duration::from_secs_f64(wait));
