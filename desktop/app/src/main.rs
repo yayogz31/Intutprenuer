@@ -340,6 +340,9 @@ fn main() {
     if args.len() >= 4 && args[1] == "--gpu-probe" {
         std::process::exit(gpu_probe(&args[2], &args[3] == "1"));
     }
+    if args.len() >= 4 && args[1] == "--audio-test" {
+        std::process::exit(audio_test(args[2].parse().unwrap_or(3), &args[3]));
+    }
     if args.len() >= 2 && args[1] == "--check-update" {
         // solo pruebas (CI): consulta la lista de versiones y la imprime
         println!("{:?}", inturp_core::update::check(env!("CARGO_PKG_VERSION")));
@@ -435,6 +438,33 @@ fn main() {
                 inturp_core::guard::clear();
             }
         });
+}
+
+/// Diagnóstico del audio real: abre la captura del audio del sistema unos segundos y reporta los
+/// dispositivos y si llegó sonido (solo niveles, nunca el audio). Escribe un JSON y nunca se cierra con error.
+fn audio_test(secs: u64, out: &str) -> i32 {
+    use std::sync::atomic::{AtomicU64, Ordering};
+    let devices = inturp_core::audio::list_devices();
+    let blocks = Arc::new(AtomicU64::new(0));
+    let peak = Arc::new(std::sync::Mutex::new(0f32));
+    let (b2, p2) = (blocks.clone(), peak.clone());
+    let r = inturp_core::audio::start(Source::System, &Default::default(), Box::new(move |b: &[f32]| {
+        b2.fetch_add(1, Ordering::Relaxed);
+        let l = inturp_core::vad::rms(b);
+        let mut p = p2.lock().unwrap();
+        if l > *p {
+            *p = l;
+        }
+    }), Box::new(|_e| {}));
+    let (opened, error) = match &r {
+        Ok(c) => (c.description.clone(), None),
+        Err(e) => (String::new(), Some(e.clone())),
+    };
+    std::thread::sleep(std::time::Duration::from_secs(secs));
+    drop(r);
+    let report = serde_json::json!({ "devices": devices, "opened": opened, "error": error, "blocks": blocks.load(Ordering::Relaxed), "peak_level": *peak.lock().unwrap() });
+    let _ = std::fs::write(out, serde_json::to_vec_pretty(&report).unwrap());
+    0
 }
 
 /// Prueba de la tarjeta gráfica en un proceso aparte (la llama el núcleo antes de usar la GPU).

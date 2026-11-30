@@ -113,6 +113,50 @@ jobs:
           New-Item -ItemType Directory -Force dist | Out-Null
           Copy-Item $setup.FullName dist/
 
+      - name: Actualización sin basura (versión publicada → versión nueva)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $ErrorActionPreference = "Stop"
+          $dir = Join-Path $env:LOCALAPPDATA "Inturpreneur"
+          # la versión anterior publicada (la más reciente con instalador)
+          $old = Join-Path $env:RUNNER_TEMP "old"; New-Item -ItemType Directory -Force $old | Out-Null
+          $tag = gh release list --repo $env:GITHUB_REPOSITORY --limit 20 --json tagName,isDraft --jq '[.[] | select(.isDraft|not) | select(.tagName|test("^v[0-9]"))][0].tagName'
+          $newv = "v" + (Get-Content desktop/app/tauri.conf.json -Raw | ConvertFrom-Json).version
+          if (-not $tag -or $tag -eq $newv) { "No hay una versión anterior distinta publicada ($tag); se omite"; exit 0 }
+          gh release download $tag --repo $env:GITHUB_REPOSITORY --pattern "*-setup.exe" --dir $old
+          $oldSetup = (Get-ChildItem "$old\*-setup.exe")[0].FullName
+          "Instalando la versión anterior $tag"
+          Start-Process -FilePath $oldSetup -ArgumentList "/S" -Wait
+          # configuración y "modelos" del usuario que deben conservarse
+          New-Item -ItemType Directory -Force "$dir\models" | Out-Null
+          '{"inturp.myterms":[{"en":"adjuster","es":"perito de seguros","marker":"keep-me"}]}' | Set-Content "$dir\config.json"
+          Copy-Item (Get-ChildItem $env:VULKAN_SDK -Recurse -Filter vulkan-1.dll | Select-Object -First 1).FullName "$dir\models\ggml-base-q5_1.bin"
+          $mSize = (Get-Item "$dir\models\ggml-base-q5_1.bin").Length
+          $tempBefore = Get-ChildItem $env:TEMP -Force | ForEach-Object Name
+          "Actualizando a $newv (modo actualización del instalador, como lo hace la app)"
+          Start-Process -FilePath $env:SETUP -ArgumentList "/S", "/UPDATE" -Wait
+          Start-Sleep -Seconds 5
+          $ver = (Get-Item "$dir\Inturpreneur.exe").VersionInfo.ProductVersion
+          "Versión instalada ahora: $ver"
+          if (-not ((Get-Content "$dir\config.json" -Raw) -match "keep-me")) { throw "La actualización borró la configuración del usuario" }
+          if (-not (Test-Path "$dir\models\ggml-base-q5_1.bin")) { throw "La actualización borró los modelos" }
+          Get-ChildItem $dir -Force | Format-Table Name, Length
+          # la app nueva limpia los restos de la actualización al arrancar (aquí con el modo de prueba de humo)
+          Remove-Item "$dir\models\ggml-base-q5_1.bin"   # era un archivo de relleno: la prueba de humo baja el real
+          $p = Start-Process -FilePath "$dir\Inturpreneur.exe" -ArgumentList "--check-update" -Wait -PassThru
+          & "$dir\Inturpreneur.exe" --audio-test 1 "$env:RUNNER_TEMP\a0.json" | Out-Null
+          Start-Sleep -Seconds 3
+          $tempAfter = Get-ChildItem $env:TEMP -Force | ForEach-Object Name
+          $newTemp = $tempAfter | Where-Object { $tempBefore -notcontains $_ }
+          if ($newTemp) { "Quedó en %TEMP% tras actualizar: $($newTemp -join ', ')" } else { "Sin restos de la actualización en %TEMP%." }
+          $extra = Get-ChildItem $dir -Force | Where-Object { $_.Name -notin @("Inturpreneur.exe", "uninstall.exe", "vulkan-1.dll", "config.json", "models", "EBWebView") }
+          if ($extra) { throw "Archivos de más en la carpeta de la app tras actualizar: $($extra.Name -join ', ')" }
+          Start-Process -FilePath "$dir\uninstall.exe" -ArgumentList "/S" -Wait
+          Start-Sleep -Seconds 10
+          if (Test-Path $dir) { Get-ChildItem $dir -Recurse -Force; throw "Quedaron archivos tras desinstalar" }
+
       - name: Prueba de humo con el instalador real (CPU; el runner no tiene GPU)
         shell: pwsh
         run: |
@@ -142,6 +186,21 @@ jobs:
           Copy-Item $out smoke.json
           if ($p.ExitCode -ne 0 -or $r.finals -lt 1) { throw "La prueba de humo falló" }
           Get-ChildItem "$dir\models" -Recurse | Format-Table FullName, Length
+          # 2b) audio real del sistema: abre la captura unos segundos; nunca debe cerrar la app
+          $at = Join-Path $env:RUNNER_TEMP "audio.json"
+          $pa = Start-Process -FilePath "$dir\Inturpreneur.exe" -ArgumentList "--audio-test", "3", "`"$at`"" -Wait -PassThru
+          if (-not (Test-Path $at)) { throw ("La prueba de audio cerró la app. Código: 0x{0:X8}" -f $pa.ExitCode) }
+          "--- audio del sistema ---"; Get-Content $at
+          # 2c) una sola ventana: abrir la app dos veces debe dejar un solo proceso
+          Start-Process -FilePath "$dir\Inturpreneur.exe"
+          Start-Sleep -Seconds 12
+          Start-Process -FilePath "$dir\Inturpreneur.exe"
+          Start-Sleep -Seconds 8
+          $procs = @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)
+          "Procesos de la app abiertos: $($procs.Count)"
+          $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+          Start-Sleep -Seconds 3
+          if ($procs.Count -ne 1) { throw "Se abrieron $($procs.Count) copias de la app (debe ser 1)" }
           # 3) desinstalar y revisar que no quede nada
           Start-Process -FilePath "$dir\uninstall.exe" -ArgumentList "/S" -Wait
           Start-Sleep -Seconds 20
