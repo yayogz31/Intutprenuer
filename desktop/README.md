@@ -23,6 +23,32 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - **System audio + microphone** — ambos.
 - **Start** (Alt+S) · **Pause / Resume** (Alt+P) · **End** (Alt+E, borra todo) · cambiar idioma (Alt+L).
 
+## Actualizaciones (sin descargar nada a mano)
+
+- Al abrir la app, revisa una sola vez si hay una versión nueva en GitHub. Si la hay, verás arriba:
+  **"Update available — Update now / Later"**.
+- **Update now**: descarga solo el instalador nuevo (~10 MB), lo verifica (SHA-256), se instala en la misma
+  carpeta y la app se vuelve a abrir sola. Tus **modelos, vocabulario, tarjetas y configuración se conservan**;
+  nunca se vuelven a descargar los modelos. El instalador descargado se borra solo.
+- **Later**: no hace nada; te lo vuelve a ofrecer la próxima vez que abras la app.
+- Nunca se actualiza sola ni durante una llamada. También puedes revisar a mano en **Settings → Check for updates**.
+
+## Audio del sistema
+
+- Por defecto la app escucha **todas** tus salidas de audio a la vez (bocinas, audífonos y el headset de
+  llamadas), así capta la llamada aunque Windows la mande a otro dispositivo.
+- Junto al estado ("Listening") hay un **medidor de nivel**: si se mueve, la app está oyendo.
+- Si no se mueve: **Settings → System audio** y elige el dispositivo donde escuchas la llamada.
+
+## Corregir palabras (y que la app aprenda)
+
+- **Doble clic** en una palabra mal reconocida de la transcripción → escribe la correcta. Se corrige en esa
+  fila y en el resto de la llamada.
+- Si la misma corrección se repite en la llamada, al presionar **End** la app pregunta
+  **"Save these corrections?"**. Solo se guarda el par de palabras y el tema (por ejemplo,
+  *adjustor → adjuster · Insurance*), nunca lo que se dijo. Se aplica sola en llamadas del mismo tema.
+- Lo guardado se ve y se borra en **Vocabulary → Fix transcription**.
+
 ## La tarjeta gráfica (GPU)
 
 - Solo se usa mientras alguien habla durante una llamada; en silencio queda en ~0 %.
@@ -31,6 +57,13 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **Settings → Light mode**: usa un motor más pequeño en el procesador, para trabajar con Blender o Unity abiertos.
 
 ## Si algo falla
+
+- Si la app se cerró de golpe, al abrirla de nuevo te dice en qué paso fue (por ejemplo, "while opening
+  system audio") y qué hacer. Si fue con la tarjeta gráfica, usa el procesador por seguridad hasta que
+  presiones **Settings → Try graphics card again**.
+- Antes de usar la tarjeta gráfica la primera vez, la app la prueba en un proceso aparte: si el driver falla,
+  la app no se cierra y usa el procesador.
+- Solo puede haber una ventana de la app abierta: si la abres otra vez, se trae al frente la que ya estaba.
 
 - **Settings → Copy diagnostics** copia un reporte técnico (modelos, tiempos, memoria, GPU).
   **No incluye nada de lo que se dijo en la llamada.** Pégalo en el chat para revisarlo juntos.
@@ -50,7 +83,7 @@ Desde **Configuración de Windows → Aplicaciones → Inturpreneur → Desinsta
 | `core/` | Núcleo en Rust: audio (WASAPI loopback y micrófono), detector de voz, whisper.cpp (Vulkan / CPU), descarga de modelos con SHA-256. |
 | `app/` | App Tauri 2: ventana, IPC sin puertos de red, protocolo `models://` de solo lectura, configuración en `config.json`. |
 | `ui/` | Copia de la página adaptada al núcleo nativo (la página publicada no cambia). |
-| `tests/` | Audios de prueba, `evaluar.mjs` (WER y dígitos), `e2e.cjs` (Playwright) y `bridge/` (puente **solo de prueba**). |
+| `tests/` | Audios de prueba, `evaluar.mjs` (WER, dígitos, información no cortada), `e2e.cjs`, `flujos.cjs`, `primer_uso.cjs`, `aprendizaje.cjs`, `frases.cjs` (set fijo de frases de cada versión) y `bridge/` (puente **solo de prueba**). |
 
 Pruebas en Linux (CPU):
 
