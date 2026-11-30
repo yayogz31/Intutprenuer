@@ -65,7 +65,7 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   la app no se cierra y usa el procesador.
 - Solo puede haber una ventana de la app abierta: si la abres otra vez, se trae al frente la que ya estaba.
 
-- **Settings → Copy diagnostics** copia un reporte técnico (modelos, tiempos, memoria, GPU).
+- **Settings → Copy diagnostics** copia un reporte técnico (modelos, tiempos, memoria, GPU). Al terminar cada llamada (End) agrega una línea `speed:` con cuánto tardó el texto inmediato y el cierre de cada frase; si la app se siente lenta, mándanos ese reporte. No contiene nada de lo que se dijo.
   **No incluye nada de lo que se dijo en la llamada.** Pégalo en el chat para revisarlo juntos.
 - **Settings → Storage** muestra cuánto ocupa cada cosa y tiene **Clean up**.
 

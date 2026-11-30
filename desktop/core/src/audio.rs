@@ -19,6 +19,10 @@ pub enum Source {
 }
 
 pub const BLOCK: usize = SR / 50; // 20 ms
+/// Audio acumulado a partir del cual se recupera el retraso (300 ms).
+const CATCH_UP: usize = SR * 3 / 10;
+/// Máximo de audio acumulado en la llamada (muestras; para el diagnóstico).
+pub static MAX_BACKLOG: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
 
 /// Filtro paso bajo + remuestreo lineal a 16 kHz (suficiente para voz).
 struct Resampler {
@@ -264,9 +268,24 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
                     block.iter_mut().for_each(|x| *x = 0.0);
                     for q in &queues {
                         if let Ok(mut qq) = q.lock() {
-                            let n = qq.len().min(BLOCK);
-                            for (i, s) in qq.drain(..n).enumerate() {
-                                block[i] += s;
+                            let have = qq.len();
+                            MAX_BACKLOG.fetch_max(have, Ordering::Relaxed);
+                            if have > CATCH_UP {
+                                // el dispositivo entregó audio de más (reloj distinto o ráfaga): se consume un
+                                // 12.5 % más rápido hasta ponerse al día. No se pierde audio, solo el retraso.
+                                let n = BLOCK + BLOCK / 8;
+                                let src: Vec<f32> = qq.drain(..n).collect();
+                                for (i, x) in block.iter_mut().enumerate() {
+                                    let p = i as f32 * (n - 1) as f32 / (BLOCK - 1) as f32;
+                                    let k = p as usize;
+                                    let f = p - k as f32;
+                                    *x += src[k] * (1.0 - f) + src[(k + 1).min(n - 1)] * f;
+                                }
+                            } else {
+                                let n = have.min(BLOCK);
+                                for (i, s) in qq.drain(..n).enumerate() {
+                                    block[i] += s;
+                                }
                             }
                         }
                     }

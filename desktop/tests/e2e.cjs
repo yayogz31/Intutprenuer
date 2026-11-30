@@ -56,6 +56,11 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
     const keys = await page.$eval("#keys", (k) => k.textContent);
     check("datos clave: póliza 4578921 en Key info", /4578921|457\s?892\s?1/.test(keys.replace(/[•\s-]/g, "")) || /4578921/.test(keys.replace(/\D/g, "")), keys.slice(0, 200));
   }
+  if (name === "banco_hipoteca") {
+    // error real reportado: "mortgage loan" salía como "mortgage alone"
+    check("mortgage loan reconocido (nunca \"mortgage alone\")", (allOrig.match(/mortgage loan/gi) || []).length >= 2 && !/mortgage alone/i.test(allOrig), allOrig);
+    check("mortgage loan traducido como préstamo hipotecario / hipoteca", /hipotec/i.test(allXl), allXl);
+  }
   if (name === "mixto_banco") {
     check("columna original muestra el español en español", rows.some((r) => r.lang === "ES" && /reconozco|tarjeta|claro/i.test(r.orig)), rows.map((r) => r.lang + ":" + r.orig).join(" | "));
     check("inglés y español detectados", rows.some((r) => r.lang === "EN") && rows.some((r) => r.lang === "ES"));

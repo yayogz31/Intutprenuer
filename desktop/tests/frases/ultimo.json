@@ -119,6 +119,11 @@
   "traduccion": "I want to know the balance of my account.",
   "fallas": []
  },
+ "ban-07": {
+  "ok": true,
+  "traduccion": "Quiero pagar mi préstamo hipotecario temprano.",
+  "fallas": []
+ },
  "leg-01": {
   "ok": true,
   "traduccion": "Su audiencia es el 15 de marzo a las 9 AM.",

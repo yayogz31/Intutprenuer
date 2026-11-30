@@ -357,6 +357,18 @@
    ]
   },
   {
+   "id": "ban-07",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "I have a question about my bank account."
+   ],
+   "texto": "I want to pay off my mortgage loan early.",
+   "debe": [
+    "hipotecari|hipoteca"
+   ]
+  },
+  {
    "id": "leg-01",
    "tema": "legal",
    "lang": "en",

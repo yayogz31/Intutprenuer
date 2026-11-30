@@ -61,3 +61,12 @@ window.PALABRAS_MEZCLA = {
   en: "adjuster claim claims deductible copay copays premium coverage policy pending approved denied appointment refill provider " +
       "check balance statement account overdraft deposit insurance court hearing lawyer attorney bail email password online",
 };
+
+/* Términos clave que se le dan al reconocimiento de voz desde el inicio de la llamada (antes de saber el tema),
+ * para que los escriba bien desde el primer texto. Tu vocabulario se agrega antes que estos. */
+window.TERMINOS_BASE = [
+  "mortgage loan", "escrow", "overdraft", "routing number", "account number", "wire transfer",
+  "adjuster", "deductible", "claim", "premium", "comprehensive insurance", "policy number",
+  "appointment", "prescription", "copay", "Medicaid", "Medicare", "primary care",
+  "attorney", "hearing", "court date", "Social Security", "LEP",
+];

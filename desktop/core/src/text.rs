@@ -114,6 +114,14 @@ pub fn echoes_prompt(text: &str, prompt: &str) -> bool {
 
 /// `initial_prompt` para el modelo preciso: términos de la llamada y las últimas frases del mismo idioma.
 /// Whisper acepta ~224 tokens; se deja en ~600 caracteres para no frenar ni sesgar demasiado.
+/// ¿Texto inventado por el modelo? (letras de otro alfabeto, o más palabras de las que caben en el audio).
+/// La conversación siempre es español ⇄ inglés: cirílico, chino, etc. solo salen de una alucinación.
+pub fn garbage(t: &str, secs: f32) -> bool {
+    let foreign = t.chars().any(|c| c.is_alphabetic() && (c as u32) > 0x24F);
+    let words = t.split_whitespace().count() as f32;
+    foreign || (secs >= 1.0 && words > secs * 5.5 + 2.0)
+}
+
 pub fn build_prompt(lang: &str, terms: &[String], recent: &[(String, String)]) -> String {
     let mut p = String::new();
     let mut tl: Vec<&str> = Vec::new();
@@ -144,6 +152,13 @@ pub fn build_prompt(lang: &str, terms: &[String], recent: &[(String, String)]) -
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn detecta_basura() {
+        assert!(garbage("Mi número de su Намos Socialesка, No Box", 2.2));
+        assert!(garbage("a b c d e f g h i j k l m n o p q", 2.2));
+        assert!(!garbage("Mi número de Seguro Social es 512.", 2.2));
+        assert!(!garbage("¿Cuál es su número de póliza? Ñandú, acción.", 3.0));
+    }
     #[test]
     fn limpia() {
         assert_eq!(clean(" [Music] Hello there. "), "Hello there.");

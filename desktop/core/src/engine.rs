@@ -69,8 +69,9 @@ fn lang_str(en: bool) -> &'static str {
 
 // ───────────── Parámetros ─────────────
 const PRE_ROLL: usize = SR * 3 / 10; // 300 ms antes del inicio de la voz
-const PARTIAL_EVERY: usize = SR / 2; // texto inmediato cada 0.5 s de audio nuevo
-const MAX_PHRASE: usize = SR * 12; // una frase de más de 12 s se corta en la pausa más baja
+const PARTIAL_EVERY: usize = SR * 35 / 100; // texto inmediato cada 0.35 s de audio nuevo
+// habla continua (sin pausas): la frase se cierra a los 7 s en el punto más bajo; la fila sigue unida
+const MAX_PHRASE: usize = SR * 7;
 const JOIN_GAP: u64 = (SR as u64 * 16) / 10; // pausas < 1.6 s: misma fila
 const HISTORY: usize = 30; // audio de las últimas 30 frases (para corregir idioma)
 const PAUSE_UNLOAD: Duration = Duration::from_secs(180); // en Pausa, libera la GPU tras 3 min
@@ -99,6 +100,8 @@ struct Pipeline {
     guess_en: Option<bool>,
     /// Duración del audio con que se estimó `guess_en`.
     guess_secs: f32,
+    /// Seguridad de esa estimación (diferencia de log-probabilidad inglés − español).
+    guess_margin: f32,
     history: VecDeque<(u64, Arc<Vec<f32>>)>,
     recent: VecDeque<(String, String)>,
     hints: Vec<String>,
@@ -131,6 +134,7 @@ impl Pipeline {
             sticky_en: mode == LangMode::En,
             guess_en: None,
             guess_secs: 0.0,
+            guess_margin: 0.0,
             history: VecDeque::new(),
             recent: VecDeque::new(),
             hints: Vec::new(),
@@ -346,6 +350,7 @@ impl Engine {
         }
         (self.sh.emit)(Event::State { state: "loading" });
         self.sh.log(format!("start: source={:?} lang={:?} light={}", o.source, o.lang, o.light));
+        let _ = lat_summary(); // empieza la medición de esta llamada
         // el modelo rápido es imprescindible: se descarga (una sola vez) antes de empezar
         if !models::is_present(ModelId::Base) {
             self.download(ModelId::Base)?;
@@ -428,6 +433,7 @@ impl Engine {
     /// Termina la llamada: detiene el audio, BORRA texto y audio de la memoria y descarga los modelos
     /// (la VRAM y la RAM quedan libres).
     pub fn end(&self) {
+        self.sh.log(lat_summary());
         self.sh.running.store(false, Ordering::Relaxed);
         self.sh.ended.store(true, Ordering::Relaxed);
         self.sh.gen.fetch_add(1, Ordering::SeqCst);
@@ -583,6 +589,22 @@ pub fn record_panic(msg: &str) {
 }
 
 static BUSY: AtomicU64 = AtomicU64::new(0);
+/// Tiempos de la llamada para el diagnóstico: [texto inmediato, final rápido] → (cantidad, suma ms, máximo ms).
+static LAT: Mutex<[(u64, u64, u64); 2]> = Mutex::new([(0, 0, 0); 2]);
+fn lat_add(i: usize, ms: u64) {
+    if let Ok(mut l) = LAT.lock() {
+        let e = &mut l[i];
+        e.0 += 1;
+        e.1 += ms;
+        e.2 = e.2.max(ms);
+    }
+}
+fn lat_summary() -> String {
+    let l = LAT.lock().map(|mut l| std::mem::replace(&mut *l, [(0, 0, 0); 2])).unwrap_or([(0, 0, 0); 2]);
+    let f = |e: (u64, u64, u64)| if e.0 == 0 { "none".to_string() } else { format!("avg {} ms, max {} ms ({}x)", e.1 / e.0, e.2, e.0) };
+    let bl = crate::audio::MAX_BACKLOG.swap(0, Ordering::Relaxed) * 1000 / SR;
+    format!("speed: immediate text {}; phrase end {}; audio delay max {} ms", f(l[0]), f(l[1]), bl)
+}
 
 fn download_with_progress(sh: &Arc<Shared>, id: ModelId) -> Result<(), String> {
     sh.cancel_dl.store(false, Ordering::Relaxed);
@@ -653,7 +675,7 @@ fn on_audio(sh: &Arc<Shared>, gen: u64, block: &[f32]) {
             close_phrase(sh, Some(cut));
             return;
         }
-        if p.since_partial >= PARTIAL_EVERY && p.cur.len() >= SR * 7 / 10 {
+        if p.since_partial >= PARTIAL_EVERY && p.cur.len() >= SR / 2 {
             p.since_partial = 0;
             let job = FastJob { seg: p.seg + 1, group: 0, audio: Arc::new(p.cur.clone()), is_final: false };
             drop(p);
@@ -859,15 +881,19 @@ fn run_partial(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         LangMode::Auto => match guess {
             Some(g) if !(gsecs < 2.5 && secs >= 2.5) => g,
             _ => {
-                let g = m.detect_en_es(&job.audio).map(|mg| decide_lang(sticky, mg, secs)).unwrap_or(sticky);
+                let mg = m.detect_en_es(&job.audio).unwrap_or(0.0);
+                let g = decide_lang(sticky, mg, secs);
                 let mut p = sh.pipe.lock().unwrap();
                 p.guess_en = Some(g);
                 p.guess_secs = secs;
+                p.guess_margin = mg;
                 g
             }
         },
     };
+    let t0 = Instant::now();
     let r = m.transcribe(&job.audio, &Options { lang: lang_str(en), prompt: "", short_ctx: true, beam: false, abort: None });
+    lat_add(0, t0.elapsed().as_millis() as u64);
     if gen != sh.gen.load(Ordering::SeqCst) {
         return;
     }
@@ -875,7 +901,7 @@ fn run_partial(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     let still = { let p = sh.pipe.lock().unwrap(); p.seg + 1 == job.seg && p.vad.speaking };
     if let (Ok(t), true) = (r, still) {
         let text = text::clean(&t.text);
-        if !text.is_empty() {
+        if !text.is_empty() && !text::garbage(&text, secs) {
             sh.pipe.lock().unwrap().last_partial = Some((job.seg, text.clone(), en));
             (sh.emit)(Event::Partial { seg: job.seg, lang: lang_str(en), text });
         }
@@ -883,15 +909,21 @@ fn run_partial(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
 }
 
 fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
-    let (mode, sticky, guess) = {
+    let (mode, sticky, guess, gmargin, gsecs) = {
         let p = sh.pipe.lock().unwrap();
-        (p.mode, p.sticky_en, p.guess_en)
+        (p.mode, p.sticky_en, p.guess_en, p.guess_margin, p.guess_secs)
     };
     let secs = job.audio.len() as f32 / SR as f32;
     let mut margin = 0.0;
+    // si el texto inmediato ya detectó el idioma con seguridad (y sobre buena parte de la frase), no se repite
+    let reuse = guess.is_some() && gmargin.abs() >= 3.0 && gsecs >= (secs * 0.5).min(2.5);
     let en = match mode {
         LangMode::En => true,
         LangMode::Es => false,
+        LangMode::Auto if reuse => {
+            margin = gmargin;
+            guess.unwrap_or(sticky)
+        }
         LangMode::Auto => match m.detect_en_es(&job.audio) {
             Ok(mg) => {
                 margin = mg;
@@ -901,6 +933,7 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         },
     };
     let t = Instant::now();
+    // sin contexto: con el modelo rápido, un initial_prompt corta las frases (probado); los términos van al preciso
     let r = m.transcribe(&job.audio, &Options { lang: lang_str(en), prompt: "", short_ctx: true, beam: false, abort: None });
     if gen != sh.gen.load(Ordering::SeqCst) {
         return;
@@ -913,6 +946,11 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         }
     };
     let mut text = text::clean(&tr.text);
+    if text::garbage(&text, secs) {
+        // alucinación del modelo rápido: se usa el texto inmediato (abajo) y el modelo preciso la revisa
+        sh.log(format!("seg {} fast text discarded (not speech-like)", job.seg));
+        text.clear();
+    }
     // "¿no hay voz?" de Whisper no es confiable con audio telefónico, y el detector de voz ya oyó voz:
     // solo se descartan 1–2 palabras sueltas muy dudosas (el típico "Thank you." inventado sobre ruido).
     // Lo demás se conserva marcado como dudoso (la interfaz lo muestra atenuado y el modelo preciso lo revisa).
@@ -974,6 +1012,7 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         p.phrase_end_at.iter().find(|(s, _)| *s == job.seg).map(|(_, t)| *t)
     };
     let lat = ended_at.map(|t| t.elapsed().as_millis() as u64).unwrap_or(0);
+    lat_add(1, t.elapsed().as_millis() as u64);
     sh.log(format!("seg {} final: {:.1}s audio, {} ms (fast), lang {} margin {:.1}", job.seg, secs, t.elapsed().as_millis(), lang_str(en), margin));
     // sin texto en el rápido: el preciso igual lo revisa (puede ser voz poco clara)
     if !text.is_empty() {

@@ -175,5 +175,29 @@
     "pause": 1.0
    }
   ]
+ },
+ "banco_hipoteca": {
+  "phone": true,
+  "digits": "",
+  "parts": [
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Hi, I'm calling about my mortgage loan.",
+    "ref": "Hi, I'm calling about my mortgage loan.",
+    "pause": 1.2
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "I want to know the balance of my mortgage loan and when the next payment is due.",
+    "ref": "I want to know the balance of my mortgage loan and when the next payment is due.",
+    "pause": 1.2
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Can I refinance the mortgage?",
+    "ref": "Can I refinance the mortgage?",
+    "pause": 1.2
+   }
+  ]
  }
 }

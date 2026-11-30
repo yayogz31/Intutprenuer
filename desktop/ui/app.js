@@ -705,7 +705,7 @@
       if (job.keepLang || (fastLang === job.lang && !job.forced)) return;
       if (row._lang === job.lang && row._parts.length === 1) { flipRowLang(row, true); job.lang = det; job.forced = true; }
     }
-    text = applyFixes(text);
+    text = contextFixes(applyFixes(text), det || job.lang);
     if (text.trim() === part.text.trim()) return;
     // solo acentos, comas o mayúsculas ("credito" → "crédito"): siempre seguro
     const sameWords = words(text).join(" ") === words(part.text).join(" ");
@@ -742,7 +742,7 @@
     if (!row || !session || !row.isConnected || !row._parts) return;
     row.classList.remove("refining", "langcheck");
     if (!text || lang !== row._lang) return;
-    text = applyFixes(text);
+    text = contextFixes(applyFixes(text), lang);
     if (words(text).join(" ") === words(row._text).join(" ")) return;
     const vw = row._parts.flatMap((p) => p.vwords || []);
     if (!safeRefinement({ text: row._text, vwords: vw.length ? vw : null }, text)) return;
@@ -866,6 +866,9 @@
       text = text.replace(/\b(file|filed|filing|open|opened|submit|submitted|my|the|a|your|new|this|that|same|insurance)\s+games?\b/gi, (m, w) => `${w} claim`)
                  .replace(/\bgames?\s+(number|status|adjuster|department|form|representative|process)\b/gi, (m, w) => `claim ${w}`);
     }
+    // "mortgage loan" se oye como "mortgage alone" / "more gage loan" (nadie dice "mortgage alone" en una llamada)
+    text = text.replace(/\b(?:mortgage|more\s?gage|mort\s?gage)\s+(?:alone|a\s+loan|lone|loans?)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + (/loans$/i.test(m) ? "ortgage loans" : "ortgage loan"))
+               .replace(/\bmore\s?gage\b/gi, "mortgage");
     return text.replace(/\baccessors?\b/gi, (m) => (m.endsWith("s") ? "assessors" : "assessor"));
   }
   function tidy(text, lang) {
@@ -1070,7 +1073,7 @@
     clearTimeout(interimT);
     interimT = setTimeout(() => {
       if (!session) return;
-      text = applyFixes(text);
+      text = contextFixes(applyFixes(text), lang);
       const a = analyze(text);
       const box = $("interim"); box.classList.add("on");
       const o = box.querySelector(`.cell[data-l="${lang}"]`), x = box.querySelector(`.cell[data-l="${lang === "es" ? "en" : "es"}"]`);
@@ -1224,6 +1227,7 @@
     for (const m of myTerms) add(m.en);
     if (session) for (const [e] of [...session.termsSeen.entries()].sort((x, y) => y[1].t - x[1].t).slice(0, 12)) add(e.t);
     if (dom) for (const g of glossary) { if (out.length >= 40) break; if (g.dom === dom) add(g.t); }
+    else for (const t of window.TERMINOS_BASE || []) add(t);   // aún sin tema: términos clave de todos los temas
     const key = out.join("|");
     if (key === hintsKey) return;
     hintsKey = key;
