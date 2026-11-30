@@ -261,6 +261,15 @@ fn clean_webview_cache() -> u64 {
     freed
 }
 
+/// Dirección base de los modelos de traducción tal como la ve la ventana.
+fn models_base() -> &'static str {
+    if cfg!(windows) {
+        "http://models.localhost/"
+    } else {
+        "models://localhost/"
+    }
+}
+
 /// Protocolo `models://` — sirve, solo para lectura, los modelos de traducción de la carpeta de la app.
 fn serve_model(req: &tauri::http::Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
     let not_found = || Response::builder().status(StatusCode::NOT_FOUND).body(Cow::Borrowed(&b""[..])).unwrap();
@@ -271,7 +280,9 @@ fn serve_model(req: &tauri::http::Request<Vec<u8>>) -> Response<Cow<'static, [u8
     }
     if path == "bergamot/registry.json" {
         // registro con direcciones absolutas de este mismo protocolo
-        let origin = format!("{}://{}/", req.uri().scheme_str().unwrap_or("models"), req.uri().host().unwrap_or("localhost"));
+        // misma dirección base que usa la interfaz: en Windows (WebView2) el protocolo propio se abre como
+        // http://models.localhost/ — "models://" no se puede descargar ahí (la traducción no cargaba)
+        let origin = models_base();
         let mut reg = serde_json::Map::new();
         let spec = models::spec(ModelId::Bergamot);
         for pair in ["esen", "enes"] {
@@ -412,7 +423,7 @@ fn main() {
             let mut cfg = read_config();
             let win = cfg.remove("_window");
             cfg.retain(|k, _| !k.starts_with('_'));
-            let models_base = if cfg!(windows) { "http://models.localhost/" } else { "models://localhost/" };
+            let models_base = models_base();
             let mut boot = serde_json::json!({ "cfg": cfg, "modelsBase": models_base, "version": env!("CARGO_PKG_VERSION"), "lastStage": last_stage });
             if std::env::var_os("INTURP_TEST_REPORT").is_some() {
                 boot["testReport"] = serde_json::Value::Bool(true);
