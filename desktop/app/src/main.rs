@@ -512,8 +512,13 @@ fn main() {
         })
         .build(tauri::generate_context!())
         .expect("Inturpreneur could not start")
-        .run(|_app, ev| {
+        .run(|app, ev| {
             if let tauri::RunEvent::Exit = ev {
+                if let Some(st) = app.try_state::<AppState>() {
+                    st.engine.cancel_downloads();
+                    st.engine.shutdown();
+                }
+                clean_partial_downloads();
                 clean_webview_cache();
                 inturp_core::guard::clear();
                 // se termina aquí mismo: la salida normal de Windows puede atorarse en el driver de video
@@ -589,6 +594,27 @@ fn gpu_probe(model: &str, flash: bool) -> i32 {
 
 /// Restos de actualizaciones: el instalador descargado (carpeta tmp de la app) y la copia temporal que el
 /// desinstalador de NSIS deja en %TEMP% (~nsuX.tmp) al actualizar. Solo se borran copias de NUESTRO desinstalador.
+/// Borra las descargas a medias (`tmp/*.part`: nunca se reanudan tras cerrar la app) y la carpeta `tmp`
+/// si quedó vacía. Se reintenta un momento por si la descarga cancelada todavía tiene el archivo abierto.
+fn clean_partial_downloads() {
+    let tmp = paths::tmp_dir();
+    for _ in 0..10 {
+        let mut pending = false;
+        if let Ok(rd) = std::fs::read_dir(&tmp) {
+            for e in rd.flatten() {
+                if e.file_name().to_string_lossy().ends_with(".part") && std::fs::remove_file(e.path()).is_err() {
+                    pending = true;
+                }
+            }
+        }
+        if !pending {
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(100));
+    }
+    let _ = std::fs::remove_dir(&tmp); // solo si quedó vacía
+}
+
 /// Lo que tardó la última actualización (para el diagnóstico), leído antes de borrar sus restos.
 static UPDATE_NOTE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
 
@@ -600,6 +626,7 @@ fn clean_update_leftovers() {
         *UPDATE_NOTE.lock().unwrap() = Some(format!("updated from {from} to {} in {} s (installer + restart)", env!("CARGO_PKG_VERSION"), now.saturating_sub(start)));
     }
     let _ = std::fs::remove_dir_all(paths::tmp_dir().join("update"));
+    clean_partial_downloads();
     #[cfg(windows)]
     if let Ok(temp) = std::env::var("TEMP") {
         if let Ok(rd) = std::fs::read_dir(&temp) {
