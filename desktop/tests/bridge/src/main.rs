@@ -57,7 +57,7 @@ fn main() {
                 let r: Result<serde_json::Value, String> = match cmd.as_str() {
                     "start" => {
                         let o = &a["opts"];
-                        eng.start(StartOptions { source: Source::Mic, lang: lang(&o["lang"]), light: o["light"].as_bool().unwrap_or(false) }).map(|_| serde_json::Value::Null)
+                        eng.start(StartOptions { source: Source::Mic, lang: lang(&o["lang"]), light: o["light"].as_bool().unwrap_or(false), devices: Default::default() }).map(|_| serde_json::Value::Null)
                     }
                     "pause" => { eng.pause(); Ok(serde_json::Value::Null) }
                     "resume" => eng.resume(Source::Mic).map(|_| serde_json::Value::Null),

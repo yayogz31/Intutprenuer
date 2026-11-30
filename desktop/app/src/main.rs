@@ -229,7 +229,7 @@ fn smoke(wav: &str, out: &str) -> i32 {
         ev2.lock().unwrap().push(v);
     }), Some(wav.into()), false);
     println!("engine ready");
-    let r = eng.start(StartOptions { source: Source::Mic, lang: LangMode::Auto, light: false });
+    let r = eng.start(StartOptions { source: Source::Mic, lang: LangMode::Auto, light: false, devices: Default::default() });
     let ok_start = r.is_ok();
     if ok_start {
         std::thread::sleep(std::time::Duration::from_secs(2));
