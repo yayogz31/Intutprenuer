@@ -22,6 +22,18 @@ env:
   # carpeta corta: whisper.cpp (Vulkan) compila una herramienta en rutas muy profundas y Windows
   # falla con rutas de más de 260 caracteres
   CARGO_TARGET_DIR: C:\t
+  # whisper.cpp para cualquier PC con AVX2 (2013 en adelante), NO "a la medida" del servidor de GitHub:
+  # compilado con AVX-512 la app se cerraba en procesadores sin AVX-512 (p. ej. i5 de 10.ª generación)
+  GGML_NATIVE: "OFF"
+  GGML_AVX: "ON"
+  GGML_AVX2: "ON"
+  GGML_FMA: "ON"
+  GGML_F16C: "ON"
+  GGML_AVX512: "OFF"
+  GGML_AVX512_VBMI: "OFF"
+  GGML_AVX512_VNNI: "OFF"
+  GGML_AVX512_BF16: "OFF"
+  GGML_AVX_VNNI: "OFF"
 
 jobs:
   # Modelos de traducción para la app (los mismos de la página), publicados una sola vez en Releases.
@@ -60,6 +72,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
+          prefix-key: v1-avx2
           workspaces: desktop
           cache-targets: false
           cache-directories: C:\t
@@ -198,6 +211,8 @@ jobs:
           "Código de salida: $($p.ExitCode) · frases: $($r.finals) · segundos: $([math]::Round($r.seconds,1))"
           "RAM del núcleo: $($r.rss_call_mb) MB en llamada → $($r.rss_after_end_mb) MB tras End"
           $r.diagnostics
+          # el ejecutable debe funcionar en procesadores sin AVX-512
+          if ($r.diagnostics -notmatch "AVX2 = 1" -or $r.diagnostics -match "AVX512 = 1") { throw "whisper.cpp quedó compilado con instrucciones que no tienen todos los procesadores (AVX-512)" }
           $r.events | Where-Object { $_.type -in @("final", "refined") } | ForEach-Object { "{0,-8} seg {1}: {2}" -f $_.type, $_.seg, $_.text }
           Copy-Item $out smoke.json
           if ($p.ExitCode -ne 0 -or $r.finals -lt 1) { throw "La prueba de humo falló" }
