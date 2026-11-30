@@ -32,7 +32,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        variant: [msvc-vulkan, msvc-cpu, msvc-openmp, clang-vulkan]
+        variant: [msvc-vulkan, msvc-o2-vulkan, msvc-o2-openmp]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,17 +47,16 @@ jobs:
           install_runtime: true
           cache: true
           stripdown: true
-      - name: Entorno de compilación (clang)
-        if: matrix.variant == 'clang-vulkan'
-        uses: ilammy/msvc-dev-cmd@v1
       - name: Compilar
         working-directory: desktop
         shell: pwsh
         run: |
-          $feat = @{ "msvc-vulkan" = "vulkan"; "msvc-cpu" = ""; "msvc-openmp" = "vulkan,openmp"; "clang-vulkan" = "vulkan" }["${{ matrix.variant }}"]
-          if ("${{ matrix.variant }}" -eq "clang-vulkan") {
-            $env:CMAKE_GENERATOR = "Ninja"; $env:CC = "clang-cl"; $env:CXX = "clang-cl"
-            clang-cl --version
+          $feat = @{ "msvc-vulkan" = "vulkan"; "msvc-o2-vulkan" = "vulkan"; "msvc-o2-openmp" = "vulkan,openmp" }["${{ matrix.variant }}"]
+          if ("${{ matrix.variant }}" -like "msvc-o2-*") {
+            # el crate cmake reemplaza CMAKE_<LANG>_FLAGS_RELEASE con el generador de Visual Studio y deja fuera /O2:
+            # whisper.cpp quedaba SIN optimizar en Windows. Si se definen aquí, los respeta.
+            $env:CMAKE_C_FLAGS_RELEASE = "/MD /O2 /Ob2 /DNDEBUG"
+            $env:CMAKE_CXX_FLAGS_RELEASE = "/MD /O2 /Ob2 /DNDEBUG /utf-8"
           }
           $args = @("build", "--release", "-p", "inturp-core", "--example", "bench")
           if ($feat) { $args += @("--features", $feat) }
