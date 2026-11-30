@@ -1774,5 +1774,29 @@
       ? `The app closed unexpectedly last time while ${lastStage}. Try another device in Settings → System audio, or choose “Microphone”.`
       : `The app closed unexpectedly last time (${lastStage}). If it happens again, open Settings → Copy diagnostics and send it.`, true);
   // Gancho mínimo para pruebas automáticas (no expone datos de llamadas).
+  // Solo pruebas (CI de Windows, variable INTURP_TEST_REPORT): traduce dentro de la ventana real con el
+  // traductor local y reporta el resultado o el error. Sin esa variable no se ejecuta.
+  if ((window.__INTURP_BOOT || {}).testReport) {
+    const errs = [];
+    window.addEventListener("error", (e) => errs.push(String(e.message || e.error)));
+    window.addEventListener("unhandledrejection", (e) => errs.push("promise: " + String(e.reason && (e.reason.stack || e.reason))));
+    (async () => {
+      const r = { native: !!(window.Native && window.Native.available), crossOriginIsolated: self.crossOriginIsolated, secure: self.isSecureContext, sab: typeof SharedArrayBuffer !== "undefined" };
+      const t0 = performance.now();
+      try {
+        const head = await fetch(window.Native.modelUrl("bergamot/registry.json"));
+        r.registry = head.status;
+        const b = await getBergamot();
+        const out = await Promise.race([b.translate({ from: "en", to: "es", text: "Hello, how are you today?", html: false }), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout 120 s")), 120000))]);
+        r.en_es = out.target.text;
+        r.es_en = (await b.translate({ from: "es", to: "en", text: "Mi seguro no pagó la cuenta del hospital.", html: false })).target.text;
+        r.ui = await translate("The adjuster will call you tomorrow.", "en");
+      } catch (e) { r.error = String(e && (e.stack || e.message || e)); }
+      r.ms = Math.round(performance.now() - t0);
+      r.errors = errs;
+      window.Native.invoke("test_report", { data: JSON.stringify(r, null, 2) }).catch(() => {});
+    })();
+  }
+
   window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();

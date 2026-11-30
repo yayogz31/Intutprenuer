@@ -252,6 +252,26 @@ jobs:
           $pa = RunWait "$dir\Inturpreneur.exe" @("--audio-test", "3", "`"$at`"") 90
           if (-not (Test-Path $at)) { throw ("La prueba de audio cerró la app. Código: 0x{0:X8}" -f $pa.ExitCode) }
           "--- audio del sistema ---"; Get-Content $at
+          # 2b') traducción dentro de la ventana real (WebView2): la interfaz traduce con el traductor local
+          #      (Bergamot, modelos de models-v1) y reporta el resultado o el error exacto
+          $rel = "https://github.com/yayogz31/Intutprenuer/releases/download/models-v1"
+          foreach ($pair in "esen", "enes") { New-Item -ItemType Directory -Force "$dir\models\bergamot\$pair" | Out-Null }
+          foreach ($f in @("esen/vocab.esen.spm", "esen/lex.50.50.esen.s2t.bin", "esen/model.esen.intgemm.alphas.bin", "enes/vocab.esen.spm", "enes/lex.50.50.enes.s2t.bin", "enes/model.enes.intgemm.alphas.bin")) {
+            Invoke-WebRequest "$rel/$(Split-Path $f -Leaf)" -OutFile "$dir\models\bergamot\$f"
+          }
+          $tr = Join-Path $env:RUNNER_TEMP "translate.json"
+          $env:INTURP_TEST_REPORT = $tr
+          $pg = Start-Process -FilePath "$dir\Inturpreneur.exe" -PassThru
+          $okExit = $pg.WaitForExit(180000)
+          Remove-Item Env:\INTURP_TEST_REPORT
+          if (-not $okExit) { try { $pg.Kill() } catch {}; Start-Sleep 2 }
+          "--- traducción en la ventana real ---"
+          if (Test-Path $tr) { Get-Content $tr } else { "(sin reporte)" }
+          if (-not (Test-Path $tr)) { throw "La ventana no reportó la prueba de traducción (¿no abrió o se colgó?)" }
+          $t = Get-Content $tr -Raw | ConvertFrom-Json
+          if ($t.error -or -not $t.en_es -or $t.en_es -notmatch "(?i)hola|c[oó]mo") { throw "La traducción no funciona dentro de la app: $($t.error)" }
+          if ($t.ui -notmatch "(?i)perito de seguros") { throw "La traducción de la interfaz no respeta el vocabulario: $($t.ui)" }
+          Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue
           # 2c) una sola ventana: abrir la app dos veces debe dejar un solo proceso
           Start-Process -FilePath "$dir\Inturpreneur.exe"
           Start-Sleep -Seconds 12

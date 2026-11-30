@@ -182,6 +182,16 @@ fn install_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, info
     Ok(())
 }
 
+/// Solo pruebas (CI de Windows): la interfaz real escribe aquí el resultado de su autoprueba (traducción
+/// dentro de la ventana) y la app se cierra. Sin la variable INTURP_TEST_REPORT no hace nada.
+#[tauri::command]
+fn test_report(app: tauri::AppHandle, data: String) -> Res<()> {
+    let Some(path) = std::env::var_os("INTURP_TEST_REPORT") else { return Err("not available".into()) };
+    let _ = std::fs::write(path, data);
+    app.exit(0);
+    Ok(())
+}
+
 /// Abre el instalador descargado en modo actualización: barra de progreso sin preguntas (/P), conserva
 /// modelos y configuración (/UPDATE) y vuelve a abrir la app al terminar (/R).
 fn launch_installer(path: &std::path::Path) -> bool {
@@ -370,8 +380,7 @@ fn main() {
         return;
     }
     // una sola ventana: si ya está abierta, se trae al frente y esta copia se cierra
-    if single_instance::already_running() {
-        single_instance::focus_existing();
+    if single_instance::already_running() && single_instance::focus_existing() {
         return;
     }
     let _ = std::fs::create_dir_all(paths::home());
@@ -390,7 +399,7 @@ fn main() {
         .register_uri_scheme_protocol("models", |_ctx, req| serve_model(&req))
         .invoke_handler(tauri::generate_handler![
             start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, diagnostics, prepare_models, models_ready, storage, cleanup, save_config,
-            list_devices, retry_gpu, check_update, install_update
+            list_devices, retry_gpu, check_update, install_update, test_report
         ])
         .setup(move |app| {
             let handle = app.handle().clone();
@@ -404,7 +413,10 @@ fn main() {
             let win = cfg.remove("_window");
             cfg.retain(|k, _| !k.starts_with('_'));
             let models_base = if cfg!(windows) { "http://models.localhost/" } else { "models://localhost/" };
-            let boot = serde_json::json!({ "cfg": cfg, "modelsBase": models_base, "version": env!("CARGO_PKG_VERSION"), "lastStage": last_stage });
+            let mut boot = serde_json::json!({ "cfg": cfg, "modelsBase": models_base, "version": env!("CARGO_PKG_VERSION"), "lastStage": last_stage });
+            if std::env::var_os("INTURP_TEST_REPORT").is_some() {
+                boot["testReport"] = serde_json::Value::Bool(true);
+            }
             let init = format!("window.__INTURP_BOOT = {};", boot);
 
             let mut b = WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
@@ -432,7 +444,18 @@ fn main() {
                 }
             }
             let window = b.build()?;
+            // si la posición guardada quedó fuera de la pantalla (p. ej. un monitor que ya no está), se centra
+            if let (Ok(pos), Ok(mons)) = (window.outer_position(), window.available_monitors()) {
+                let visible = mons.iter().any(|m| {
+                    let (mp, ms) = (m.position(), m.size());
+                    pos.x + 100 > mp.x && pos.x < mp.x + ms.width as i32 - 100 && pos.y >= mp.y - 10 && pos.y < mp.y + ms.height as i32 - 100
+                });
+                if !visible {
+                    let _ = window.center();
+                }
+            }
             let _ = window.show();
+            let _ = window.set_focus();
             Ok(())
         })
         .on_window_event(|window, event| {
@@ -445,6 +468,12 @@ fn main() {
                     let s = s.to_logical::<f64>(sf);
                     let _ = write_config("", Some(serde_json::json!({ "x": p.x, "y": p.y, "w": s.width, "h": s.height, "max": max })));
                 }
+                // la ventana se va: otra copia ya puede abrir, y si el cierre se atorara, termina igual en 5 s
+                single_instance::release();
+                std::thread::spawn(|| {
+                    std::thread::sleep(std::time::Duration::from_secs(5));
+                    std::process::exit(0);
+                });
                 // termina la llamada: borra todo y libera la GPU
                 if let Some(st) = window.app_handle().try_state::<AppState>() {
                     st.engine.shutdown();
@@ -555,32 +584,65 @@ fn clean_update_leftovers() {
 /// Una sola ventana de la app (candado de Windows con nombre).
 mod single_instance {
     #[cfg(windows)]
+    static LOCK: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+    #[cfg(windows)]
     pub fn already_running() -> bool {
-        use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+        use windows_sys::Win32::Foundation::{CloseHandle, GetLastError, ERROR_ALREADY_EXISTS};
         use windows_sys::Win32::System::Threading::CreateMutexW;
         let name: Vec<u16> = "Local\\Inturpreneur.SingleInstance\0".encode_utf16().collect();
         unsafe {
             let h = CreateMutexW(std::ptr::null(), 0, name.as_ptr());
-            // el candado se queda abierto mientras viva el proceso
-            !h.is_null() && GetLastError() == ERROR_ALREADY_EXISTS
+            if h.is_null() {
+                return false;
+            }
+            if GetLastError() == ERROR_ALREADY_EXISTS {
+                CloseHandle(h);
+                return true;
+            }
+            // el candado se queda abierto mientras la ventana esté abierta
+            LOCK.store(h as usize, std::sync::atomic::Ordering::SeqCst);
+            false
         }
     }
+    /// Suelta el candado en cuanto el usuario cierra la ventana: si el cierre tardara, abrir la app de
+    /// nuevo ya no se confunde con "ya está abierta".
     #[cfg(windows)]
-    pub fn focus_existing() {
-        use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE};
-        let title: Vec<u16> = "Inturpreneur\0".encode_utf16().collect();
-        unsafe {
-            let w = FindWindowW(std::ptr::null(), title.as_ptr());
-            if !w.is_null() {
-                ShowWindow(w, SW_RESTORE);
-                SetForegroundWindow(w);
+    pub fn release() {
+        let h = LOCK.swap(0, std::sync::atomic::Ordering::SeqCst);
+        if h != 0 {
+            unsafe {
+                windows_sys::Win32::Foundation::CloseHandle(h as _);
             }
         }
+    }
+    /// Trae al frente la ventana que ya está abierta (la espera hasta 4 s si apenas está arrancando).
+    /// Devuelve false si no hay ninguna ventana (la otra copia se está cerrando): entonces esta copia abre.
+    #[cfg(windows)]
+    pub fn focus_existing() -> bool {
+        use windows_sys::Win32::UI::WindowsAndMessaging::{FindWindowW, SetForegroundWindow, ShowWindow, SW_RESTORE};
+        let title: Vec<u16> = "Inturpreneur\0".encode_utf16().collect();
+        for _ in 0..20 {
+            unsafe {
+                let w = FindWindowW(std::ptr::null(), title.as_ptr());
+                if !w.is_null() {
+                    ShowWindow(w, SW_RESTORE);
+                    SetForegroundWindow(w);
+                    return true;
+                }
+            }
+            std::thread::sleep(std::time::Duration::from_millis(200));
+        }
+        false
     }
     #[cfg(not(windows))]
     pub fn already_running() -> bool {
         false
     }
     #[cfg(not(windows))]
-    pub fn focus_existing() {}
+    pub fn release() {}
+    #[cfg(not(windows))]
+    pub fn focus_existing() -> bool {
+        true
+    }
 }
