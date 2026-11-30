@@ -1,0 +1,74 @@
+name: Medición de velocidad (Windows, CPU)
+
+# Solo pruebas: mide cuánto tarda whisper.cpp en la CPU de Windows con distintas formas de compilarlo,
+# para elegir la más rápida para la app. No publica nada ni forma parte de la app.
+on:
+  push:
+    branches: ["claude/**"]
+    paths: [".github/workflows/bench.yml", "desktop/core/examples/bench.rs"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_TARGET_DIR: C:\b
+  GGML_NATIVE: "OFF"
+  GGML_AVX: "ON"
+  GGML_AVX2: "ON"
+  GGML_FMA: "ON"
+  GGML_F16C: "ON"
+  GGML_AVX512: "OFF"
+  GGML_AVX512_VBMI: "OFF"
+  GGML_AVX512_VNNI: "OFF"
+  GGML_AVX512_BF16: "OFF"
+  GGML_AVX_VNNI: "OFF"
+
+jobs:
+  bench:
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [msvc-vulkan, msvc-cpu, msvc-openmp, clang-vulkan]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            desktop
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Vulkan SDK
+        if: matrix.variant != 'msvc-cpu'
+        uses: jakoch/install-vulkan-sdk-action@v1
+        with:
+          vulkan_version: 1.4.309.0
+          install_runtime: true
+          cache: true
+          stripdown: true
+      - name: Entorno de compilación (clang)
+        if: matrix.variant == 'clang-vulkan'
+        uses: ilammy/msvc-dev-cmd@v1
+      - name: Compilar
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $feat = @{ "msvc-vulkan" = "vulkan"; "msvc-cpu" = ""; "msvc-openmp" = "vulkan,openmp"; "clang-vulkan" = "vulkan" }["${{ matrix.variant }}"]
+          if ("${{ matrix.variant }}" -eq "clang-vulkan") {
+            $env:CMAKE_GENERATOR = "Ninja"; $env:CC = "clang-cl"; $env:CXX = "clang-cl"
+            clang-cl --version
+          }
+          $args = @("build", "--release", "-p", "inturp-core", "--example", "bench")
+          if ($feat) { $args += @("--features", $feat) }
+          cargo @args
+          if ($LASTEXITCODE -ne 0) { throw "no compiló" }
+      - name: Medir
+        shell: pwsh
+        run: |
+          $m = Join-Path $env:RUNNER_TEMP "ggml-base-q5_1.bin"
+          Invoke-WebRequest "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin" -OutFile $m
+          "Procesadores lógicos: $env:NUMBER_OF_PROCESSORS"
+          (Get-CimInstance Win32_Processor).Name
+          & C:\b\release\examples\bench.exe $m desktop\tests\audio\en_seguros.wav
+          if ($LASTEXITCODE -ne 0) { throw ("bench terminó con código 0x{0:X8}" -f $LASTEXITCODE) }

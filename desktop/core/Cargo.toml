@@ -9,6 +9,8 @@ description = "Núcleo nativo de Inturpreneur: audio, detección de voz, Whisper
 default = []
 # Vulkan: GPU sin instalar CUDA (GTX 1650 Ti). Si no hay GPU compatible, whisper.cpp usa la CPU.
 vulkan = ["whisper-rs/vulkan"]
+# solo para medir (bench): hilos con OpenMP en vez de los de ggml
+openmp = ["whisper-rs/openmp"]
 
 [dependencies]
 whisper-rs = { version = "0.16", features = ["raw-api"] }
