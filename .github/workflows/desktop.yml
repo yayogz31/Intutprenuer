@@ -166,6 +166,26 @@ jobs:
           if (-not ((Get-Content "$dir\config.json" -Raw) -match "keep-me")) { throw "La actualización borró la configuración del usuario" }
           if (-not (Test-Path "$dir\models\ggml-base-q5_1.bin")) { throw "La actualización borró los modelos" }
           Get-ChildItem $dir -Force | Format-Table Name, Length
+          # "Update now" con la app abierta: la app abre el instalador (/P /UPDATE /R) y tarda en cerrarse.
+          # El instalador debe esperarla (nunca "insufficient permissions to close") y no cerrarla a la fuerza.
+          $marker = Join-Path $env:RUNNER_TEMP "exited.txt"
+          $t0 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
+          (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc = (Get-Date).ToUniversalTime().AddDays(-1)
+          $t0 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
+          RunWait "$dir\Inturpreneur.exe" @("--apply-update", "`"$env:SETUP`"", "`"$marker`"") 60 | Out-Null
+          $setupName = [IO.Path]::GetFileNameWithoutExtension($env:SETUP)
+          $deadline = (Get-Date).AddSeconds(240)
+          while ((Get-Process -Name $setupName -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep -Seconds 2 }
+          if (Get-Process -Name $setupName -ErrorAction SilentlyContinue) { throw "El instalador se quedó esperando (¿mostró un aviso?)" }
+          Start-Sleep -Seconds 3
+          # la app que el instalador volvió a abrir (/R): se cierra como lo haría el usuario
+          foreach ($p in @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(15000)) { $p.Kill(); Start-Sleep 2; Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue } }
+          if (-not (Test-Path $marker)) { throw "El instalador cerró la app a la fuerza en vez de esperar a que se cerrara" }
+          $t1 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
+          if ($t1 -le $t0) { throw "Con la app abierta, la actualización no reemplazó la app" }
+          if (-not ((Get-Content "$dir\config.json" -Raw) -match "keep-me")) { throw "La actualización desde la app borró la configuración" }
+          "Update now con la app abierta: el instalador esperó y actualizó sin avisos."
+          Start-Sleep -Seconds 2
           # la app nueva limpia los restos de la actualización al arrancar (aquí con el modo de prueba de humo)
           Remove-Item "$dir\models\ggml-base-q5_1.bin"   # era un archivo de relleno: la prueba de humo baja el real
           RunWait "$dir\Inturpreneur.exe" "--check-update" 90 | Out-Null

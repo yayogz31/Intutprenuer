@@ -159,12 +159,16 @@ fn install_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, info
         match r {
             Ok(path) => {
                 let _ = app.emit("update", serde_json::json!({ "state": "installing" }));
-                let ok = std::process::Command::new(&path).args(["/P", "/UPDATE", "/R"]).spawn().is_ok();
-                if ok {
-                    std::thread::sleep(std::time::Duration::from_millis(800));
+                if launch_installer(&path) {
+                    // la app se cierra enseguida; el instalador espera a que termine de cerrarse (installer-hooks.nsh)
                     if let Some(st) = app.try_state::<AppState>() {
                         st.engine.shutdown();
                     }
+                    // si la ventana tardara en cerrarse, se termina igual: el instalador no debe encontrarla abierta
+                    std::thread::spawn(|| {
+                        std::thread::sleep(std::time::Duration::from_secs(4));
+                        std::process::exit(0);
+                    });
                     app.exit(0);
                 } else {
                     let _ = app.emit("update", serde_json::json!({ "state": "error", "message": "could not start the installer" }));
@@ -176,6 +180,12 @@ fn install_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, info
         }
     });
     Ok(())
+}
+
+/// Abre el instalador descargado en modo actualización: barra de progreso sin preguntas (/P), conserva
+/// modelos y configuración (/UPDATE) y vuelve a abrir la app al terminar (/R).
+fn launch_installer(path: &std::path::Path) -> bool {
+    std::process::Command::new(path).args(["/P", "/UPDATE", "/R"]).spawn().is_ok()
 }
 
 // ───────────── Configuración (un solo archivo) ─────────────
@@ -342,6 +352,17 @@ fn main() {
     }
     if args.len() >= 4 && args[1] == "--audio-test" {
         std::process::exit(audio_test(args[2].parse().unwrap_or(3), &args[3]));
+    }
+    if args.len() >= 4 && args[1] == "--apply-update" {
+        // solo pruebas (CI): el mismo camino que "Update now" con la app abierta. Abre el instalador y tarda
+        // unos segundos en cerrarse (como la ventana real); el instalador debe esperar, no cerrar la app a la fuerza.
+        // Al salir por sí misma escribe la marca `args[3]` (si el instalador la matara, no existiría).
+        if !launch_installer(std::path::Path::new(&args[2])) {
+            std::process::exit(2);
+        }
+        std::thread::sleep(std::time::Duration::from_secs(3));
+        let _ = std::fs::write(&args[3], "exited by itself");
+        return;
     }
     if args.len() >= 2 && args[1] == "--check-update" {
         // solo pruebas (CI): consulta la lista de versiones y la imprime
