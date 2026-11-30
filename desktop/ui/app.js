@@ -128,15 +128,18 @@
   function prefCandidates(from) {
     if (!prefCache) {
       const list = []; const seen = new Set();
-      const add = (en, es, src, dir) => {
+      // mal: traducciones equivocadas que el traductor suele dar, por variante ("a, b / c" = a y b para la 1.ª, c para la 2.ª)
+      const add = (en, es, src, dir, mal) => {
         const enV = String(en).split(" / ").map((x) => x.replace(/\(.*?\)/g, "").trim()).filter((x) => x.length > 1);
         const esV = String(es).split(/[,/]/).map((x) => x.trim()).filter((x) => x.length > 1);
-        if (!enV.length || !esV.length || seen.has(strip(enV[0]))) return;
-        seen.add(strip(enV[0])); list.push({ enV, esV, src, dir });
+        const malV = mal ? String(mal).split(" / ").map((g) => g.split(",").map((x) => x.trim()).filter(Boolean)) : null;
+        if (!enV.length || !esV.length) return;
+        if (seen.has(strip(enV[0]))) { const ex = list.find((e) => strip(e.enV[0]) === strip(enV[0])); if (ex && malV && !ex.mal) ex.mal = malV; return; }
+        seen.add(strip(enV[0])); list.push({ enV, esV, src, dir, mal: malV });
       };
       myTerms.forEach((m) => add(m.en, m.es, "mine"));
       (window.TRADUCCIONES_PREFERIDAS || []).forEach((b) => add(b.en, b.es, "builtin"));
-      (window.FRASES_HECHAS || []).forEach((b) => add(b.en, b.es, "builtin", b.dir));
+      (window.FRASES_HECHAS || []).forEach((b) => add(b.en, b.es, "builtin", b.dir, b.mal));
       // del glosario: términos del tema (los nombres de medicamentos y sus marcas no se cambian: el traductor los conserva)
       for (const g of window.GLOSARIO_BASE || []) if ((g.dom !== "general" || g.tema === "Government") && !g.med) add(g.t, g.tr, "gloss");
       prefCache = list;
@@ -150,7 +153,7 @@
         if (e.src === "gloss" && v.split(/\s+/).length < 2) return;
         let want = dstV[i] || dstV[0];
         if (e.src === "gloss" && from === "es" && !/^[A-Z]{2,}$/.test(want)) want = want.charAt(0).toLowerCase() + want.slice(1);
-        cands.push({ v, want, src: e.src });
+        cands.push({ v, want, src: e.src, mal: from === "en" && e.mal ? e.mal[i] || [] : [] });
       });
     }
     // desambiguación según el tema de la llamada (data/desambiguacion.js); tu vocabulario tiene prioridad
@@ -223,10 +226,12 @@
       const srcTerm = c.v, want = c.want;
       if (strip(out).includes(strip(want))) continue;
       const mt = await mtRendering(srcTerm, from);
-      if (mt && mt.length > 1) {
-        const re = new RegExp(`(?<![\\p{L}])${reEsc(mt)}(?![\\p{L}])`, "iu");
-        if (re.test(out)) { out = out.replace(re, (m) => keepCase(m, want)); continue; }
+      let fixed = false;
+      for (const w of [mt].concat(c.mal || []).filter((x) => x && x.length > 1)) {
+        const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "iu");
+        if (re.test(out)) { out = out.replace(re, (m) => keepCase(m, want)); fixed = true; break; }
       }
+      if (fixed) continue;
       // los traductores suelen dejar acrónimos y nombres sin traducir: si el término aparece tal cual, se cambia
       const same = new RegExp(`(?<![\\p{L}])${reEsc(srcTerm).replace(/\s+/g, "[\\s.]*")}(?![\\p{L}])`, "iu");
       if (same.test(out)) out = out.replace(same, (m) => keepCase(m, want));
@@ -581,7 +586,9 @@
     if (!out2 || !holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out2))) return out;
     for (const h of holders) out2 = out2.replace(new RegExp(`\\b${h.tok}\\b`, "gi"), h.want);
     out2 = from === "es" ? fixEnArticles(out2, holders) : fixArticles(out2, holders);
-    return out2.charAt(0).toUpperCase() + out2.slice(1);
+    // esta traducción es nueva: se vuelven a aplicar los cambios de palabra del paso 1 ("ajustador" → "perito de seguros")
+    out2 = await enforceMyTerms(text, out2.charAt(0).toUpperCase() + out2.slice(1), from);
+    return out2;
   }
 
   async function mtCall(text, from, quick) {
@@ -674,6 +681,8 @@
    *  rápido, así que puede completar palabras que el rápido no oyó. Se rechaza solo si: sale vacía, crece de forma absurda
    *  (alucinación; el núcleo ya filtra bucles y frases inventadas), deja fuera muchas palabras que el rápido oyó con
    *  seguridad, o pierde/cambia dígitos. Agregar dígitos que el rápido no oyó sí se acepta (en orden, sin cambiar los demás). */
+  /** Dígitos de un texto, con los números dichos en palabras ("three three" → "33"). */
+  const digitsIn = (t) => (window.KeyInfo ? KeyInfo.numberGroups(strip(t).replace(/(\d)(st|nd|rd|th)\b/g, "$1")).map((g) => g.digits).join("") : (t.match(/\d/g) || []).join(""));
   function safeRefinement(part, newText) {
     const W = (t) => strip(t).replace(/(\d)(st|nd|rd|th)\b/g, "$1").replace(/[^\p{L}\p{N}\s']/gu, " ").split(/\s+/).filter(Boolean);
     const digitsOf = (t) => (window.KeyInfo ? KeyInfo.numberGroups(strip(t).replace(/(\d)(st|nd|rd|th)\b/g, "$1")).map((g) => g.digits).join("") : (t.match(/\d/g) || []).join(""));
@@ -762,7 +771,10 @@
     const wOld = words(row._text).filter((w) => !/\d/.test(w) && w.length > 2), have = new Set(words(text));
     const lost = wOld.filter((w) => !have.has(w) && ![...have].some((x) => x.length > 3 && lev(x, w) <= 2));
     const nw = (t) => words(t).filter((w) => !/\d/.test(w)).length;   // sin contar números ("2 0 24" → "2024")
-    if (lost.length > 1 || nw(text) < nw(row._text) * 0.85) return;
+    // dígitos nuevos en la fila: solo si reemplazan palabras mal oídas ("Pre 3 71" → "3371"); si no, serían inventados
+    const extra = digitsIn(text).length - digitsIn(row._text).length;
+    if (extra > lost.length) return;
+    if (lost.length > 1 || nw(text) + Math.max(0, extra) < nw(row._text) * 0.85) return;
     const a = analyze(text);
     const now = Date.now();
     for (const e of a.terms) { const v = session.termsSeen.get(e) || { n: 0, t: 0 }; if (!row._parts.some((p) => p.terms && p.terms.has(e))) v.n++; v.t = now; session.termsSeen.set(e, v); }

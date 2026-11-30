@@ -1101,9 +1101,11 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     // con todo su audio junto, para no perder el contexto (p. ej. un número dictado en partes).
     let (prompt, audio, group_segs) = {
         let p = sh.pipe.lock().unwrap();
-        // la fila completa solo se vuelve a escuchar con el modelo grande en GPU (el pequeño de CPU omite partes)
+        // la fila completa se vuelve a escuchar con el modelo grande en GPU; con el pequeño (procesador) solo si la
+        // frase trae números (un número dictado en partes se corta; la interfaz rechaza la fila si pierde palabras)
         let acc_gpu = sh.acc_name.lock().unwrap().contains("GPU") || std::env::var("INTURP_TEST_ACCURATE").is_ok();
-        let segs = if acc_gpu && p.group_segs.len() > 1 && p.group_segs.last() == Some(&job.seg) { p.group_segs.clone() } else { Vec::new() };
+        let has_num = text.chars().any(|c| c.is_ascii_digit());
+        let segs = if (acc_gpu || has_num) && p.group_segs.len() > 1 && p.group_segs.last() == Some(&job.seg) { p.group_segs.clone() } else { Vec::new() };
         let mut audio = job.audio.clone();
         if !segs.is_empty() {
             let mut all: Vec<f32> = Vec::new();

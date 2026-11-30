@@ -105,8 +105,9 @@ Claves de `localStorage`: `inturp.cfg`, `inturp.fixes`, `inturp.myterms`, `intur
   - Se comunica con la interfaz por el IPC interno de Tauri (eventos y comandos). **No abre puertos de red**, ni siquiera en localhost.
   - Los motores del navegador (Vosk WASM y Whisper con transformers.js) se quitan cuando el motor nativo los supere. No se mantienen dos caminos.
 - **Traducción.**
-  - Primero Bergamot dentro de la página, como hoy.
-  - Opcional después: un modelo más grande que corra local, como CTranslate2 o un opus-mt mejor. Solo si se mantiene ligero y gratuito.
+  - **Decidido en la sesión 2 (app 0.3.0):** opus-mt en el núcleo con CTranslate2 (crate `ct2rs`, backend `ruy`, int8): `opus-mt-tc-big-en-es` (CC-BY-4.0) y `opus-mt-es-en` (Apache-2.0). Se descargan una vez (~320 MB) y se cargan con Start / se liberan con End. Bergamot se quitó de la app (la página lo sigue usando).
+  - Comparación en `desktop/tests/traduccion/` (103 frases): opus-mt supera a Bergamot y a los LLM pequeños (Qwen 2.5 1.5B, Gemma 3 1B, SalamandraTA 2B). NLLB no se usa: licencia CC-BY-NC.
+  - En Windows toda la app se compila con la biblioteca de C estática (`desktop/.cargo/config.toml`, `/MT` en el workflow): CTranslate2 solo compila así.
 - **Actualizaciones.** Toda la app es una sola instalación y nunca hay "versiones" paralelas.
   - **Al abrir la app**, revisa una vez si hay una actualización en GitHub Releases. Esto solo descarga información; no envía datos del usuario.
     - Si hay una, muestra un aviso discreto: **"Update available — Update now / Later"**.

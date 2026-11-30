@@ -96,6 +96,10 @@ window.TERMINOS_TEMA = {
  * Se respetan en cualquier tema, como TRADUCCIONES_PREFERIDAS (tu vocabulario siempre va primero).
  * Formato igual: variantes en inglés con " / " y en español con ", ", alineadas por posición; dir opcional. */
 window.FRASES_HECHAS = [
+  // variantes equivocadas de tus términos preferidos (se cambian sin volver a traducir la frase)
+  { en: "comprehensive insurance / comprehensive coverage", es: "seguro contra todo riesgo, cobertura contra todo riesgo", dir: "en",
+    mal: "seguro a todo riesgo, seguros a todo riesgo, seguro integral, seguros integrales, seguro amplio / cobertura a todo riesgo, cobertura integral, cobertura amplia" },
+  { en: "adjuster / claims adjuster", es: "perito de seguros, perito de seguros", dir: "en", mal: "ajustador, ajustadora, tasador / ajustador de reclamaciones, ajustador de reclamos" },
   { en: "I got fired / I got fired from my job", es: "me corrieron, me corrieron del trabajo", dir: "es" },
   { en: "they rear-ended me", es: "me chocaron por atrás", dir: "es" },
   { en: "fill it / fill them", es: "surtirla, surtirlas", dir: "es" },

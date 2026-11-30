@@ -58,6 +58,18 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **Números protegidos:** si una traducción cambia, pierde o inventa una cifra, se vuelve a traducir con cada
   número protegido y se copia exactamente como se dijo. "fifteen hundred dollars" se traduce como 1,500.
 - El traductor se carga al presionar **Start** y se libera al presionar **End**.
+- Frases típicas de llamada que antes salían al pie de la letra: "Bear with me" → *Permítame un momento*,
+  "spell your last name" → *deletrear su apellido*, "fill a prescription" → *surtir la receta*,
+  "me corrieron" → *I got fired*, "el perito" → *the adjuster* (llamadas de seguros).
+
+## Números en la transcripción (arreglado en 0.3.0)
+
+- Si el motor rápido oía mal un dígito, la corrección del motor preciso se **rechazaba** y el número equivocado
+  se quedaba en pantalla. Ahora el motor preciso puede **corregir** dígitos (nunca quitarlos).
+- Un número dictado en partes ("two zero, two four … three three, seven one") ahora se une bien: "2024-3371".
+- La corrección de una fila completa ya no puede **inventar** dígitos (antes un Seguro Social podía quedar con
+  uno de más).
+- Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
 ## Glosario y medicamentos
 

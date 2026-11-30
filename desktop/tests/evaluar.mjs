@@ -67,7 +67,9 @@ for (const s of segs.values()) if (s.rowfix) {
   const wOld = W(shown).filter((w) => !/\d/.test(w) && w.length > 2), have = new Set(W(s.rowfix.text));
   const lost = wOld.filter((w) => !have.has(w) && ![...have].some((x) => x.length > 3 && lev(x, w) <= 2));
   const nw = (t) => W(t).filter((w) => !/\d/.test(w)).length;
-  const rowOk = lost.length <= 1 && nw(s.rowfix.text) >= nw(shown) * 0.85;
+  // igual que la interfaz: dígitos nuevos solo si reemplazan palabras mal oídas; cuentan como palabras recuperadas
+  const extra = digitsUI(s.rowfix.text).length - digitsUI(shown).length;
+  const rowOk = extra <= lost.length && lost.length <= 1 && nw(s.rowfix.text) + Math.max(0, extra) >= nw(shown) * 0.85;
   if (rowOk && safe({ text: shown, vwords: s.rowfix.whole.words }, s.rowfix.text)) { s.ui = s.rowfix.text; s.refined = s.rowfix.text; for (const x of parts) if (x !== s) { x.ui = ""; x.refined = ""; } }
 }
 const S = [...segs.values()];
