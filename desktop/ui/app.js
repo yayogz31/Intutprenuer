@@ -456,9 +456,19 @@
     for (const it of items) {
       const prev = session.keys.find((k) => k.type === it.type && k.digits && it.digits && it.digits.startsWith(k.digits) && it.digits !== k.digits && now - k.t < 30000)
         || session.keys.find((k) => k.type === it.type && k.value === it.value);
-      if (prev) { Object.assign(prev, it, { id: prev.id, t: now, rows: [...new Set([...(prev.rows || []), rowId])] }); continue; }
+      // dato dictado en partes: se guarda cómo estaba antes, por si luego se corrige la frase que lo completó
+      if (prev) { const before = { ...prev }; Object.assign(prev, it, { id: prev.id, t: now, rows: [...new Set([...(prev.rows || []), rowId])], before: prev.part !== it.part ? before : prev.before }); continue; }
       session.keys.push({ ...it, id: ++session.keySeq, t: now, rows: [rowId], time: fmtTime(elapsed()) });
     }
+  }
+  /** Quita los datos que salieron de estas frases (para volver a leerlos de su texto corregido). Si un dato se
+   *  completó con una de ellas pero empezó en otra frase, vuelve a como estaba antes (nunca se pierde). */
+  function dropPartKeys(ids) {
+    session.keys = session.keys.flatMap((k) => {
+      if (k.confirmed || !ids.has(k.part)) return [k];
+      let b = k.before; while (b && ids.has(b.part)) b = b.before;
+      return b ? [{ ...b, id: k.id }] : [];
+    });
   }
   function keyValueShown(k) { return cfg.mask && k.sensitive && !k.revealed ? KeyInfo.mask(k.type, k.value) : k.value; }
   function keyLine(k) { return `${k.label}: ${k.value}`; }
@@ -710,7 +720,7 @@
     // vuelve a extraer los datos de esta parte con el texto corregido
     const kr = extractKeys(a, +row.dataset.rid, part.ctx);
     if (kr.items && kr.items.length) {
-      session.keys = session.keys.filter((k) => !(k.part === part.id && !k.confirmed));
+      dropPartKeys(new Set([part.id]));
       storeKeys(kr.items.map((k) => ({ ...k, part: part.id })), +row.dataset.rid); renderKeys(); renderStrip();
     }
     part.html = a.html;
@@ -747,7 +757,7 @@
     const ids = new Set(row._parts.map((p) => p.id));
     const part = { id: ++session.partSeq, text, vwords: null, terms: new Set(a.terms), ctx: row._parts[0].ctx, question: a.question };
     const kr = extractKeys(a, +row.dataset.rid, part.ctx);
-    session.keys = session.keys.filter((k) => !(ids.has(k.part) && !k.confirmed));
+    dropPartKeys(ids);
     storeKeys((kr.items || []).map((k) => ({ ...k, part: part.id })), +row.dataset.rid);
     part.html = a.html;
     row._parts = [part];
