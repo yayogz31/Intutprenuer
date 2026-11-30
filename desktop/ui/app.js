@@ -92,10 +92,21 @@
   // Correcciones de transcripción aprendidas ("carrot her" → "character"): se aplican a todo texto nuevo
   let fixes = store.get("inturp.fixes", []);
   let fixRes = [];
+  const fixRe = (heard) => new RegExp(`(?<![\\p{L}\\p{N}])${reEsc(heard.trim()).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "giu");
   function buildFixes() {
-    fixRes = fixes.filter((f) => f.heard && f.correct).map((f) => ({ re: new RegExp(`(?<![\\p{L}\\p{N}])${reEsc(f.heard.trim()).replace(/\s+/g, "\\s+")}(?![\\p{L}\\p{N}])`, "giu"), to: f.correct.trim() }));
+    fixRes = fixes.filter((f) => f.heard && f.correct).map((f) => ({ re: fixRe(f.heard), to: f.correct.trim(), dom: f.dom || null }));
   }
-  function applyFixes(t) { for (const f of fixRes) t = t.replace(f.re, f.to); return t; }
+  /** Correcciones guardadas (las que tienen tema solo se aplican en llamadas de ese tema) y, durante la llamada,
+   *  las correcciones rápidas que hiciste en ella (viven solo en memoria y se borran con End). */
+  function applyFixes(t) {
+    const dom = session ? leadDomain() : null;
+    for (const f of fixRes) if (!f.dom || f.dom === dom) t = t.replace(f.re, f.to);
+    if (session && session.quick) for (const q of session.quick.values()) {
+      if (q.re.test(t)) { q.re.lastIndex = 0; t = t.replace(q.re, q.correct); q.n++; }
+      q.re.lastIndex = 0;
+    }
+    return t;
+  }
   function loadGlossary() {
     const extra = store.get("inturp.gloss", null);
     const base = (window.GLOSARIO_BASE || []).map((e) => ({ ...e, dom: normDom(e.dom) }));
@@ -139,15 +150,41 @@
         cands.push({ v, want, src: e.src });
       });
     }
+    // desambiguación según el tema de la llamada (data/desambiguacion.js); tu vocabulario tiene prioridad
+    const dom = session ? leadDomain() : null;
+    if (dom) {
+      const have = new Set(cands.map((c) => strip(c.v)));
+      for (const e of window.DESAMBIGUACION || []) {
+        if (e.dom !== dom) continue;
+        const enV = String(e.en).split(" / ").map((x) => x.trim()), esV = String(e.es).split(",").map((x) => x.trim());
+        const srcV = from === "en" ? enV : esV, dstV = from === "en" ? esV : enV;
+        const ctx = from === "en" ? e.enCtx : e.esCtx;
+        srcV.forEach((v, i) => { if (!have.has(strip(v))) { have.add(strip(v)); cands.push({ v, want: dstV[i] || dstV[0], src: "topic", ctx: ctx ? new RegExp(ctx, "i") : null }); } });
+      }
+    }
     return cands.sort((a, b) => b.v.length - a.v.length);   // los más largos primero ("comprehensive insurance" antes que "insurance")
   }
+  /** Palabras del otro idioma dentro de la frase ("the seguro didn't pay", "el adjuster dijo"): ya están en el
+   *  idioma de destino, así que se protegen para que el traductor no las deforme. */
+  let mixSets = null;
+  function mixedWords(text, from) {
+    if (!mixSets) { const m = window.PALABRAS_MEZCLA || {}; mixSets = { es: new Set(strip(m.es || "").split(/\s+/).filter(Boolean)), en: new Set(strip(m.en || "").split(/\s+/).filter(Boolean)) }; }
+    const other = mixSets[from === "en" ? "es" : "en"], own = from === "en" ? EN_W : ES_W;
+    const out = [];
+    for (const w of text.match(/[\p{L}']+/gu) || []) {
+      const k = strip(w);
+      if (other.has(k) && !own.has(k) && !out.includes(w)) out.push(w);
+    }
+    return out;
+  }
+  const ctxOk = (c, text) => !c.ctx || c.ctx.test(strip(text));
   async function enforceMyTerms(src, out, from) {
     const cands = prefCandidates(from);
     if (!cands.length || !out) return out;
     const n = strip(src);
     const done = new Set(), used = [];
     for (const c of cands) {
-      if (!looseRe(c.v).test(src) || done.has(strip(c.want))) continue;
+      if (!ctxOk(c, src) || !looseRe(c.v).test(src) || done.has(strip(c.want))) continue;
       // "medication" no se aplica si ya se aplicó "brand name medication"
       if (used.some((u) => looseRe(c.v).test(u))) continue;
       done.add(strip(c.want)); used.push(c.v);
@@ -339,6 +376,7 @@
     recent: [],             // últimas frases (contexto para sugerencias)
     keys: [], keySeq: 0, rowSeq: 0, partSeq: 0, expect: null,   // información clave (solo memoria)
     liveTerms: new Set(),   // términos ya contados en la frase en curso
+    quick: new Map(),       // correcciones rápidas de esta llamada: "oído→correcto|tema" → { heard, correct, dom, n, re }
     count: 0,
   });
   const leadDomain = () => {
@@ -500,7 +538,12 @@
     const holders = []; let src = text;
     for (const c of prefCandidates(from)) {
       if (holders.length >= 6) break;
-      if (looseRe(c.v).test(src)) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want }); }
+      if (ctxOk(c, text) && looseRe(c.v).test(src)) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want }); }
+    }
+    for (const w of mixedWords(src, from)) {
+      if (holders.length >= 6) break;
+      const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu");
+      const tok = "ZX" + (holders.length + 1); src = src.replace(re, tok); holders.push({ tok, want: w });
     }
     if (holders.length) {
       let out = await translateRaw(src, from);
@@ -676,6 +719,36 @@
     orig.title = "Corrected by the high-accuracy engine";
     fillTranslation(row, row._text, row._lang);
     renderTerms(); renderKeys(); renderStrip();
+  }
+
+  /** Corrección rápida en la llamada en curso (solo memoria). */
+  function quickFix(row, heard, correct) {
+    const dom = leadDomain() || "general";
+    const key = strip(heard) + "→" + strip(correct) + "|" + dom;
+    let q = session.quick.get(key);
+    if (!q) { q = { heard, correct, dom, n: 0, re: fixRe(heard) }; session.quick.set(key, q); }
+    q.n++;
+    for (const p of row._parts || []) { q.re.lastIndex = 0; if (q.re.test(p.text)) { q.re.lastIndex = 0; p.text = p.text.replace(q.re, correct); p.html = analyze(p.text).html; } }
+    q.re.lastIndex = 0;
+    withStableScroll(() => renderRow(row));
+    fillTranslation(row, row._text, row._lang);
+    toast(`Corrected in this call: ${heard} → ${correct}`, 2500);
+  }
+  /** Al terminar: si una corrección se repitió en el mismo tema, pregunta si se guarda (solo el par de palabras). */
+  function offerLearned(pairs) {
+    if (!pairs.length) return;
+    const box = $("learnList");
+    box.innerHTML = pairs.map((p, i) => `<label class="row"><input type="checkbox" data-i="${i}" checked> <b>${esc(p.heard)}</b> → <b>${esc(p.correct)}</b> <small>(${esc(DOM_LABEL[p.dom] || "General")})</small></label>`).join("");
+    $("btnLearnSave").onclick = () => {
+      for (const cb of box.querySelectorAll("input:checked")) {
+        const p = pairs[+cb.dataset.i];
+        fixes = fixes.filter((f) => !(strip(f.heard) === strip(p.heard) && (f.dom || "general") === p.dom)).concat([{ heard: p.heard, correct: p.correct, dom: p.dom === "general" ? null : p.dom }]);
+      }
+      store.set("inturp.fixes", fixes); buildFixes();
+      $("dlgLearn").close(); toast("Saved to your vocabulary", 2500);
+    };
+    $("btnLearnLater").onclick = () => $("dlgLearn").close();
+    $("dlgLearn").showModal();
   }
 
   // ───────────────── Scroll estable de la transcripción ─────────────────
@@ -1211,9 +1284,12 @@
     stopRecognition();
     window.Native.invoke("end").catch(() => {});   // el núcleo borra audio y texto y libera la GPU
     clearInterval(tick); tick = null;
+    // solo los pares de palabras corregidos 2+ veces (nunca frases); se ofrecen después de borrar la llamada
+    const learned = session && session.quick ? [...session.quick.values()].filter((q) => q.n >= 2 && !fixes.some((f) => strip(f.heard) === strip(q.heard) && strip(f.correct) === strip(q.correct))).map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom })) : [];
     wipe();
     setState("idle");
     toast("Call ended · everything erased");
+    offerLearned(learned);
   }
 
   function wipe() {
@@ -1313,7 +1389,7 @@
       $("acroList").innerHTML = myTerms.some((m) => m.acronym) ? myTerms.map((m, i) => (m.acronym ? row(m, i) : "")).join("") : `<p class="hint">No acronyms yet.</p>`;
     };
     const renderFixes = () => {
-      $("fixList").innerHTML = fixes.length ? fixes.map((f, i) => `<div class="myterm"><span>${esc(f.heard)} → <b>${esc(f.correct)}</b></span><button type="button" data-i="${i}" title="Delete">×</button></div>`).join("") : `<p class="hint">No corrections yet.</p>`;
+      $("fixList").innerHTML = fixes.length ? fixes.map((f, i) => `<div class="myterm"><span>${esc(f.heard)} → <b>${esc(f.correct)}</b>${f.dom ? ` <small>(${esc(DOM_LABEL[f.dom] || f.dom)} calls)</small>` : ""}</span><button type="button" data-i="${i}" title="Delete">×</button></div>`).join("") : `<p class="hint">No corrections yet.</p>`;
     };
     const showVocabTab = (t) => {
       for (const b of $("vocabTabs").children) b.classList.toggle("on", b.dataset.vt === t);
@@ -1436,6 +1512,17 @@
       if (was !== pinned || pinned) updateJump();
     }, { passive: true });
     $("transcript").addEventListener("click", (e) => { const b = e.target.closest(".trow .lang"); if (b) flipRowLang(b.closest(".trow")); });
+    // corrección rápida: doble clic en una palabra mal reconocida → escribe la correcta.
+    // Se aplica en esta llamada; si se repite, al terminar te pregunta si la guardas (solo el par de palabras).
+    $("transcript").addEventListener("dblclick", (e) => {
+      const cell = e.target.closest(".trow .cell.orig"); if (!cell || !session) return;
+      const row = cell.closest(".trow");
+      let heard = String(window.getSelection ? window.getSelection() : "").trim().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
+      if (!heard || heard.length > 40) return;
+      const correct = (prompt(`Correct “${heard}” to:`, heard) || "").trim();
+      if (!correct || correct === heard) return;
+      quickFix(row, heard, correct);
+    });
     $("jumpLive").onclick = () => { const t = $("transcript"); pinned = true; unseenRows = 0; t.scrollTop = t.scrollHeight; updateJump(); };
     // columnas: "orig" = izquierda lo que se dijo (cualquier idioma), derecha la traducción; "lang" = English | Español
     const applyCols = () => {

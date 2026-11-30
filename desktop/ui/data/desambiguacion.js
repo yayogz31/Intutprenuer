@@ -1,0 +1,60 @@
+/* Inturpreneur — desambiguación según el tema de la llamada (sesión 2).
+ * Palabras con dos significados: según el tema detectado (medico, seguros, bancario, legal) se fuerza la
+ * traducción correcta en ambos sentidos (EN→ES y ES→EN). Tu vocabulario (Vocabulary) y
+ * TRADUCCIONES_PREFERIDAS siempre tienen prioridad sobre esta lista.
+ *
+ * Formato: { dom, en, es, esCtx?, enCtx? }
+ *   en / es:  variantes separadas por " / " (inglés) y ", " (español), alineadas por posición.
+ *   esCtx / enCtx: (opcional) expresión que debe aparecer en la frase original para aplicar la regla
+ *                  (p. ej. "seguro" solo es "insurance" si va con artículo: "el seguro", "mi seguro").
+ * Para ampliar: agrega una línea. Nunca pongas aquí datos de llamadas.
+ */
+window.DESAMBIGUACION = [
+  // ── Médico ──
+  { dom: "medico", en: "appointment / appointments", es: "cita, citas" },
+  { dom: "medico", en: "prescription / prescriptions", es: "receta, recetas" },
+  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos" },
+  { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b" },
+  { dom: "medico", en: "discharged", es: "dado de alta" },
+  { dom: "medico", en: "provider", es: "proveedor de atención médica" },
+  { dom: "medico", en: "pills", es: "pastillas" },
+  { dom: "medico", en: "shot / shots", es: "inyección, inyecciones" },
+  { dom: "medico", en: "copay / copays", es: "copago, copagos" },
+  // ── Seguros ──
+  { dom: "seguros", en: "claim / claims", es: "reclamo, reclamos" },
+  { dom: "seguros", en: "policy / policies", es: "póliza, pólizas" },
+  { dom: "seguros", en: "premium / premiums", es: "prima, primas" },
+  { dom: "seguros", en: "deductible", es: "deducible" },
+  { dom: "seguros", en: "coverage", es: "cobertura" },
+  { dom: "seguros", en: "insurance", es: "seguro", esCtx: "\\b(el|mi|su|tu|del|al|un|nuestro|este|ese|de)\\s+seguro\\b" },
+  { dom: "seguros", en: "total loss", es: "pérdida total" },
+  // ── Banco ──
+  { dom: "bancario", en: "account / accounts", es: "cuenta, cuentas" },
+  { dom: "bancario", en: "charge / charges", es: "cargo, cargos" },
+  { dom: "bancario", en: "balance", es: "saldo" },
+  { dom: "bancario", en: "statement / statements", es: "estado de cuenta, estados de cuenta" },
+  { dom: "bancario", en: "check / checks", es: "cheque, cheques", enCtx: "\\b(a|the|your|my|this|that|bounced|cash|deposit|write|wrote)\\s+checks?\\b" },
+  { dom: "bancario", en: "deposit / deposits", es: "depósito, depósitos" },
+  { dom: "bancario", en: "overdraft", es: "sobregiro" },
+  { dom: "bancario", en: "wire transfer", es: "transferencia bancaria" },
+  // ── Legal ──
+  { dom: "legal", en: "charge / charges", es: "cargo, cargos" },
+  { dom: "legal", en: "hearing / hearings", es: "audiencia, audiencias" },
+  { dom: "legal", en: "court date", es: "cita en la corte" },
+  { dom: "legal", en: "bail", es: "fianza" },
+  { dom: "legal", en: "sentence", es: "sentencia", enCtx: "\\b(his|her|the|a|prison|jail|life)\\s+sentence\\b|\\bsentenced\\b" },
+  { dom: "legal", en: "attorney / lawyer", es: "abogado, abogado" },
+  { dom: "legal", en: "plea", es: "declaración" },
+];
+
+/* Palabras del otro idioma que aparecen dentro de una frase (habla mezclada). Ya están en el idioma de destino:
+ * se protegen para que el traductor no las deforme. Solo palabras inequívocas de un idioma. */
+window.PALABRAS_MEZCLA = {
+  // español dentro de frases en inglés
+  es: "abuela abuelo abuelita abuelito mamá mami papá papi mija mijo hija hijo hermana hermano esposa esposo señora señor señorita tía tío " +
+      "seguro cita receta cuenta póliza reclamo deducible pastillas dolor cabeza estómago doctora clínica farmacia " +
+      "aseguranza troca carro casa trabajo dinero cheque banco tarjeta pago renta corte juez abogado fianza",
+  // inglés dentro de frases en español
+  en: "adjuster claim claims deductible copay copays premium coverage policy pending approved denied appointment refill provider " +
+      "check balance statement account overdraft deposit insurance court hearing lawyer attorney bail email password online",
+};

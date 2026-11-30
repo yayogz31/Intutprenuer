@@ -1,0 +1,56 @@
+// Set fijo de frases de prueba (CLAUDE.md §4c.1): corre cada frase por la interfaz real (con su tema),
+// la traduce con el traductor real (Bergamot) y verifica lo que debe y no debe aparecer y que no se pierdan datos.
+// Compara con la referencia (frases/referencia.json): si una frase que pasaba ahora falla, termina con error.
+// Uso: node frases.cjs [--aceptar]   (--aceptar guarda este resultado como nueva referencia)
+const { chromium } = require("playwright");
+const { spawn } = require("child_process");
+const fs = require("fs"), path = require("path");
+const root = path.join(__dirname, "..");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const set = JSON.parse(fs.readFileSync(path.join(__dirname, "frases/frases.json"), "utf8")).casos;
+const refFile = path.join(__dirname, "frases/referencia.json");
+const PORT = 9300 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
+const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
+const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm(a)));
+(async () => {
+  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "inherit"] });
+  await sleep(800);
+  const browser = await chromium.launch(); const page = await browser.newPage();
+  await page.addInitScript(() => {
+    const call = (cmd, args) => fetch("/invoke/" + cmd, { method: "POST", body: JSON.stringify(args || {}) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j.result; });
+    window.__TAURI__ = { core: { invoke: call }, event: { listen: () => Promise.resolve(() => {}) } };
+    window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
+  });
+  await page.goto(BASE + "/", { timeout: 60000 });
+  page.on("dialog", (d) => d.dismiss());
+  const results = {};
+  for (const c of set) {
+    await page.evaluate(() => window.__inturp.wipe());
+    for (const ctx of c.contexto || []) await page.evaluate(([t, l]) => window.__inturp.handleFinalRaw(t, l, 0.95), [ctx, c.lang]);
+    await sleep(c.contexto && c.contexto.length ? 2700 : 50);   // filas separadas
+    await page.evaluate(([t, l]) => window.__inturp.handleFinalRaw(t, l, 0.95), [c.texto, c.lang]);
+    let xl = "";
+    for (let i = 0; i < 80; i++) {
+      xl = await page.evaluate(() => { const r = [...document.querySelectorAll("#transcript .trow")].pop(); const x = r && r.querySelector(".cell.xl"); return x && !x.classList.contains("pending") ? x.textContent : ""; });
+      if (xl) break; await sleep(250);
+    }
+    const fails = [];
+    if (!xl) fails.push("sin traducción");
+    for (const d of c.debe || []) if (!has(xl, d)) fails.push(`falta "${d}"`);
+    for (const d of c.no_debe || []) if (has(xl, d)) fails.push(`no debe "${d}"`);
+    for (const d of c.datos || []) if (!has(xl.replace(/\s+/g, " "), d)) fails.push(`dato perdido "${d}"`);
+    results[c.id] = { ok: !fails.length, traduccion: xl, fallas: fails };
+    console.log(`${fails.length ? "✘" : "✔"} ${c.id.padEnd(7)} ${c.texto}\n          → ${xl}${fails.length ? "\n          " + fails.join("; ") : ""}`);
+  }
+  await browser.close(); bridge.kill();
+  const ref = fs.existsSync(refFile) ? JSON.parse(fs.readFileSync(refFile, "utf8")) : {};
+  const passed = Object.values(results).filter((r) => r.ok).length;
+  const regress = Object.keys(results).filter((k) => ref[k] && ref[k].ok && !results[k].ok);
+  const improved = Object.keys(results).filter((k) => ref[k] && !ref[k].ok && results[k].ok);
+  console.log(`\nResultado: ${passed}/${set.length} frases correctas` + (Object.keys(ref).length ? ` (referencia: ${Object.values(ref).filter((r) => r.ok).length})` : ""));
+  if (improved.length) console.log("Mejoraron: " + improved.join(", "));
+  if (regress.length) console.log("EMPEORARON (no se entrega): " + regress.join(", "));
+  fs.writeFileSync(path.join(__dirname, "frases/ultimo.json"), JSON.stringify(results, null, 1));
+  if (process.argv.includes("--aceptar")) { fs.writeFileSync(refFile, JSON.stringify(results, null, 1)); console.log("Guardado como referencia."); }
+  process.exit(regress.length ? 1 : 0);
+})().catch((e) => { console.error(e); process.exit(2); });

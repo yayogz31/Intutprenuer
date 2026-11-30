@@ -282,10 +282,21 @@
     </form>
   </dialog>
 
+  <!-- Aprendizaje local: al terminar, guardar correcciones repetidas (solo pares de palabras) -->
+  <dialog id="dlgLearn">
+    <form method="dialog" class="dlg">
+      <h2>Save these corrections?</h2>
+      <p class="hint">You corrected these words more than once in this call. Saved corrections are applied automatically in calls on the same topic. Only the word pairs are saved — never anything that was said.</p>
+      <div id="learnList"></div>
+      <div class="row end"><button id="btnLearnLater" type="button" class="btn ghost">Not now</button><button id="btnLearnSave" type="button" class="btn start">Save</button></div>
+    </form>
+  </dialog>
+
   <div id="toast" class="toast" hidden></div>
 
   <script src="native.js"></script>
   <script src="data/glosario.js"></script>
+  <script src="data/desambiguacion.js"></script>
   <script src="data/tarjetas.js"></script>
   <script src="data/reglas.js"></script>
   <script src="keyinfo.js"></script>
