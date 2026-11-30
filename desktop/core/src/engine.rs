@@ -821,7 +821,7 @@ fn fast_worker(sh: Arc<Shared>) {
         let gen = sh.gen.load(Ordering::SeqCst);
         if model.is_none() {
             let t = Instant::now();
-            match Model::load(&models::main_file(ModelId::Base), false, threads_fast(), "Whisper base · CPU") {
+            match Model::load_with(&models::main_file(ModelId::Base), false, false, threads_fast(), "Whisper base · CPU") {
                 Ok(m) => {
                     sh.log(format!("fast engine loaded in {} ms ({} threads)", t.elapsed().as_millis(), m.threads));
                     *sh.fast_name.lock().unwrap() = m.name.clone();
@@ -1200,7 +1200,8 @@ fn load_accurate(sh: &Arc<Shared>, gpu_failed: &mut bool) -> Option<Model> {
         guard::mark("loading the accuracy engine on the graphics card");
     }
     let name = if use_gpu { format!("Whisper large-v3-turbo · GPU ({})", gpus[0].name) } else if force_turbo { "Whisper large-v3-turbo · CPU (test)".to_string() } else if light { "Whisper small · CPU (Light mode)".to_string() } else { "Whisper small · CPU".to_string() };
-    let r = Model::load_with(&models::main_file(id), use_gpu, flash || !use_gpu, threads, &name);
+    // flash attention solo en la GPU (menos VRAM). En la CPU es más lento y hace que el modelo repita frases (medido).
+    let r = Model::load_with(&models::main_file(id), use_gpu, flash && use_gpu, threads, &name);
     let m = match r {
         Ok(m) if !m.gpu => Some(m),
         Ok(mut m) => {

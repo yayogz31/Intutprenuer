@@ -34,6 +34,11 @@ env:
   GGML_AVX512_VNNI: "OFF"
   GGML_AVX512_BF16: "OFF"
   GGML_AVX_VNNI: "OFF"
+  # whisper.cpp OPTIMIZADO (/O2). Con el generador de Visual Studio, el crate cmake reemplaza estas variables
+  # y deja fuera /O2: el reconocimiento quedaba sin optimizar y era ~10 veces más lento que en Linux
+  # (el texto tardaba ~10 s por frase). Definidas aquí, se respetan. /MD = misma biblioteca de C que Rust.
+  CMAKE_C_FLAGS_RELEASE: "/MD /O2 /Ob2 /DNDEBUG"
+  CMAKE_CXX_FLAGS_RELEASE: "/MD /O2 /Ob2 /DNDEBUG /utf-8"
 
 jobs:
   # Modelos de traducción para la app (los mismos de la página), publicados una sola vez en Releases.
@@ -72,7 +77,7 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          prefix-key: v1-avx2
+          prefix-key: v2-o2
           workspaces: desktop
           cache-targets: false
           cache-directories: C:\t
@@ -236,6 +241,11 @@ jobs:
           $r.events | Where-Object { $_.type -in @("final", "refined") } | ForEach-Object { "{0,-8} seg {1}: {2}" -f $_.type, $_.seg, $_.text }
           Copy-Item $out smoke.json
           if ($p.ExitCode -ne 0 -or $r.finals -lt 1) { throw "La prueba de humo falló" }
+          # velocidad: el texto de cada frase debe salir rápido (en Linux ~0.5 s; sin /O2 eran ~10 s)
+          $fast = [regex]::Matches($r.diagnostics, "final: [\d.]+s audio, (\d+) ms \(fast\)") | ForEach-Object { [int]$_.Groups[1].Value }
+          $avg = ($fast | Measure-Object -Average).Average
+          "Modelo rápido: $([math]::Round($avg)) ms por frase en promedio ($($fast -join ', ') ms)"
+          if ($avg -gt 3000) { throw "El reconocimiento es demasiado lento en Windows ($([math]::Round($avg)) ms por frase)" }
           Get-ChildItem "$dir\models" -Recurse | Format-Table FullName, Length
           # 2b) audio real del sistema: abre la captura unos segundos; nunca debe cerrar la app
           $at = Join-Path $env:RUNNER_TEMP "audio.json"
