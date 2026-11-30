@@ -1753,5 +1753,5 @@
       ? `The app closed unexpectedly last time while ${lastStage}. Try another device in Settings → System audio, or choose “Microphone”.`
       : `The app closed unexpectedly last time (${lastStage}). If it happens again, open Settings → Copy diagnostics and send it.`, true);
   // Gancho mínimo para pruebas automáticas (no expone datos de llamadas).
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();
