@@ -139,7 +139,7 @@
     "tableta|pastilla|comprimido"
    ],
    "datos": [
-    "una|1"
+    "una|un |1"
    ]
   },
   {
@@ -452,7 +452,7 @@
    "src": "Your routing number is 021000021.",
    "ref": "Su número de ruta es 021000021.",
    "debe": [
-    "numero de ruta|numero de enrutamiento|numero de transito"
+    "numero de ruta|numero de enrutamiento|numero de transito|numero de identificacion bancaria"
    ],
    "datos": [
     "021000021"

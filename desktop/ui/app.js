@@ -128,20 +128,22 @@
   function prefCandidates(from) {
     if (!prefCache) {
       const list = []; const seen = new Set();
-      const add = (en, es, src) => {
+      const add = (en, es, src, dir) => {
         const enV = String(en).split(" / ").map((x) => x.replace(/\(.*?\)/g, "").trim()).filter((x) => x.length > 1);
         const esV = String(es).split(/[,/]/).map((x) => x.trim()).filter((x) => x.length > 1);
         if (!enV.length || !esV.length || seen.has(strip(enV[0]))) return;
-        seen.add(strip(enV[0])); list.push({ enV, esV, src });
+        seen.add(strip(enV[0])); list.push({ enV, esV, src, dir });
       };
       myTerms.forEach((m) => add(m.en, m.es, "mine"));
       (window.TRADUCCIONES_PREFERIDAS || []).forEach((b) => add(b.en, b.es, "builtin"));
+      (window.FRASES_HECHAS || []).forEach((b) => add(b.en, b.es, "builtin", b.dir));
       // del glosario: términos del tema (los nombres de medicamentos y sus marcas no se cambian: el traductor los conserva)
       for (const g of window.GLOSARIO_BASE || []) if ((g.dom !== "general" || g.tema === "Government") && !g.med) add(g.t, g.tr, "gloss");
       prefCache = list;
     }
     const cands = [];
     for (const e of prefCache) {
+      if (e.dir && e.dir !== from) continue;
       const srcV = from === "en" ? e.enV : e.esV, dstV = from === "en" ? e.esV : e.enV;
       srcV.forEach((v, i) => {
         // del glosario solo se fuerzan términos de 2+ palabras (las palabras sueltas el traductor ya las resuelve bien)
@@ -153,10 +155,10 @@
     }
     // desambiguación según el tema de la llamada (data/desambiguacion.js); tu vocabulario tiene prioridad
     const dom = session ? leadDomain() : null;
-    if (dom) {
+    {
       const have = new Set(cands.map((c) => strip(c.v)));
       for (const e of window.DESAMBIGUACION || []) {
-        if (e.dom !== dom) continue;
+        if ((e.dom !== "*" && e.dom !== dom) || (e.dir && e.dir !== from)) continue;
         const enV = String(e.en).split(" / ").map((x) => x.trim()), esV = String(e.es).split(",").map((x) => x.trim());
         const srcV = from === "en" ? enV : esV, dstV = from === "en" ? esV : enV;
         const ctx = from === "en" ? e.enCtx : e.esCtx;
@@ -203,36 +205,52 @@
       }
     }
     const changed = applied.filter((a) => !a.ok);
-    return changed.length && from === "en" ? fixArticles(out, changed) : out;
+    if (!changed.length) return out;
+    return from === "en" ? fixArticles(out, changed) : fixEnArticles(out, changed);
   }
+  /** Conserva la mayúscula inicial de lo que se reemplaza ("Estás listo" → "Ya está todo listo"). */
+  const keepCase = (m, want) => (m[0] !== m[0].toLowerCase() && !/^[A-Z]{2,}/.test(want) ? want.charAt(0).toUpperCase() + want.slice(1) : want);
   async function enforceMyTerms(src, out, from) {
     const cands = prefCandidates(from);
     if (!cands.length || !out) return out;
     const n = strip(src);
-    const done = new Set(), used = [];
+    const done = new Set(), used = [], hit = [];
     for (const c of cands) {
       if (!ctxOk(c, src) || !looseRe(c.v).test(src) || done.has(strip(c.want))) continue;
       // "medication" no se aplica si ya se aplicó "brand name medication"
       if (used.some((u) => looseRe(c.v).test(u))) continue;
-      done.add(strip(c.want)); used.push(c.v);
+      done.add(strip(c.want)); used.push(c.v); hit.push(c);
       const srcTerm = c.v, want = c.want;
       if (strip(out).includes(strip(want))) continue;
       const mt = await mtRendering(srcTerm, from);
       if (mt && mt.length > 1) {
         const re = new RegExp(`(?<![\\p{L}])${reEsc(mt)}(?![\\p{L}])`, "iu");
-        if (re.test(out)) { out = out.replace(re, want); continue; }
+        if (re.test(out)) { out = out.replace(re, (m) => keepCase(m, want)); continue; }
       }
       // los traductores suelen dejar acrónimos y nombres sin traducir: si el término aparece tal cual, se cambia
       const same = new RegExp(`(?<![\\p{L}])${reEsc(srcTerm).replace(/\s+/g, "[\\s.]*")}(?![\\p{L}])`, "iu");
-      if (same.test(out)) out = out.replace(same, want);
+      if (same.test(out)) out = out.replace(same, (m) => keepCase(m, want));
     }
-    return from === "en" ? fixArticles(out, cands) : out;
+    // concordancia solo para los términos de esta frase (no para palabras sueltas como "alta" en "un poco alta")
+    return from === "en" ? fixArticles(out, hit) : fixEnArticles(out, hit);
   }
   /** Concordancia de género en español: si el término preferido es femenino ("medicación") y el traductor
    *  dejó "el/un/del/al/este" delante, se corrige ("la medicación"), y al revés para los masculinos. */
+  /** Inglés: "a"/"an" delante de un término cambiado ("an shot" → "a shot", "a injection" → "an injection"). */
+  function fixEnArticles(out, cands) {
+    for (const w of new Set(cands.map((c) => c.want))) {
+      if (!/^[a-z]/i.test(w)) continue;
+      const vowel = /^(hour|honest|honor|heir)/i.test(w) || (/^[aeiou]/i.test(w) && !/^(uni|use|usu|eu|one|once)/i.test(w));
+      out = out.replace(new RegExp(`(?<![\\p{L}])([Aa])n? (${reEsc(w)})(?![\\p{L}])`, "gu"), (m, a, t) => `${a}${vowel ? "n" : ""} ${t}`);
+    }
+    return out;
+  }
   function nounGender(w) {
     const x = strip(w.split(/\s+/)[0]);
     if (/^(problema|sistema|programa|dia|mapa|idioma|tema|clima)s?$/.test(x)) return "m";
+    // terminados en -e (o excepciones) cuyo género no se deduce de la terminación
+    if (/^(informe|reporte|accidente|incidente|expediente|cheque|coche|nombre|deducible|ajuste|aceite|puente|diente|pie|viaje|paquete|importe|transporte|vehiculo|cliente|agente|presidente|juez)s?$/.test(x)) return "m";
+    if (/^(orden|mano|foto|moto|radio|imagen|razon|piel|ley|parte|sangre|clave|fuente|muerte|noche|calle|tarde|gente|suerte|llave|base|fase|frase|leche|clase|carne|corte|tos|fiebre|vez|cruz|voz|luz|nariz|raiz|sal|col|miel|carcel|labor|flor)(es|s)?$/.test(x)) return "f";
     if (/(cion|sion|dad|tad|tud|umbre|ez|a)s?$/.test(x)) return "f";
     if (/(o|or|ento|aje|an)s?$/.test(x)) return "m";
     return "";
@@ -535,31 +553,37 @@
   }
   async function translateBase(text, from, quick) {
     if (!cfg.translate || !text) return null;
-    const holders = []; let src = text;
+    // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
+    const terms = []; let scan = text;
     for (const c of prefCandidates(from)) {
-      if (holders.length >= 6) break;
-      if (c.src === "topic") continue;   // el tema se aplica después de traducir (conserva la gramática)
-      if (ctxOk(c, text) && looseRe(c.v).test(src)) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want }); }
+      if (terms.length >= 6) break;
+      if (c.src === "topic") continue;   // el tema se aplica después de traducir (applyTopic)
+      if (ctxOk(c, text) && looseRe(c.v).test(scan)) { scan = scan.replace(looseRe(c.v), " "); terms.push(c); }
     }
-    // español dentro de una frase en inglés: el traductor ya lo deja tal cual (ya es el idioma de destino);
-    // protegerlo con marcas lo confunde ("llamré"). Solo se protege el inglés dentro de frases en español.
-    for (const w of from === "es" ? mixedWords(src, from) : []) {
-      if (holders.length >= 6) break;
-      const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu");
-      const tok = "ZX" + (holders.length + 1); src = src.replace(re, tok); holders.push({ tok, want: w });
+    // inglés dentro de una frase en español ("el adjuster dijo"): ya está en el idioma de destino y se conserva
+    const mixed = from === "es" ? mixedWords(text, from) : [];
+    let out = await translateRaw(text, from, quick);
+    if (!out) return out;
+    // 1) la frase se traduce completa y solo se cambia la palabra (así se conserva la gramática del traductor)
+    out = await enforceMyTerms(text, out, from);
+    const has = (w) => looseRe(w).test(out);
+    const missing = terms.filter((c) => !has(c.want));
+    const lost = mixed.filter((w) => !has(w));
+    if ((!missing.length && !lost.length) || quick) return out;
+    // 2) si algún término no quedó: se traduce otra vez con esos términos protegidos por una marca (ZX1, ZX2…)
+    const holders = []; let src = text;
+    for (const c of missing) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want }); }
+    for (const w of lost) {
+      const tok = "ZX" + (holders.length + 1);
+      src = src.replace(new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu"), tok); holders.push({ tok, want: w });
     }
-    if (holders.length) {
-      let out = await translateRaw(src, from, quick);
-      if (out && holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out))) {
-        for (const h of holders) out = out.replace(new RegExp(`\\b${h.tok}\\b`, "gi"), h.want);
-        if (from === "es") out = out.replace(/\b([Aa]) (?=[aeiouAEIOU])/g, "$1n ");   // "a adjuster" → "an adjuster"
-        else out = fixArticles(out, holders);
-        return out;
-      }
-    }
-    const out = await translateRaw(text, from, quick);
-    return out ? enforceMyTerms(text, out, from) : out;
+    let out2 = await translateRaw(src, from, quick);
+    if (!out2 || !holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out2))) return out;
+    for (const h of holders) out2 = out2.replace(new RegExp(`\\b${h.tok}\\b`, "gi"), h.want);
+    out2 = from === "es" ? fixEnArticles(out2, holders) : fixArticles(out2, holders);
+    return out2.charAt(0).toUpperCase() + out2.slice(1);
   }
+
   async function mtCall(text, from, quick) {
     try { return await window.Native.invoke("translate", { text, from, quick: !!quick }); } catch { return null; }
   }

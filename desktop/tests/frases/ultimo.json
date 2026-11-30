@@ -1,7 +1,7 @@
 {
  "seg-01": {
   "ok": true,
-  "traduccion": "El perito de seguros inspeccionará su coche mañana.",
+  "traduccion": "El perito de seguros inspeccionará su automóvil mañana.",
   "fallas": []
  },
  "seg-02": {
@@ -26,7 +26,7 @@
  },
  "seg-06": {
   "ok": true,
-  "traduccion": "El coche fue declarado pérdida total.",
+  "traduccion": "El coche fue declarado una pérdida total.",
   "fallas": []
  },
  "seg-07": {
@@ -71,7 +71,7 @@
  },
  "med-06": {
   "ok": true,
-  "traduccion": "Tomar metformina 500 mg dos veces al día con alimentos.",
+  "traduccion": "Tome metformina 500 mg dos veces al día con alimentos.",
   "fallas": []
  },
  "med-07": {
@@ -96,7 +96,7 @@
  },
  "ban-02": {
   "ok": true,
-  "traduccion": "Su saldo actual cuesta $1,250.75.",
+  "traduccion": "Su saldo actual es de $1,250.75.",
   "fallas": []
  },
  "ban-03": {
@@ -187,6 +187,81 @@
  "dat-05": {
   "ok": true,
   "traduccion": "Mi nombre es María González.",
+  "fallas": []
+ },
+ "num-01": {
+  "ok": true,
+  "traduccion": "El monto total adeudado es de $3,482.17.",
+  "fallas": []
+ },
+ "num-02": {
+  "ok": true,
+  "traduccion": "Pagué 1.500 dólares el mes pasado.",
+  "fallas": []
+ },
+ "num-03": {
+  "ok": true,
+  "traduccion": "Su cita es el martes 22 de abril a las 2:45 p.m.",
+  "fallas": []
+ },
+ "num-04": {
+  "ok": true,
+  "traduccion": "Veo un cargo no autorizado de $249.99 en su cuenta.",
+  "fallas": []
+ },
+ "num-05": {
+  "ok": true,
+  "traduccion": "The mortgage payment is $1,850 a month.",
+  "fallas": []
+ },
+ "num-06": {
+  "ok": true,
+  "traduccion": "El número de referencia es 8 8 4 7 2 1 9.",
+  "fallas": []
+ },
+ "num-07": {
+  "ok": true,
+  "traduccion": "Su número de identificación bancaria es 021000021.",
+  "fallas": []
+ },
+ "inm-01": {
+  "ok": true,
+  "traduccion": "Recibirá un aviso por correo para su cita de datos biométricos.",
+  "fallas": []
+ },
+ "inm-02": {
+  "ok": true,
+  "traduccion": "I've already filed my asylum application, but I haven't been given a work permit.",
+  "fallas": []
+ },
+ "gob-01": {
+  "ok": true,
+  "traduccion": "Sus beneficios de SNAP se depositarán en su tarjeta EBT el día 5.",
+  "fallas": []
+ },
+ "med-11": {
+  "ok": true,
+  "traduccion": "Tome un comprimido de metformina 500 mg dos veces al día con alimentos.",
+  "fallas": []
+ },
+ "med-12": {
+  "ok": true,
+  "traduccion": "Su copago para esta visita es de $25.",
+  "fallas": []
+ },
+ "med-13": {
+  "ok": true,
+  "traduccion": "I was discharged on Friday, but I'm still feverish.",
+  "fallas": []
+ },
+ "gen-01": {
+  "ok": true,
+  "traduccion": "¿Puedes deletrear tu apellido?",
+  "fallas": []
+ },
+ "gen-02": {
+  "ok": true,
+  "traduccion": "Por favor espere un momento mientras transfiero su llamada.",
   "fallas": []
  }
 }

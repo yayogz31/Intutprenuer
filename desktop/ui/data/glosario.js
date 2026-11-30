@@ -609,7 +609,7 @@ window.GLOSARIO_EXTRA = [
   ["Adjustment of status", "ajuste de estatus", "i", "Applying for a green card from inside the U.S."],
   ["Priority date", "fecha de prioridad", "i", "Place in line for a visa."],
   ["Case number / receipt number", "número de caso, número de recibo", "i", "Number that identifies an immigration case."],
-  ["A-number / alien registration number", "número A, número de registro de extranjero", "i", "Unique number given by immigration."],
+  ["Alien registration number / alien number", "número de registro de extranjero, número de extranjero", "i", "Unique number (A-number) given by immigration."],
   ["DACA", "DACA, Acción Diferida para los Llegados en la Infancia", "i", "Program that protects some people brought to the U.S. as children."],
   ["TPS / temporary protected status", "TPS, estatus de protección temporal", "i", "Temporary permission to stay for nationals of certain countries."],
   ["Humanitarian parole", "permiso humanitario, parole humanitario", "i", "Temporary permission to enter for urgent reasons."],

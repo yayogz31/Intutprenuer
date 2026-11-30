@@ -4,13 +4,13 @@
    "nombre": "bergamot_app",
    "todo": {
     "chrF": 72.3,
-    "terminos_ok": 84,
+    "terminos_ok": 85,
     "datos_ok": 100,
     "n": 103
    },
    "en>es": {
     "chrF": 73.1,
-    "terminos_ok": 48,
+    "terminos_ok": 49,
     "datos_ok": 56,
     "n": 59
    },
@@ -22,64 +22,64 @@
    }
   },
   {
-   "nombre": "tcbig+opus",
+   "nombre": "opus_raw",
    "todo": {
-    "chrF": 77.9,
-    "terminos_ok": 94,
+    "chrF": 76.5,
+    "terminos_ok": 92,
     "datos_ok": 101,
     "n": 103
    },
    "en>es": {
-    "chrF": 80.4,
-    "terminos_ok": 54,
+    "chrF": 79.5,
+    "terminos_ok": 53,
     "datos_ok": 57,
     "n": 59
    },
    "es>en": {
-    "chrF": 73.8,
+    "chrF": 71.7,
+    "terminos_ok": 39,
+    "datos_ok": 44,
+    "n": 44
+   }
+  },
+  {
+   "nombre": "opus_app_v1",
+   "todo": {
+    "chrF": 76.7,
+    "terminos_ok": 96,
+    "datos_ok": 103,
+    "n": 103
+   },
+   "en>es": {
+    "chrF": 80.6,
+    "terminos_ok": 56,
+    "datos_ok": 59,
+    "n": 59
+   },
+   "es>en": {
+    "chrF": 70.5,
     "terminos_ok": 40,
     "datos_ok": 44,
     "n": 44
    }
   },
   {
-   "nombre": "V_tcbig+esen",
+   "nombre": "opus_app",
    "todo": {
-    "chrF": 77.2,
-    "terminos_ok": 94,
-    "datos_ok": 101,
+    "chrF": 79.0,
+    "terminos_ok": 103,
+    "datos_ok": 102,
     "n": 103
    },
    "en>es": {
-    "chrF": 80.4,
-    "terminos_ok": 54,
-    "datos_ok": 57,
+    "chrF": 82.3,
+    "terminos_ok": 59,
+    "datos_ok": 58,
     "n": 59
    },
    "es>en": {
-    "chrF": 72.0,
-    "terminos_ok": 40,
-    "datos_ok": 44,
-    "n": 44
-   }
-  },
-  {
-   "nombre": "V_tcbig+roa",
-   "todo": {
-    "chrF": 77.8,
-    "terminos_ok": 94,
-    "datos_ok": 101,
-    "n": 103
-   },
-   "en>es": {
-    "chrF": 80.4,
-    "terminos_ok": 54,
-    "datos_ok": 57,
-    "n": 59
-   },
-   "es>en": {
-    "chrF": 73.5,
-    "terminos_ok": 40,
+    "chrF": 73.7,
+    "terminos_ok": 44,
     "datos_ok": 44,
     "n": 44
    }
@@ -377,9 +377,7 @@
     "id": "en-b10",
     "lang": "en",
     "t": "Su número de identificación bancaria es 021000021.",
-    "fallas": [
-     "falta \"numero de ruta|numero de enrutamiento|numero de transito\""
-    ],
+    "fallas": [],
     "datos": [],
     "chrf": 67.02661298893322
    },
@@ -961,14 +959,14 @@
     "chrf": 79.16803071214837
    }
   ],
-  "tcbig+opus": [
+  "opus_raw": [
    {
     "id": "en-s01",
     "lang": "en",
-    "t": "Estoy llamando para dar seguimiento a la reclamación que presentó la semana pasada.",
+    "t": "Llamo para hacer un seguimiento de la reclamación que presentó la semana pasada.",
     "fallas": [],
     "datos": [],
-    "chrf": 79.02332480347845
+    "chrf": 71.54160877757751
    },
    {
     "id": "en-s02",
@@ -983,10 +981,10 @@
    {
     "id": "en-s03",
     "lang": "en",
-    "t": "Su deducible es de $500, así que pagaremos $2,350 por las reparaciones.",
+    "t": "Su deducible es de $500, por lo que pagaremos $2,350 por las reparaciones.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 89.71401962384022
    },
    {
     "id": "en-s04",
@@ -1015,7 +1013,7 @@
    {
     "id": "en-s07",
     "lang": "en",
-    "t": "Su prima aumentará en $ 18 al mes en la renovación.",
+    "t": "Su prima aumentará en $18 al mes en la renovación.",
     "fallas": [],
     "datos": [],
     "chrf": 91.90910862518732
@@ -1023,12 +1021,14 @@
    {
     "id": "en-s08",
     "lang": "en",
-    "t": "Quédate conmigo mientras abro tu póliza.",
+    "t": "Quédate conmigo mientras abro tu política.",
     "fallas": [
-     "falta \"momento|espere|permitame|paciencia\""
+     "falta \"poliza\"",
+     "falta \"momento|espere|permitame|paciencia\"",
+     "no debe \"politica\""
     ],
     "datos": [],
-    "chrf": 38.51509979723976
+    "chrf": 27.645466787283468
    },
    {
     "id": "en-s09",
@@ -1059,10 +1059,10 @@
    {
     "id": "en-m02",
     "lang": "en",
-    "t": "¿Actualmente estás tomando algún medicamento?",
+    "t": "¿Estás tomando algún medicamento actualmente?",
     "fallas": [],
     "datos": [],
-    "chrf": 77.37125032063324
+    "chrf": 92.61752324213394
    },
    {
     "id": "en-m03",
@@ -1115,10 +1115,10 @@
    {
     "id": "en-m09",
     "lang": "en",
-    "t": "El paciente fue dado de alta del hospital ayer.",
+    "t": "El paciente fue dado de alta ayer.",
     "fallas": [],
     "datos": [],
-    "chrf": 71.11680332107679
+    "chrf": 38.112911846675814
    },
    {
     "id": "en-m10",
@@ -1147,10 +1147,12 @@
    {
     "id": "en-m13",
     "lang": "en",
-    "t": "Debe completar esta receta antes del viernes.",
-    "fallas": [],
+    "t": "Necesitas llenar esta receta antes del viernes.",
+    "fallas": [
+     "no debe \"llenar\""
+    ],
     "datos": [],
-    "chrf": 68.5643700820064
+    "chrf": 81.98559029267628
    },
    {
     "id": "en-m14",
@@ -1171,7 +1173,7 @@
    {
     "id": "en-b01",
     "lang": "en",
-    "t": "Veo un cargo no autorizado de $ 249.99 en su cuenta.",
+    "t": "Veo un cargo no autorizado de $249.99 en su cuenta.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -1179,7 +1181,7 @@
    {
     "id": "en-b02",
     "lang": "en",
-    "t": "Su saldo actual es de $ 1,532.40 y su pago vence el día 15.",
+    "t": "Su saldo actual es de $1,532.40 y su pago vence el día 15.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -1203,15 +1205,15 @@
    {
     "id": "en-b05",
     "lang": "en",
-    "t": "La tasa de interés de su préstamo hipotecario es 6.5 por ciento.",
+    "t": "La tasa de interés de su préstamo hipotecario es de 6.5%.",
     "fallas": [],
     "datos": [],
-    "chrf": 90.62320445300254
+    "chrf": 78.55285893461878
    },
    {
     "id": "en-b06",
     "lang": "en",
-    "t": "La cuenta estaba sobregirada, por lo que se le cobró una tarifa de $ 35.",
+    "t": "La cuenta estaba sobregirada, por lo que se le cobró una tarifa de $35.",
     "fallas": [],
     "datos": [],
     "chrf": 60.35676564386446
@@ -1219,17 +1221,15 @@
    {
     "id": "en-b07",
     "lang": "en",
-    "t": "Voy a poner un alto en la tarjeta mientras investigamos.",
-    "fallas": [
-     "falta \"bloque|retencion|suspend|congel\""
-    ],
+    "t": "Voy a poner una retención en la tarjeta mientras investigamos.",
+    "fallas": [],
     "datos": [],
-    "chrf": 74.1404090023466
+    "chrf": 72.02245085485795
    },
    {
     "id": "en-b08",
     "lang": "en",
-    "t": "Su estado de cuenta muestra un pago mínimo de $ 75.",
+    "t": "Su estado de cuenta muestra un pago mínimo de $75.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -1309,10 +1309,10 @@
    {
     "id": "en-l08",
     "lang": "en",
-    "t": "Debe comparecer ante el tribunal o se emitirá una orden de arresto.",
+    "t": "Usted necesita comparecer ante el tribunal o se emitirá una orden de arresto.",
     "fallas": [],
     "datos": [],
-    "chrf": 67.74202579759793
+    "chrf": 66.06292020208812
    },
    {
     "id": "en-i01",
@@ -1361,10 +1361,10 @@
    {
     "id": "en-g02",
     "lang": "en",
-    "t": "Debe renovar su licencia de conducir en el DMV.",
+    "t": "Usted necesita renovar su licencia de conducir en el DMV.",
     "fallas": [],
     "datos": [],
-    "chrf": 82.62046847024489
+    "chrf": 95.1728895067521
    },
    {
     "id": "en-g03",
@@ -1385,10 +1385,12 @@
    {
     "id": "en-g05",
     "lang": "en",
-    "t": "¿Puedes deletrear tu apellido para mí?",
-    "fallas": [],
+    "t": "¿Puedes escribirme tu apellido?",
+    "fallas": [
+     "falta \"deletre\""
+    ],
     "datos": [],
-    "chrf": 56.68527450315178
+    "chrf": 40.05813617407821
    },
    {
     "id": "en-g06",
@@ -1443,7 +1445,7 @@
    {
     "id": "en-n06",
     "lang": "en",
-    "t": "Hay 3 personas en el hogar y el ingreso mensual es de $ 2,900.",
+    "t": "Hay 3 personas en el hogar y el ingreso mensual es de $2,900.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -1451,10 +1453,12 @@
    {
     "id": "es-s01",
     "lang": "es",
-    "t": "They hit me from behind when I was standing at the traffic light.",
-    "fallas": [],
+    "t": "I was hit from the back when I was standing at the traffic light.",
+    "fallas": [
+     "falta \"behind|rear\""
+    ],
     "datos": [],
-    "chrf": 44.39221102083794
+    "chrf": 42.98260574638633
    },
    {
     "id": "es-s02",
@@ -1610,861 +1614,10 @@
    {
     "id": "es-b01",
     "lang": "es",
-    "t": "I get a charge that I didn't make for $89 with 50 cents.",
+    "t": "There's a charge I didn't make for $89 with 50 cents.",
     "fallas": [],
     "datos": [],
-    "chrf": 49.85617632806223
-   },
-   {
-    "id": "es-b02",
-    "lang": "es",
-    "t": "I want to know the balance of my check account.",
-    "fallas": [
-     "falta \"checking account\""
-    ],
-    "datos": [],
-    "chrf": 86.84131169391907
-   },
-   {
-    "id": "es-b03",
-    "lang": "es",
-    "t": "I lost my card and I want to cancel it.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-b04",
-    "lang": "es",
-    "t": "The mortgage payment is $1,850 a month.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 68.86396475962033
-   },
-   {
-    "id": "es-b05",
-    "lang": "es",
-    "t": "They charged me twice the same purchase.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 62.80303910707667
-   },
-   {
-    "id": "es-b06",
-    "lang": "es",
-    "t": "The account is in my husband's name.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-b07",
-    "lang": "es",
-    "t": "I made a transfer of 2,500 pesos yesterday.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-l01",
-    "lang": "es",
-    "t": "My lawyer says I have to appear in court on April 3.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 93.89571890431942
-   },
-   {
-    "id": "es-l02",
-    "lang": "es",
-    "t": "I got a speeding ticket.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-l03",
-    "lang": "es",
-    "t": "I want to ask for custody of my children.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 71.39372503128384
-   },
-   {
-    "id": "es-l04",
-    "lang": "es",
-    "t": "I didn't understand the charges you're putting on me.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 58.20072843959443
-   },
-   {
-    "id": "es-l05",
-    "lang": "es",
-    "t": "My husband's been in custody since Saturday.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 59.38839748437271
-   },
-   {
-    "id": "es-i01",
-    "lang": "es",
-    "t": "I've already filed my asylum application, but I haven't been given a work permit.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 59.27494629274642
-   },
-   {
-    "id": "es-i02",
-    "lang": "es",
-    "t": "I've had my residency since 2015.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 58.97650769208623
-   },
-   {
-    "id": "es-i03",
-    "lang": "es",
-    "t": "I got an immigration letter for the fingerprint appointment.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 80.27238316673106
-   },
-   {
-    "id": "es-g01",
-    "lang": "es",
-    "t": "I want to apply for food stamps.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-g02",
-    "lang": "es",
-    "t": "I got kicked off work last week.",
-    "fallas": [
-     "falta \"fired|let go|dismissed|laid off\""
-    ],
-    "datos": [],
-    "chrf": 38.47510915557704
-   },
-   {
-    "id": "es-g03",
-    "lang": "es",
-    "t": "I don't have the number on hand right now, can I call back?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 90.00491301244917
-   },
-   {
-    "id": "es-g04",
-    "lang": "es",
-    "t": "I live at 245 Oak Street, apartment 3B.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-n01",
-    "lang": "es",
-    "t": "My phone number is 786 555 0193.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-n02",
-    "lang": "es",
-    "t": "I was born on February 14, 1979.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-n03",
-    "lang": "es",
-    "t": "The appointment is at 3:30 in the afternoon.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 69.58926428836773
-   },
-   {
-    "id": "es-n04",
-    "lang": "es",
-    "t": "I owe, like, four thousand five hundred dollars.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 79.80109217382821
-   },
-   {
-    "id": "es-n05",
-    "lang": "es",
-    "t": "We're five in the house and I make 2,300 a month.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 73.79995522209032
-   },
-   {
-    "id": "es-n06",
-    "lang": "es",
-    "t": "The last four of my social security are 4 4 1 9.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 79.16803071214837
-   }
-  ],
-  "V_tcbig+esen": [
-   {
-    "id": "en-s01",
-    "lang": "en",
-    "t": "Estoy llamando para dar seguimiento a la reclamación que presentó la semana pasada.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 79.02332480347845
-   },
-   {
-    "id": "en-s02",
-    "lang": "en",
-    "t": "El ajustador se pondrá en contacto con usted dentro de dos días hábiles.",
-    "fallas": [
-     "falta \"perito\""
-    ],
-    "datos": [],
-    "chrf": 44.32046217421553
-   },
-   {
-    "id": "en-s03",
-    "lang": "en",
-    "t": "Su deducible es de $500, así que pagaremos $2,350 por las reparaciones.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-s04",
-    "lang": "en",
-    "t": "Desafortunadamente, el daño a su techo no está cubierto por su póliza.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-s05",
-    "lang": "en",
-    "t": "¿Alguien resultó herido en el accidente?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 75.08827840779098
-   },
-   {
-    "id": "en-s06",
-    "lang": "en",
-    "t": "El otro conductor tuvo la culpa, por lo que su seguro debe cubrir el coche de alquiler.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 74.71946245879478
-   },
-   {
-    "id": "en-s07",
-    "lang": "en",
-    "t": "Su prima aumentará en $ 18 al mes en la renovación.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 91.90910862518732
-   },
-   {
-    "id": "en-s08",
-    "lang": "en",
-    "t": "Quédate conmigo mientras abro tu póliza.",
-    "fallas": [
-     "falta \"momento|espere|permitame|paciencia\""
-    ],
-    "datos": [],
-    "chrf": 38.51509979723976
-   },
-   {
-    "id": "en-s09",
-    "lang": "en",
-    "t": "Necesitamos una copia del informe policial y fotos de los daños.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-s10",
-    "lang": "en",
-    "t": "El coche fue declarado una pérdida total.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 70.97149470218037
-   },
-   {
-    "id": "en-m01",
-    "lang": "en",
-    "t": "Tome un comprimido por vía oral dos veces al día con alimentos.",
-    "fallas": [],
-    "datos": [
-     "una|1"
-    ],
-    "chrf": 77.08789337412382
-   },
-   {
-    "id": "en-m02",
-    "lang": "en",
-    "t": "¿Actualmente estás tomando algún medicamento?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 77.37125032063324
-   },
-   {
-    "id": "en-m03",
-    "lang": "en",
-    "t": "El médico quiere programar una cita de seguimiento en dos semanas.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-m04",
-    "lang": "en",
-    "t": "Su presión arterial es un poco alta hoy, 150 sobre 95.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 90.31487241080103
-   },
-   {
-    "id": "en-m05",
-    "lang": "en",
-    "t": "Voy a enviar una receta de metformina 500 mg a su farmacia.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 91.15190573764642
-   },
-   {
-    "id": "en-m06",
-    "lang": "en",
-    "t": "¿Tiene alguna alergia a los medicamentos?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 69.06297987627164
-   },
-   {
-    "id": "en-m07",
-    "lang": "en",
-    "t": "Usted puede experimentar algunas náuseas o mareos.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 43.785542206706104
-   },
-   {
-    "id": "en-m08",
-    "lang": "en",
-    "t": "Por favor, no coma ni beba nada después de la medianoche antes del procedimiento.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-m09",
-    "lang": "en",
-    "t": "El paciente fue dado de alta del hospital ayer.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 71.11680332107679
-   },
-   {
-    "id": "en-m10",
-    "lang": "en",
-    "t": "Su copago para esta visita es de $25.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 55.59985738903792
-   },
-   {
-    "id": "en-m11",
-    "lang": "en",
-    "t": "¿Cuánto tiempo has tenido este dolor en el pecho?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 62.686078900019915
-   },
-   {
-    "id": "en-m12",
-    "lang": "en",
-    "t": "En una escala del 1 al 10, ¿qué tan malo es el dolor?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 79.58184848038692
-   },
-   {
-    "id": "en-m13",
-    "lang": "en",
-    "t": "Debe completar esta receta antes del viernes.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 68.5643700820064
-   },
-   {
-    "id": "en-m14",
-    "lang": "en",
-    "t": "Tiene fiebre desde el lunes.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 71.4292869481374
-   },
-   {
-    "id": "en-m15",
-    "lang": "en",
-    "t": "Sus resultados de laboratorio volvieron normales.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 56.89186503058276
-   },
-   {
-    "id": "en-b01",
-    "lang": "en",
-    "t": "Veo un cargo no autorizado de $ 249.99 en su cuenta.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-b02",
-    "lang": "en",
-    "t": "Su saldo actual es de $ 1,532.40 y su pago vence el día 15.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-b03",
-    "lang": "en",
-    "t": "¿Puedes verificar los últimos cuatro dígitos de tu tarjeta?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 87.74499733847759
-   },
-   {
-    "id": "en-b04",
-    "lang": "en",
-    "t": "Enviaremos una nueva tarjeta de débito a la dirección registrada.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 95.27678576335585
-   },
-   {
-    "id": "en-b05",
-    "lang": "en",
-    "t": "La tasa de interés de su préstamo hipotecario es 6.5 por ciento.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 90.62320445300254
-   },
-   {
-    "id": "en-b06",
-    "lang": "en",
-    "t": "La cuenta estaba sobregirada, por lo que se le cobró una tarifa de $ 35.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 60.35676564386446
-   },
-   {
-    "id": "en-b07",
-    "lang": "en",
-    "t": "Voy a poner un alto en la tarjeta mientras investigamos.",
-    "fallas": [
-     "falta \"bloque|retencion|suspend|congel\""
-    ],
-    "datos": [],
-    "chrf": 74.1404090023466
-   },
-   {
-    "id": "en-b08",
-    "lang": "en",
-    "t": "Su estado de cuenta muestra un pago mínimo de $ 75.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-b09",
-    "lang": "en",
-    "t": "La transferencia bancaria debe llegar en uno o tres días hábiles.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 84.49079689944796
-   },
-   {
-    "id": "en-b10",
-    "lang": "en",
-    "t": "Su número de ruta es 021000021.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-l01",
-    "lang": "en",
-    "t": "Su fecha de corte ha sido reprogramada para el 3 de marzo a las 9 a.m.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 74.53372084577458
-   },
-   {
-    "id": "en-l02",
-    "lang": "en",
-    "t": "Tienes derecho a permanecer en silencio.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 44.84328112344653
-   },
-   {
-    "id": "en-l03",
-    "lang": "en",
-    "t": "El juez otorgó la orden de restricción.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-l04",
-    "lang": "en",
-    "t": "Fue acusado de conducir bajo la influencia.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 40.62300145156021
-   },
-   {
-    "id": "en-l05",
-    "lang": "en",
-    "t": "¿Entiendes los cargos en tu contra?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 76.43007560458472
-   },
-   {
-    "id": "en-l06",
-    "lang": "en",
-    "t": "Su abogado presentará una moción para desestimar el caso.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-l07",
-    "lang": "en",
-    "t": "La fianza se fijó en 10.000 dólares.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 66.68490929259922
-   },
-   {
-    "id": "en-l08",
-    "lang": "en",
-    "t": "Debe comparecer ante el tribunal o se emitirá una orden de arresto.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 67.74202579759793
-   },
-   {
-    "id": "en-i01",
-    "lang": "en",
-    "t": "Su solicitud de tarjeta verde todavía se está procesando.",
-    "fallas": [
-     "falta \"residencia|green card\""
-    ],
-    "datos": [],
-    "chrf": 65.78604813086014
-   },
-   {
-    "id": "en-i02",
-    "lang": "en",
-    "t": "Recibirá un aviso por correo para su cita de biometría.",
-    "fallas": [
-     "falta \"biometric\""
-    ],
-    "datos": [],
-    "chrf": 60.552016450893156
-   },
-   {
-    "id": "en-i03",
-    "lang": "en",
-    "t": "¿Tiene un permiso de trabajo válido?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 77.76076302934165
-   },
-   {
-    "id": "en-i04",
-    "lang": "en",
-    "t": "La entrevista de asilo está programada para el 12 de junio.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-g01",
-    "lang": "en",
-    "t": "Sus beneficios de SNAP se depositarán en su tarjeta EBT el día 5.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-g02",
-    "lang": "en",
-    "t": "Debe renovar su licencia de conducir en el DMV.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 82.62046847024489
-   },
-   {
-    "id": "en-g03",
-    "lang": "en",
-    "t": "Por favor espere un momento mientras transfiero su llamada.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 93.17799291663744
-   },
-   {
-    "id": "en-g04",
-    "lang": "en",
-    "t": "Estás listo. ¿Hay algo más en lo que pueda ayudarte?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 76.5791248934282
-   },
-   {
-    "id": "en-g05",
-    "lang": "en",
-    "t": "¿Puedes deletrear tu apellido para mí?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 56.68527450315178
-   },
-   {
-    "id": "en-g06",
-    "lang": "en",
-    "t": "Adelante, estoy escuchando.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 58.490281746895846
-   },
-   {
-    "id": "en-n01",
-    "lang": "en",
-    "t": "Su cita es el martes 22 de abril a las 2:45 p.m.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-n02",
-    "lang": "en",
-    "t": "El monto total adeudado es de $3,482.17.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-n03",
-    "lang": "en",
-    "t": "Mi fecha de nacimiento es 14/07/1985.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 76.99995663936669
-   },
-   {
-    "id": "en-n04",
-    "lang": "en",
-    "t": "El número de referencia es 8 8 4 7 2 1 9.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "en-n05",
-    "lang": "en",
-    "t": "Pagué quinientos dólares el mes pasado.",
-    "fallas": [],
-    "datos": [
-     "mil quinientos|1,500|1.500|1500"
-    ],
-    "chrf": 85.25424406364007
-   },
-   {
-    "id": "en-n06",
-    "lang": "en",
-    "t": "Hay 3 personas en el hogar y el ingreso mensual es de $ 2,900.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-s01",
-    "lang": "es",
-    "t": "They hit me from behind when I was standing at the traffic light.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 44.39221102083794
-   },
-   {
-    "id": "es-s02",
-    "lang": "es",
-    "t": "The insurance doesn't want to pay me the claim.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 69.2459113120832
-   },
-   {
-    "id": "es-s03",
-    "lang": "es",
-    "t": "The expert came to see the car on Tuesday.",
-    "fallas": [
-     "falta \"adjuster\"",
-     "no debe \"expert\""
-    ],
-    "datos": [],
-    "chrf": 52.418766547411266
-   },
-   {
-    "id": "es-s04",
-    "lang": "es",
-    "t": "The other driver didn't have insurance.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-s05",
-    "lang": "es",
-    "t": "I already sent the damage photos and the police report.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 81.44075381561879
-   },
-   {
-    "id": "es-s06",
-    "lang": "es",
-    "t": "How much is my policy deductible?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 65.83510852830933
-   },
-   {
-    "id": "es-s07",
-    "lang": "es",
-    "t": "I got the water in the house because of the storm.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 68.28045226373675
-   },
-   {
-    "id": "es-m01",
-    "lang": "es",
-    "t": "I've had a very severe stomach pain since last night.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 77.45291207059533
-   },
-   {
-    "id": "es-m02",
-    "lang": "es",
-    "t": "I'm taking metformin of 850 milligrams twice a day.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 92.33725006446565
-   },
-   {
-    "id": "es-m03",
-    "lang": "es",
-    "t": "I was discharged on Friday, but I'm still feverish.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 66.1080905453149
-   },
-   {
-    "id": "es-m04",
-    "lang": "es",
-    "t": "I need a doctor's appointment for my son.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 59.85251849424673
-   },
-   {
-    "id": "es-m05",
-    "lang": "es",
-    "t": "The recipe ran out of me and I couldn't supply it.",
-    "fallas": [
-     "falta \"prescription\"",
-     "falta \"fill\"",
-     "no debe \"recipe\""
-    ],
-    "datos": [],
-    "chrf": 23.830482130214136
-   },
-   {
-    "id": "es-m06",
-    "lang": "es",
-    "t": "I'm allergic to penicillin.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-m07",
-    "lang": "es",
-    "t": "I have high blood pressure and sugar at 240.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 71.69506125457418
-   },
-   {
-    "id": "es-m08",
-    "lang": "es",
-    "t": "My head hurts and I feel dizzy.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-m09",
-    "lang": "es",
-    "t": "Do I have to fast for tests?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 55.338557841937806
-   },
-   {
-    "id": "es-m10",
-    "lang": "es",
-    "t": "I'm five months pregnant.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 100.0
-   },
-   {
-    "id": "es-m11",
-    "lang": "es",
-    "t": "They gave me an injection in my arm and it swelled.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 72.2939133452846
-   },
-   {
-    "id": "es-m12",
-    "lang": "es",
-    "t": "How much will the copay cost me?",
-    "fallas": [],
-    "datos": [],
-    "chrf": 52.32381370235352
-   },
-   {
-    "id": "es-b01",
-    "lang": "es",
-    "t": "I get a charge I didn't make for $89 with 50 cents.",
-    "fallas": [],
-    "datos": [],
-    "chrf": 56.25358200618359
+    "chrf": 70.54222433876363
    },
    {
     "id": "es-b02",
@@ -2559,10 +1712,10 @@
    {
     "id": "es-i01",
     "lang": "es",
-    "t": "I already filed my asylum application, but I didn't get a work permit.",
+    "t": "I've already filed my asylum application, but I haven't been given a work permit.",
     "fallas": [],
     "datos": [],
-    "chrf": 54.56435627930999
+    "chrf": 59.27494629274642
    },
    {
     "id": "es-i02",
@@ -2641,10 +1794,10 @@
    {
     "id": "es-n04",
     "lang": "es",
-    "t": "I owe, like, four thousand five hundred dollars.",
+    "t": "I owe like $4,500.",
     "fallas": [],
     "datos": [],
-    "chrf": 79.80109217382821
+    "chrf": 6.8121400610869225
    },
    {
     "id": "es-n05",
@@ -2657,38 +1810,36 @@
    {
     "id": "es-n06",
     "lang": "es",
-    "t": "The last four of my social security is 4 4 1 9.",
+    "t": "The last four of my social security are 4 4 1 9.",
     "fallas": [],
     "datos": [],
-    "chrf": 63.303730434407115
+    "chrf": 79.16803071214837
    }
   ],
-  "V_tcbig+roa": [
+  "opus_app_v1": [
    {
     "id": "en-s01",
     "lang": "en",
-    "t": "Estoy llamando para dar seguimiento a la reclamación que presentó la semana pasada.",
+    "t": "Llamo para hacer un seguimiento del reclamo que presentó la semana pasada.",
     "fallas": [],
     "datos": [],
-    "chrf": 79.02332480347845
+    "chrf": 79.77622764740165
    },
    {
     "id": "en-s02",
     "lang": "en",
-    "t": "El ajustador se pondrá en contacto con usted dentro de dos días hábiles.",
-    "fallas": [
-     "falta \"perito\""
-    ],
+    "t": "El perito de seguros se pondrá en contacto con usted en un plazo de dos días hábiles.",
+    "fallas": [],
     "datos": [],
-    "chrf": 44.32046217421553
+    "chrf": 80.04678754539131
    },
    {
     "id": "en-s03",
     "lang": "en",
-    "t": "Su deducible es de $500, así que pagaremos $2,350 por las reparaciones.",
+    "t": "Su deducible es de $500, por lo que pagaremos $2,350 por las reparaciones.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 89.71401962384022
    },
    {
     "id": "en-s04",
@@ -2709,15 +1860,15 @@
    {
     "id": "en-s06",
     "lang": "en",
-    "t": "El otro conductor tuvo la culpa, por lo que su seguro debe cubrir el coche de alquiler.",
+    "t": "El otro conductor tuvo la culpa, por lo que su seguro debe cubrir el auto de alquiler.",
     "fallas": [],
     "datos": [],
-    "chrf": 74.71946245879478
+    "chrf": 84.28773471116835
    },
    {
     "id": "en-s07",
     "lang": "en",
-    "t": "Su prima aumentará en $ 18 al mes en la renovación.",
+    "t": "Su prima aumentará en $18 al mes en la renovación.",
     "fallas": [],
     "datos": [],
     "chrf": 91.90910862518732
@@ -2731,6 +1882,845 @@
     ],
     "datos": [],
     "chrf": 38.51509979723976
+   },
+   {
+    "id": "en-s09",
+    "lang": "en",
+    "t": "Necesitamos una copia de la informe policial y fotos de los daños.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 94.66253249413337
+   },
+   {
+    "id": "en-s10",
+    "lang": "en",
+    "t": "El coche fue declarado pérdida total.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 80.47474150389615
+   },
+   {
+    "id": "en-m01",
+    "lang": "en",
+    "t": "Tome una tableta por vía oral dos veces al día con alimentos.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-m02",
+    "lang": "en",
+    "t": "¿Actualmente estás tomando medicamentos?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 58.458867206064404
+   },
+   {
+    "id": "en-m03",
+    "lang": "en",
+    "t": "El médico quiere programar una cita de seguimiento en dos semanas.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-m04",
+    "lang": "en",
+    "t": "Su presión arterial es una poca alta hoy, 150 sobre 95.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 79.33548593280113
+   },
+   {
+    "id": "en-m05",
+    "lang": "en",
+    "t": "Voy a enviar una receta de metformina 500 mg a su farmacia.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 91.15190573764642
+   },
+   {
+    "id": "en-m06",
+    "lang": "en",
+    "t": "¿Tiene alguna alergia a medicamentos?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 70.47989563954606
+   },
+   {
+    "id": "en-m07",
+    "lang": "en",
+    "t": "Usted puede experimentar algunas náuseas o mareos.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 43.785542206706104
+   },
+   {
+    "id": "en-m08",
+    "lang": "en",
+    "t": "Por favor, no coma ni beba nada después de la medianoche antes del procedimiento.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-m09",
+    "lang": "en",
+    "t": "El paciente fue dado de alta ayer.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 38.112911846675814
+   },
+   {
+    "id": "en-m10",
+    "lang": "en",
+    "t": "Su copago para esta visita es de $25.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 55.59985738903792
+   },
+   {
+    "id": "en-m11",
+    "lang": "en",
+    "t": "¿Cuánto tiempo has tenido este dolor en el pecho?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 62.686078900019915
+   },
+   {
+    "id": "en-m12",
+    "lang": "en",
+    "t": "En una escala del 1 al 10, ¿qué tan malo es el dolor?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 79.58184848038692
+   },
+   {
+    "id": "en-m13",
+    "lang": "en",
+    "t": "Necesitas llenar esta receta antes del viernes.",
+    "fallas": [
+     "no debe \"llenar\""
+    ],
+    "datos": [],
+    "chrf": 81.98559029267628
+   },
+   {
+    "id": "en-m14",
+    "lang": "en",
+    "t": "Tiene fiebre desde el lunes.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 71.4292869481374
+   },
+   {
+    "id": "en-m15",
+    "lang": "en",
+    "t": "Sus resultados de laboratorio volvieron normales.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 56.89186503058276
+   },
+   {
+    "id": "en-b01",
+    "lang": "en",
+    "t": "Veo un cargo no autorizado de $249.99 en su cuenta.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-b02",
+    "lang": "en",
+    "t": "Su saldo actual es de $1,532.40 y su pago vence el día 15.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-b03",
+    "lang": "en",
+    "t": "¿Puedes verificar los últimos cuatro dígitos de tu tarjeta?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 87.74499733847759
+   },
+   {
+    "id": "en-b04",
+    "lang": "en",
+    "t": "Enviaremos una nueva tarjeta de débito a la dirección registrada.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 95.27678576335585
+   },
+   {
+    "id": "en-b05",
+    "lang": "en",
+    "t": "La tasa de interés en su préstamo hipotecario es del 6,5%.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 72.68924931110843
+   },
+   {
+    "id": "en-b06",
+    "lang": "en",
+    "t": "La cuenta estaba sobregirada, por lo que se le cobró una tarifa de $35.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 60.35676564386446
+   },
+   {
+    "id": "en-b07",
+    "lang": "en",
+    "t": "Voy a poner una retención en la tarjeta mientras investigamos.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 72.02245085485795
+   },
+   {
+    "id": "en-b08",
+    "lang": "en",
+    "t": "Su estado de cuenta muestra un pago mínimo de $75.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-b09",
+    "lang": "en",
+    "t": "La transferencia bancaria debería llegar en uno o tres días hábiles.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 93.59286767217174
+   },
+   {
+    "id": "en-b10",
+    "lang": "en",
+    "t": "Su número de identificación bancaria es 021000021.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 67.02661298893322
+   },
+   {
+    "id": "en-l01",
+    "lang": "en",
+    "t": "Su fecha de audiencia ha sido reprogramado para el 3 de marzo a las 9 a.m.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 82.33222067984042
+   },
+   {
+    "id": "en-l02",
+    "lang": "en",
+    "t": "Usted tiene el derecho a guardar silencio.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 90.59501220157513
+   },
+   {
+    "id": "en-l03",
+    "lang": "en",
+    "t": "El juez le concedió el orden de restricción.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 64.97022787876388
+   },
+   {
+    "id": "en-l04",
+    "lang": "en",
+    "t": "Fue acusado de conducir bajo la influencia.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 40.62300145156021
+   },
+   {
+    "id": "en-l05",
+    "lang": "en",
+    "t": "¿Entiendes los cargos en tu contra?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 76.43007560458472
+   },
+   {
+    "id": "en-l06",
+    "lang": "en",
+    "t": "Su abogado presentará una moción para desestimar el caso.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-l07",
+    "lang": "en",
+    "t": "La fianza se fijó en 10.000 dólares.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 66.68490929259922
+   },
+   {
+    "id": "en-l08",
+    "lang": "en",
+    "t": "Usted necesita comparecer ante el tribunal o se emitirá una orden de arresto.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 66.06292020208812
+   },
+   {
+    "id": "en-i01",
+    "lang": "en",
+    "t": "Su solicitud tarjeta de residencia aún se está procesando.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 64.98886436400811
+   },
+   {
+    "id": "en-i02",
+    "lang": "en",
+    "t": "Recibirás un aviso por correo para tu cita de datos biométricos.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 81.06537228450192
+   },
+   {
+    "id": "en-i03",
+    "lang": "en",
+    "t": "¿Tienes un permiso de trabajo válido?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 68.39260517270807
+   },
+   {
+    "id": "en-i04",
+    "lang": "en",
+    "t": "La entrevista de asilo está programada para el 12 de junio.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-g01",
+    "lang": "en",
+    "t": "Sus beneficios de SNAP se depositarán en su tarjeta EBT el día 5.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-g02",
+    "lang": "en",
+    "t": "Necesitas renovar tu licencia de conducir en el DMV.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 84.7722694171877
+   },
+   {
+    "id": "en-g03",
+    "lang": "en",
+    "t": "Por favor espere un momento mientras transfiero su llamada.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 93.17799291663744
+   },
+   {
+    "id": "en-g04",
+    "lang": "en",
+    "t": "Estás listo. ¿Hay algo más en lo que pueda ayudarte?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 76.5791248934282
+   },
+   {
+    "id": "en-g05",
+    "lang": "en",
+    "t": "¿Puedes escribirme tu apellido?",
+    "fallas": [
+     "falta \"deletre\""
+    ],
+    "datos": [],
+    "chrf": 40.05813617407821
+   },
+   {
+    "id": "en-g06",
+    "lang": "en",
+    "t": "Adelante, estoy escuchando.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 58.490281746895846
+   },
+   {
+    "id": "en-n01",
+    "lang": "en",
+    "t": "Su cita es el martes 22 de abril a las 2:45 p.m.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-n02",
+    "lang": "en",
+    "t": "El monto total adeudado es de $3,482.17.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-n03",
+    "lang": "en",
+    "t": "La fecha de nacimiento es 07/14/1985.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 80.02342101280901
+   },
+   {
+    "id": "en-n04",
+    "lang": "en",
+    "t": "El número de referencia es 8 8 4 7 2 1 9.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-n05",
+    "lang": "en",
+    "t": "Pagué 1.500 dólares el mes pasado.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 57.36735603781406
+   },
+   {
+    "id": "en-n06",
+    "lang": "en",
+    "t": "Hay 3 personas en el hogar y el ingreso mensual es de $2,900.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-s01",
+    "lang": "es",
+    "t": "I was hit from the back when I was standing at the traffic light.",
+    "fallas": [
+     "falta \"behind|rear\""
+    ],
+    "datos": [],
+    "chrf": 42.98260574638633
+   },
+   {
+    "id": "es-s02",
+    "lang": "es",
+    "t": "The insurance doesn't want to pay me the claim.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 69.2459113120832
+   },
+   {
+    "id": "es-s03",
+    "lang": "es",
+    "t": "The expert came to see the car on Tuesday.",
+    "fallas": [
+     "falta \"adjuster\"",
+     "no debe \"expert\""
+    ],
+    "datos": [],
+    "chrf": 52.418766547411266
+   },
+   {
+    "id": "es-s04",
+    "lang": "es",
+    "t": "The other driver didn't have insurance.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-s05",
+    "lang": "es",
+    "t": "I already sent the damage photos and the police report.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 81.44075381561879
+   },
+   {
+    "id": "es-s06",
+    "lang": "es",
+    "t": "How much is my policy deductible?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 65.83510852830933
+   },
+   {
+    "id": "es-s07",
+    "lang": "es",
+    "t": "I got the water in the house because of the storm.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 68.28045226373675
+   },
+   {
+    "id": "es-m01",
+    "lang": "es",
+    "t": "I've had a very severe stomach pain since last night.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 77.45291207059533
+   },
+   {
+    "id": "es-m02",
+    "lang": "es",
+    "t": "I'm taking metformin of 850 milligrams twice a day.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 92.33725006446565
+   },
+   {
+    "id": "es-m03",
+    "lang": "es",
+    "t": "I was discharged on Friday, but I'm still feverish.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 66.1080905453149
+   },
+   {
+    "id": "es-m04",
+    "lang": "es",
+    "t": "I need a doctor's appointment for my son.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 59.85251849424673
+   },
+   {
+    "id": "es-m05",
+    "lang": "es",
+    "t": "The prescription ran out of me and I couldn't supply it.",
+    "fallas": [
+     "falta \"fill\""
+    ],
+    "datos": [],
+    "chrf": 45.996327259657434
+   },
+   {
+    "id": "es-m06",
+    "lang": "es",
+    "t": "I'm allergic to penicillin.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-m07",
+    "lang": "es",
+    "t": "I got the discharge blood pressure and the sugar at 240.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 50.0696697453728
+   },
+   {
+    "id": "es-m08",
+    "lang": "es",
+    "t": "My head hurts and I feel dizzy.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-m09",
+    "lang": "es",
+    "t": "Do I have to go on an empty stomach to the tests?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 40.20024352059432
+   },
+   {
+    "id": "es-m10",
+    "lang": "es",
+    "t": "I'm five months pregnant.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-m11",
+    "lang": "es",
+    "t": "They gave me an shot in my arm and it swelled.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 84.71357824078815
+   },
+   {
+    "id": "es-m12",
+    "lang": "es",
+    "t": "How much is the copay gonna cost me?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 74.81229887241668
+   },
+   {
+    "id": "es-b01",
+    "lang": "es",
+    "t": "There's a charge I didn't make for $89 with 50 cents.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 70.54222433876363
+   },
+   {
+    "id": "es-b02",
+    "lang": "es",
+    "t": "I want to know the balance of my checking account.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-b03",
+    "lang": "es",
+    "t": "I lost my card and I want to cancel it.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-b04",
+    "lang": "es",
+    "t": "The mortgage payment is $1,850 a month.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 68.86396475962033
+   },
+   {
+    "id": "es-b05",
+    "lang": "es",
+    "t": "They charged me twice the same purchase.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 62.80303910707667
+   },
+   {
+    "id": "es-b06",
+    "lang": "es",
+    "t": "The account is in my husband's name.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-b07",
+    "lang": "es",
+    "t": "I made a transfer of 2,500 pesos yesterday.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-l01",
+    "lang": "es",
+    "t": "My attorney says I have to report to court on April 3.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 51.68851151468997
+   },
+   {
+    "id": "es-l02",
+    "lang": "es",
+    "t": "I got a speeding ticket.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-l03",
+    "lang": "es",
+    "t": "I want to ask for custody of my children.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 71.39372503128384
+   },
+   {
+    "id": "es-l04",
+    "lang": "es",
+    "t": "I didn't understand the charges you're putting on me.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 58.20072843959443
+   },
+   {
+    "id": "es-l05",
+    "lang": "es",
+    "t": "My husband's been in custody since Saturday.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 59.38839748437271
+   },
+   {
+    "id": "es-i01",
+    "lang": "es",
+    "t": "I've already filed my asylum application, but I haven't been given the work permit.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 63.08946409029394
+   },
+   {
+    "id": "es-i02",
+    "lang": "es",
+    "t": "I've had my residency since 2015.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 58.97650769208623
+   },
+   {
+    "id": "es-i03",
+    "lang": "es",
+    "t": "I got an immigration letter for the biometrics appointment.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 57.41850374936713
+   },
+   {
+    "id": "es-g01",
+    "lang": "es",
+    "t": "I want to apply for food stamps.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-g02",
+    "lang": "es",
+    "t": "I got kicked out of work last week.",
+    "fallas": [
+     "falta \"fired|let go|dismissed|laid off\""
+    ],
+    "datos": [],
+    "chrf": 37.25680495728806
+   },
+   {
+    "id": "es-g03",
+    "lang": "es",
+    "t": "Right now I don't have the a-number hand, can I call back?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 63.35948175689615
+   },
+   {
+    "id": "es-g04",
+    "lang": "es",
+    "t": "I live at 245 Oak Street, apartment 3B.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-n01",
+    "lang": "es",
+    "t": "My phone number is 786 555 0193.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-n02",
+    "lang": "es",
+    "t": "I was born on February 14, 1979.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "es-n03",
+    "lang": "es",
+    "t": "The appointment is at 3:30 in the afternoon.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 69.58926428836773
+   },
+   {
+    "id": "es-n04",
+    "lang": "es",
+    "t": "I owe like $4,500.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 6.8121400610869225
+   },
+   {
+    "id": "es-n05",
+    "lang": "es",
+    "t": "We're five in the house and I make 2,300 a month.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 73.79995522209032
+   },
+   {
+    "id": "es-n06",
+    "lang": "es",
+    "t": "The last four of my social security are 4 4 1 9.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 79.16803071214837
+   }
+  ],
+  "opus_app": [
+   {
+    "id": "en-s01",
+    "lang": "en",
+    "t": "Llamo para hacer un seguimiento del reclamo que presentó la semana pasada.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 79.77622764740165
+   },
+   {
+    "id": "en-s02",
+    "lang": "en",
+    "t": "El perito de seguros se pondrá en contacto con usted dentro de dos días hábiles.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 65.40625502737326
+   },
+   {
+    "id": "en-s03",
+    "lang": "en",
+    "t": "Su deducible es de $500, por lo que pagaremos $2,350 por las reparaciones.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 89.71401962384022
+   },
+   {
+    "id": "en-s04",
+    "lang": "en",
+    "t": "Desafortunadamente, el daño a su techo no está cubierto por su póliza.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 100.0
+   },
+   {
+    "id": "en-s05",
+    "lang": "en",
+    "t": "¿Alguien resultó herido en el accidente?",
+    "fallas": [],
+    "datos": [],
+    "chrf": 75.08827840779098
+   },
+   {
+    "id": "en-s06",
+    "lang": "en",
+    "t": "El otro conductor tuvo la culpa, por lo que su seguro debe cubrir el auto de alquiler.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 84.28773471116835
+   },
+   {
+    "id": "en-s07",
+    "lang": "en",
+    "t": "Su prima aumentará en $18 al mes en la renovación.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 91.90910862518732
+   },
+   {
+    "id": "en-s08",
+    "lang": "en",
+    "t": "Permítame un momento mientras abro tu póliza.",
+    "fallas": [],
+    "datos": [],
+    "chrf": 78.32830921384375
    },
    {
     "id": "en-s09",
@@ -2761,10 +2751,10 @@
    {
     "id": "en-m02",
     "lang": "en",
-    "t": "¿Actualmente estás tomando algún medicamento?",
+    "t": "¿Actualmente estás tomando medicamentos?",
     "fallas": [],
     "datos": [],
-    "chrf": 77.37125032063324
+    "chrf": 58.458867206064404
    },
    {
     "id": "en-m03",
@@ -2817,10 +2807,10 @@
    {
     "id": "en-m09",
     "lang": "en",
-    "t": "El paciente fue dado de alta del hospital ayer.",
+    "t": "El paciente fue dado de alta ayer.",
     "fallas": [],
     "datos": [],
-    "chrf": 71.11680332107679
+    "chrf": 38.112911846675814
    },
    {
     "id": "en-m10",
@@ -2849,10 +2839,10 @@
    {
     "id": "en-m13",
     "lang": "en",
-    "t": "Debe completar esta receta antes del viernes.",
+    "t": "Necesitas surtir esta receta antes del viernes.",
     "fallas": [],
     "datos": [],
-    "chrf": 68.5643700820064
+    "chrf": 94.8609126031461
    },
    {
     "id": "en-m14",
@@ -2873,7 +2863,7 @@
    {
     "id": "en-b01",
     "lang": "en",
-    "t": "Veo un cargo no autorizado de $ 249.99 en su cuenta.",
+    "t": "Veo un cargo no autorizado de $249.99 en su cuenta.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -2881,7 +2871,7 @@
    {
     "id": "en-b02",
     "lang": "en",
-    "t": "Su saldo actual es de $ 1,532.40 y su pago vence el día 15.",
+    "t": "Su saldo actual es de $1,532.40 y su pago vence el día 15.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -2905,15 +2895,15 @@
    {
     "id": "en-b05",
     "lang": "en",
-    "t": "La tasa de interés de su préstamo hipotecario es 6.5 por ciento.",
+    "t": "La tasa de interés de su préstamo hipotecario es de 6.5%.",
     "fallas": [],
     "datos": [],
-    "chrf": 90.62320445300254
+    "chrf": 78.55285893461878
    },
    {
     "id": "en-b06",
     "lang": "en",
-    "t": "La cuenta estaba sobregirada, por lo que se le cobró una tarifa de $ 35.",
+    "t": "La cuenta estaba sobregirada, por lo que se le cobró una tarifa de $35.",
     "fallas": [],
     "datos": [],
     "chrf": 60.35676564386446
@@ -2921,17 +2911,15 @@
    {
     "id": "en-b07",
     "lang": "en",
-    "t": "Voy a poner un alto en la tarjeta mientras investigamos.",
-    "fallas": [
-     "falta \"bloque|retencion|suspend|congel\""
-    ],
+    "t": "Voy a poner una retención en la tarjeta mientras investigamos.",
+    "fallas": [],
     "datos": [],
-    "chrf": 74.1404090023466
+    "chrf": 72.02245085485795
    },
    {
     "id": "en-b08",
     "lang": "en",
-    "t": "Su estado de cuenta muestra un pago mínimo de $ 75.",
+    "t": "Su estado de cuenta muestra un pago mínimo de $75.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -2947,26 +2935,26 @@
    {
     "id": "en-b10",
     "lang": "en",
-    "t": "Su número de ruta es 021000021.",
+    "t": "Su número de identificación bancaria es 021000021.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 67.02661298893322
    },
    {
     "id": "en-l01",
     "lang": "en",
-    "t": "Su fecha de corte ha sido reprogramada para el 3 de marzo a las 9 a.m.",
+    "t": "Su fecha de audiencia ha sido reprogramado para el 3 de marzo a las 9 a.m.",
     "fallas": [],
     "datos": [],
-    "chrf": 74.53372084577458
+    "chrf": 82.33222067984042
    },
    {
     "id": "en-l02",
     "lang": "en",
-    "t": "Tienes derecho a permanecer en silencio.",
+    "t": "Tienes derecho a guardar silencio.",
     "fallas": [],
     "datos": [],
-    "chrf": 44.84328112344653
+    "chrf": 75.62312216472368
    },
    {
     "id": "en-l03",
@@ -3011,30 +2999,26 @@
    {
     "id": "en-l08",
     "lang": "en",
-    "t": "Debe comparecer ante el tribunal o se emitirá una orden de arresto.",
+    "t": "Usted necesita comparecer ante el tribunal o se emitirá una orden de arresto.",
     "fallas": [],
     "datos": [],
-    "chrf": 67.74202579759793
+    "chrf": 66.06292020208812
    },
    {
     "id": "en-i01",
     "lang": "en",
-    "t": "Su solicitud de tarjeta verde todavía se está procesando.",
-    "fallas": [
-     "falta \"residencia|green card\""
-    ],
+    "t": "Su solicitud de tarjeta de residencia todavía se está procesando.",
+    "fallas": [],
     "datos": [],
-    "chrf": 65.78604813086014
+    "chrf": 81.7734101866102
    },
    {
     "id": "en-i02",
     "lang": "en",
-    "t": "Recibirá un aviso por correo para su cita de biometría.",
-    "fallas": [
-     "falta \"biometric\""
-    ],
+    "t": "Recibirá un aviso por correo para su cita de datos biométricos.",
+    "fallas": [],
     "datos": [],
-    "chrf": 60.552016450893156
+    "chrf": 87.8032020500508
    },
    {
     "id": "en-i03",
@@ -3063,10 +3047,10 @@
    {
     "id": "en-g02",
     "lang": "en",
-    "t": "Debe renovar su licencia de conducir en el DMV.",
+    "t": "Usted necesita renovar su licencia de conducir en el DMV.",
     "fallas": [],
     "datos": [],
-    "chrf": 82.62046847024489
+    "chrf": 95.1728895067521
    },
    {
     "id": "en-g03",
@@ -3079,18 +3063,18 @@
    {
     "id": "en-g04",
     "lang": "en",
-    "t": "Estás listo. ¿Hay algo más en lo que pueda ayudarte?",
+    "t": "Ya está todo listo. ¿Hay algo más en lo que pueda ayudarte?",
     "fallas": [],
     "datos": [],
-    "chrf": 76.5791248934282
+    "chrf": 94.44633595273345
    },
    {
     "id": "en-g05",
     "lang": "en",
-    "t": "¿Puedes deletrear tu apellido para mí?",
+    "t": "¿Puedes deletrear tu apellido?",
     "fallas": [],
     "datos": [],
-    "chrf": 56.68527450315178
+    "chrf": 62.09843156379332
    },
    {
     "id": "en-g06",
@@ -3119,10 +3103,10 @@
    {
     "id": "en-n03",
     "lang": "en",
-    "t": "Mi fecha de nacimiento es 14/07/1985.",
+    "t": "La fecha de nacimiento es 07/14/1985.",
     "fallas": [],
     "datos": [],
-    "chrf": 76.99995663936669
+    "chrf": 80.02342101280901
    },
    {
     "id": "en-n04",
@@ -3135,17 +3119,15 @@
    {
     "id": "en-n05",
     "lang": "en",
-    "t": "Pagué quinientos dólares el mes pasado.",
+    "t": "Pagué 1.500 dólares el mes pasado.",
     "fallas": [],
-    "datos": [
-     "mil quinientos|1,500|1.500|1500"
-    ],
-    "chrf": 85.25424406364007
+    "datos": [],
+    "chrf": 57.36735603781406
    },
    {
     "id": "en-n06",
     "lang": "en",
-    "t": "Hay 3 personas en el hogar y el ingreso mensual es de $ 2,900.",
+    "t": "Hay 3 personas en el hogar y el ingreso mensual es de $2,900.",
     "fallas": [],
     "datos": [],
     "chrf": 100.0
@@ -3153,37 +3135,34 @@
    {
     "id": "es-s01",
     "lang": "es",
-    "t": "They hit me from behind when I was standing at the traffic light.",
+    "t": "They rear-ended me when I was standing at the traffic light.",
     "fallas": [],
     "datos": [],
-    "chrf": 44.39221102083794
+    "chrf": 62.43224125327234
    },
    {
     "id": "es-s02",
     "lang": "es",
-    "t": "The insurance company doesn't want to pay my claim.",
+    "t": "The insurance doesn't want to pay me the claim.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 69.2459113120832
    },
    {
     "id": "es-s03",
     "lang": "es",
-    "t": "The expert came to see the car on Tuesday.",
-    "fallas": [
-     "falta \"adjuster\"",
-     "no debe \"expert\""
-    ],
+    "t": "The adjuster came to see the car on Tuesday.",
+    "fallas": [],
     "datos": [],
-    "chrf": 52.418766547411266
+    "chrf": 77.71744150299007
    },
    {
     "id": "es-s04",
     "lang": "es",
-    "t": "The other driver had no insurance.",
+    "t": "The other driver didn't have insurance.",
     "fallas": [],
     "datos": [],
-    "chrf": 64.92380835210338
+    "chrf": 100.0
    },
    {
     "id": "es-s05",
@@ -3204,36 +3183,34 @@
    {
     "id": "es-s07",
     "lang": "es",
-    "t": "The water got into my house because of the storm.",
+    "t": "I got the water in the house because of the storm.",
     "fallas": [],
     "datos": [],
-    "chrf": 95.4310132341269
+    "chrf": 68.28045226373675
    },
    {
     "id": "es-m01",
     "lang": "es",
-    "t": "I have had severe pain in my stomach since last night.",
+    "t": "I've had a very severe stomach pain since last night.",
     "fallas": [],
     "datos": [],
-    "chrf": 59.17369552416311
+    "chrf": 77.45291207059533
    },
    {
     "id": "es-m02",
     "lang": "es",
-    "t": "I am taking metformin 850 milligrams twice a day.",
+    "t": "I'm taking metformin of 850 milligrams twice a day.",
     "fallas": [],
     "datos": [],
-    "chrf": 95.2014419376422
+    "chrf": 92.33725006446565
    },
    {
     "id": "es-m03",
     "lang": "es",
-    "t": "I was released on Friday but I still have a fever.",
-    "fallas": [
-     "falta \"discharged\""
-    ],
+    "t": "I was discharged on Friday, but I'm still feverish.",
+    "fallas": [],
     "datos": [],
-    "chrf": 75.5853008400807
+    "chrf": 66.1080905453149
    },
    {
     "id": "es-m04",
@@ -3246,13 +3223,10 @@
    {
     "id": "es-m05",
     "lang": "es",
-    "t": "The recipe is finished and I could not fill it.",
-    "fallas": [
-     "falta \"prescription\"",
-     "no debe \"recipe\""
-    ],
+    "t": "The prescription ran out and I couldn't fill it.",
+    "fallas": [],
     "datos": [],
-    "chrf": 21.91526779034198
+    "chrf": 58.07366838028908
    },
    {
     "id": "es-m06",
@@ -3281,10 +3255,10 @@
    {
     "id": "es-m09",
     "lang": "es",
-    "t": "Do I have to fast for the tests?",
+    "t": "Do I have to go on an empty stomach to the tests?",
     "fallas": [],
     "datos": [],
-    "chrf": 58.146250944187486
+    "chrf": 40.20024352059432
    },
    {
     "id": "es-m10",
@@ -3297,26 +3271,26 @@
    {
     "id": "es-m11",
     "lang": "es",
-    "t": "They gave me an injection in my arm and it swelled up.",
+    "t": "They gave me an injection in my arm and it swelled.",
     "fallas": [],
     "datos": [],
-    "chrf": 79.47343595416498
+    "chrf": 72.2939133452846
    },
    {
     "id": "es-m12",
     "lang": "es",
-    "t": "How much will the copay cost me?",
+    "t": "How much is the copay gonna cost me?",
     "fallas": [],
     "datos": [],
-    "chrf": 52.32381370235352
+    "chrf": 74.81229887241668
    },
    {
     "id": "es-b01",
     "lang": "es",
-    "t": "I get a charge that I didn't make for $89 with 50 cents.",
+    "t": "There's a charge I didn't make for $89 with 50 cents.",
     "fallas": [],
     "datos": [],
-    "chrf": 49.85617632806223
+    "chrf": 70.54222433876363
    },
    {
     "id": "es-b02",
@@ -3329,26 +3303,26 @@
    {
     "id": "es-b03",
     "lang": "es",
-    "t": "I lost my card and want to cancel it.",
+    "t": "I lost my card and I want to cancel it.",
     "fallas": [],
     "datos": [],
-    "chrf": 87.47051531048393
+    "chrf": 100.0
    },
    {
     "id": "es-b04",
     "lang": "es",
-    "t": "The mortgage payment is $1,850 per month.",
+    "t": "The mortgage payment is $1,850 a month.",
     "fallas": [],
     "datos": [],
-    "chrf": 65.72490531821906
+    "chrf": 68.86396475962033
    },
    {
     "id": "es-b05",
     "lang": "es",
-    "t": "I was charged twice for the same purchase.",
+    "t": "They charged me twice the same purchase.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 62.80303910707667
    },
    {
     "id": "es-b06",
@@ -3361,18 +3335,18 @@
    {
     "id": "es-b07",
     "lang": "es",
-    "t": "I made a 2,500 pesos transfer yesterday.",
+    "t": "I made a transfer of 2,500 pesos yesterday.",
     "fallas": [],
     "datos": [],
-    "chrf": 71.63178969937624
+    "chrf": 100.0
    },
    {
     "id": "es-l01",
     "lang": "es",
-    "t": "My lawyer says I have to appear in court on April 3.",
+    "t": "My attorney says I have to report to court on April 3.",
     "fallas": [],
     "datos": [],
-    "chrf": 93.89571890431942
+    "chrf": 51.68851151468997
    },
    {
     "id": "es-l02",
@@ -3393,42 +3367,42 @@
    {
     "id": "es-l04",
     "lang": "es",
-    "t": "I don't understand the charges they're putting me on.",
+    "t": "I didn't understand the charges you're putting on me.",
     "fallas": [],
     "datos": [],
-    "chrf": 62.09957928125819
+    "chrf": 58.20072843959443
    },
    {
     "id": "es-l05",
     "lang": "es",
-    "t": "My husband has been detained since Saturday.",
+    "t": "My husband's been in custody since Saturday.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 59.38839748437271
    },
    {
     "id": "es-i01",
     "lang": "es",
-    "t": "I have applied for asylum but have not been given a work permit.",
+    "t": "I've already filed my asylum application, but I haven't been given a work permit.",
     "fallas": [],
     "datos": [],
-    "chrf": 35.54236918721754
+    "chrf": 59.27494629274642
    },
    {
     "id": "es-i02",
     "lang": "es",
-    "t": "I have had my residency since 2015.",
+    "t": "I've had my residency since 2015.",
     "fallas": [],
     "datos": [],
-    "chrf": 53.46644152122039
+    "chrf": 58.97650769208623
    },
    {
     "id": "es-i03",
     "lang": "es",
-    "t": "I got an immigration letter for the fingerprint appointment.",
+    "t": "I got an immigration letter for the biometrics appointment.",
     "fallas": [],
     "datos": [],
-    "chrf": 80.27238316673106
+    "chrf": 57.41850374936713
    },
    {
     "id": "es-g01",
@@ -3441,20 +3415,18 @@
    {
     "id": "es-g02",
     "lang": "es",
-    "t": "I got kicked out of work last week.",
-    "fallas": [
-     "falta \"fired|let go|dismissed|laid off\""
-    ],
+    "t": "I got fired from my job last week.",
+    "fallas": [],
     "datos": [],
-    "chrf": 37.25680495728806
+    "chrf": 100.0
    },
    {
     "id": "es-g03",
     "lang": "es",
-    "t": "I don't have the number on hand right now, can I call later?",
+    "t": "Right now I don't have the number on hand, can I call back?",
     "fallas": [],
     "datos": [],
-    "chrf": 88.15814570432025
+    "chrf": 77.36985127096578
    },
    {
     "id": "es-g04",
@@ -3483,18 +3455,18 @@
    {
     "id": "es-n03",
     "lang": "es",
-    "t": "The appointment is at 3:30 p.m.",
+    "t": "The appointment is at 3:30 in the afternoon.",
     "fallas": [],
     "datos": [],
-    "chrf": 41.19369682366853
+    "chrf": 69.58926428836773
    },
    {
     "id": "es-n04",
     "lang": "es",
-    "t": "I owe about four thousand five hundred dollars.",
+    "t": "I owe like $4,500.",
     "fallas": [],
     "datos": [],
-    "chrf": 100.0
+    "chrf": 6.8121400610869225
    },
    {
     "id": "es-n05",
@@ -3507,10 +3479,10 @@
    {
     "id": "es-n06",
     "lang": "es",
-    "t": "The last four on my social security is 4 4 1 9.",
+    "t": "The last four of my social security are 4 4 1 9.",
     "fallas": [],
     "datos": [],
-    "chrf": 55.90694136421873
+    "chrf": 79.16803071214837
    }
   ]
  }

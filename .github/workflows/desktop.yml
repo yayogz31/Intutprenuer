@@ -36,9 +36,10 @@ env:
   GGML_AVX_VNNI: "OFF"
   # whisper.cpp OPTIMIZADO (/O2). Con el generador de Visual Studio, el crate cmake reemplaza estas variables
   # y deja fuera /O2: el reconocimiento quedaba sin optimizar y era ~10 veces más lento que en Linux
-  # (el texto tardaba ~10 s por frase). Definidas aquí, se respetan. /MD = misma biblioteca de C que Rust.
-  CMAKE_C_FLAGS_RELEASE: "/MD /O2 /Ob2 /DNDEBUG"
-  CMAKE_CXX_FLAGS_RELEASE: "/MD /O2 /Ob2 /DNDEBUG /utf-8"
+  # (el texto tardaba ~10 s por frase). Definidas aquí, se respetan. /MT = biblioteca de C estática, la misma que
+  # usa Rust en esta app (desktop/.cargo/config.toml) y la única con la que compila el traductor (CTranslate2).
+  CMAKE_C_FLAGS_RELEASE: "/MT /O2 /Ob2 /DNDEBUG"
+  CMAKE_CXX_FLAGS_RELEASE: "/MT /O2 /Ob2 /DNDEBUG /utf-8 /EHsc"
 
 jobs:
   windows:

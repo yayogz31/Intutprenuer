@@ -1,0 +1,5 @@
+# Windows: biblioteca de C estática (/MT) en toda la app. El traductor (CTranslate2, vía ct2rs) solo se puede
+# compilar así, y todo lo demás debe usar la misma (si no, el enlazador falla). Además la app ya no depende del
+# "Visual C++ Redistributable" instalado en el equipo.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

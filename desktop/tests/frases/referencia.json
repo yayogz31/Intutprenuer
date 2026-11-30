@@ -1,7 +1,7 @@
 {
  "seg-01": {
   "ok": true,
-  "traduccion": "El perito de seguros inspeccionará su coche mañana.",
+  "traduccion": "El perito de seguros inspeccionará su automóvil mañana.",
   "fallas": []
  },
  "seg-02": {
@@ -11,7 +11,7 @@
  },
  "seg-03": {
   "ok": true,
-  "traduccion": "Presentaste un reclamo en tu compañía de seguros?",
+  "traduccion": "¿Presentó un reclamo con su compañía de seguros?",
   "fallas": []
  },
  "seg-04": {
@@ -21,12 +21,12 @@
  },
  "seg-05": {
   "ok": true,
-  "traduccion": "El deducible es de $500 y la prima es de $120 al mes.",
+  "traduccion": "El deducible es de $500 y la prima es de $120 por mes.",
   "fallas": []
  },
  "seg-06": {
   "ok": true,
-  "traduccion": "El coche fue declarado pérdida total.",
+  "traduccion": "El coche fue declarado una pérdida total.",
   "fallas": []
  },
  "seg-07": {
@@ -56,17 +56,17 @@
  },
  "med-03": {
   "ok": true,
-  "traduccion": "Toma tu medicación dos veces al día.",
+  "traduccion": "Tome su medicación dos veces al día.",
   "fallas": []
  },
  "med-04": {
   "ok": true,
-  "traduccion": "Por favor, lleve todos sus medicamentos a la cita.",
+  "traduccion": "Por favor traiga todos sus medicamentos a la cita.",
   "fallas": []
  },
  "med-05": {
   "ok": true,
-  "traduccion": "Mañana serás dado de alta del hospital.",
+  "traduccion": "Mañana será dado de alta del hospital.",
   "fallas": []
  },
  "med-06": {
@@ -81,17 +81,17 @@
  },
  "med-08": {
   "ok": true,
-  "traduccion": "The doctor gave me a pain prescription.",
+  "traduccion": "The doctor gave me a prescription for pain.",
   "fallas": []
  },
  "med-09": {
   "ok": true,
-  "traduccion": "My chest has hurt since yesterday.",
+  "traduccion": "My chest hurts since yesterday.",
   "fallas": []
  },
  "ban-01": {
   "ok": true,
-  "traduccion": "Veo un cargo de $45.99 en tu cuenta.",
+  "traduccion": "Veo un cargo de $45.99 en su cuenta.",
   "fallas": []
  },
  "ban-02": {
@@ -101,12 +101,12 @@
  },
  "ban-03": {
   "ok": true,
-  "traduccion": "Recibirás tu estado de cuenta por correo.",
+  "traduccion": "Recibirá su estado de cuenta por correo.",
   "fallas": []
  },
  "ban-04": {
   "ok": true,
-  "traduccion": "Tu cheque rebotó la semana pasada.",
+  "traduccion": "Su cheque rebotó la semana pasada.",
   "fallas": []
  },
  "ban-05": {
@@ -136,7 +136,7 @@
  },
  "leg-03": {
   "ok": true,
-  "traduccion": "El juez fijó la fianza en 5.000 dólares.",
+  "traduccion": "El juez fijó la fianza en $5,000.",
   "fallas": []
  },
  "leg-04": {
@@ -146,25 +146,23 @@
  },
  "leg-05": {
   "ok": true,
-  "traduccion": "My lawyer says bail is very high.",
+  "traduccion": "My attorney says bail is too high.",
   "fallas": []
  },
  "mix-01": {
   "ok": true,
-  "traduccion": "Mi abuela tiene diabetes y el seguro no pagó.",
+  "traduccion": "Mi abuela tiene diabetes y el seguro no me pagó.",
   "fallas": []
  },
  "mix-02": {
   "ok": true,
-  "traduccion": "The adjuster told me the claim is pending.",
+  "traduccion": "The adjuster told me that the claim is pending.",
   "fallas": []
  },
  "mix-03": {
-  "ok": false,
-  "traduccion": "Ayer llagué a la clínica sobre mi cita.",
-  "fallas": [
-   "falta \"llame\""
-  ]
+  "ok": true,
+  "traduccion": "Ayer llamé a la clínica por mi cita.",
+  "fallas": []
  },
  "dat-01": {
   "ok": true,
@@ -178,7 +176,7 @@
  },
  "dat-03": {
   "ok": true,
-  "traduccion": "My birth date is March 12, 1980.",
+  "traduccion": "My date of birth is March 12, 1980.",
   "fallas": []
  },
  "dat-04": {
@@ -188,7 +186,82 @@
  },
  "dat-05": {
   "ok": true,
-  "traduccion": "Me llamo María González.",
+  "traduccion": "Mi nombre es María González.",
+  "fallas": []
+ },
+ "num-01": {
+  "ok": true,
+  "traduccion": "El monto total adeudado es de $3,482.17.",
+  "fallas": []
+ },
+ "num-02": {
+  "ok": true,
+  "traduccion": "Pagué 1.500 dólares el mes pasado.",
+  "fallas": []
+ },
+ "num-03": {
+  "ok": true,
+  "traduccion": "Su cita es el martes 22 de abril a las 2:45 p.m.",
+  "fallas": []
+ },
+ "num-04": {
+  "ok": true,
+  "traduccion": "Veo un cargo no autorizado de $249.99 en su cuenta.",
+  "fallas": []
+ },
+ "num-05": {
+  "ok": true,
+  "traduccion": "The mortgage payment is $1,850 a month.",
+  "fallas": []
+ },
+ "num-06": {
+  "ok": true,
+  "traduccion": "El número de referencia es 8 8 4 7 2 1 9.",
+  "fallas": []
+ },
+ "num-07": {
+  "ok": true,
+  "traduccion": "Su número de identificación bancaria es 021000021.",
+  "fallas": []
+ },
+ "inm-01": {
+  "ok": true,
+  "traduccion": "Recibirá un aviso por correo para su cita de datos biométricos.",
+  "fallas": []
+ },
+ "inm-02": {
+  "ok": true,
+  "traduccion": "I've already filed my asylum application, but I haven't been given a work permit.",
+  "fallas": []
+ },
+ "gob-01": {
+  "ok": true,
+  "traduccion": "Sus beneficios de SNAP se depositarán en su tarjeta EBT el día 5.",
+  "fallas": []
+ },
+ "med-11": {
+  "ok": true,
+  "traduccion": "Tome un comprimido de metformina 500 mg dos veces al día con alimentos.",
+  "fallas": []
+ },
+ "med-12": {
+  "ok": true,
+  "traduccion": "Su copago para esta visita es de $25.",
+  "fallas": []
+ },
+ "med-13": {
+  "ok": true,
+  "traduccion": "I was discharged on Friday, but I'm still feverish.",
+  "fallas": []
+ },
+ "gen-01": {
+  "ok": true,
+  "traduccion": "¿Puedes deletrear tu apellido?",
+  "fallas": []
+ },
+ "gen-02": {
+  "ok": true,
+  "traduccion": "Por favor espere un momento mientras transfiero su llamada.",
   "fallas": []
  }
 }

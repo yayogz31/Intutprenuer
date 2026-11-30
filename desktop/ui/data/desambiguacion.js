@@ -3,7 +3,8 @@
  * traducción correcta en ambos sentidos (EN→ES y ES→EN). Tu vocabulario (Vocabulary) y
  * TRADUCCIONES_PREFERIDAS siempre tienen prioridad sobre esta lista.
  *
- * Formato: { dom, en, es, esCtx?, enCtx?, malEs?, malEn? }
+ * Formato: { dom, en, es, esCtx?, enCtx?, malEs?, malEn?, dir? }
+ *   dir: (opcional) "en" = solo al traducir del inglés; "es" = solo al traducir del español.
  *   en / es:  variantes separadas por " / " (inglés) y ", " (español), alineadas por posición.
  *   esCtx / enCtx: (opcional) expresión que debe aparecer en la frase original para aplicar la regla
  *                  (p. ej. "seguro" solo es "insurance" si va con artículo: "el seguro", "mi seguro").
@@ -12,15 +13,21 @@
  * Para ampliar: agrega una línea. Nunca pongas aquí datos de llamadas.
  */
 window.DESAMBIGUACION = [
+  // ── En cualquier tema (dom "*"): frases de las llamadas que el traductor toma al pie de la letra ──
+  { dom: "*", en: "bear with me", es: "permítame un momento", dir: "en", malEs: "quédate conmigo, quédese conmigo, ten paciencia conmigo, tenga paciencia conmigo, aguanta conmigo, soporta conmigo" },
+  { dom: "*", en: "spell", es: "deletrear", dir: "en", enCtx: "\\bspell\\b(?! check)", malEs: "escribirme, escribir, escribírmelo, hechizar" },
+  { dom: "*", en: "you're all set / you are all set", es: "ya está todo listo, ya está todo listo", dir: "en", malEs: "estás listo, está listo, estás preparado, está preparado, ya estás listo, ya está listo" },
+  { dom: "medico", en: "fill", es: "surtir", dir: "en", enCtx: "\\bfill(ed|ing)?\\b.{0,25}\\bprescriptions?\\b", malEs: "llenar, completar, rellenar" },
   // ── Médico ──
   { dom: "medico", en: "appointment / appointments", es: "cita, citas", malEs: "nombramiento, nombramientos", malEn: "quote, quotes, date" },
   { dom: "medico", en: "prescription / prescriptions", es: "receta, recetas", malEs: "prescripción, prescripciones", malEn: "recipe, recipes" },
   { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos", malEs: "recarga, recargas" },
-  { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b" },
+  { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b", esCtx: "\\b(el alta|(dar|darle|darme|dieron|dio|dado|dada|den) de alta)\\b" },
   { dom: "medico", en: "discharged", es: "dado de alta" },
+  { dom: "seguros", en: "adjuster", es: "perito", dir: "es", malEn: "expert" },
   { dom: "medico", en: "provider", es: "proveedor de atención médica" },
   { dom: "medico", en: "pills", es: "pastillas" },
-  { dom: "medico", en: "shot / shots", es: "inyección, inyecciones" },
+  { dom: "medico", en: "shot / shots", es: "inyección, inyecciones", dir: "en", malEs: "disparo, disparos, tiro, tiros" },
   { dom: "medico", en: "copay / copays", es: "copago, copagos" },
   // ── Seguros ──
   { dom: "seguros", en: "claim / claims", es: "reclamo, reclamos", malEs: "juego, juegos, afirmación, afirmaciones", malEn: "complaint, complaints" },
@@ -84,3 +91,12 @@ window.TERMINOS_TEMA = {
   legal: ["attorney", "hearing", "court date", "public defender", "restraining order", "probation", "arraignment",
     "USCIS", "green card", "asylum", "work permit", "biometrics appointment", "Notice to Appear", "immigration judge", "A-number"],
 };
+
+/* Frases hechas de las llamadas que el traductor tomaría al pie de la letra ("Bear with me" → "Quédate conmigo").
+ * Se respetan en cualquier tema, como TRADUCCIONES_PREFERIDAS (tu vocabulario siempre va primero).
+ * Formato igual: variantes en inglés con " / " y en español con ", ", alineadas por posición; dir opcional. */
+window.FRASES_HECHAS = [
+  { en: "I got fired / I got fired from my job", es: "me corrieron, me corrieron del trabajo", dir: "es" },
+  { en: "they rear-ended me", es: "me chocaron por atrás", dir: "es" },
+  { en: "fill it / fill them", es: "surtirla, surtirlas", dir: "es" },
+];
