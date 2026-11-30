@@ -936,7 +936,11 @@
     const sameGroup = !!last && (opts.group != null ? last._group === opts.group : now - last._t < MERGE_MS && !/[.?!…]\s*$/.test(last._text || ""));
     const merge = !opts.replace && last && last._parts && !last.classList.contains("unclear") && last._lang === lang
       && sameGroup && last._parts.length < 8 && !(prevPart && prevPart.question) && !newTurn;
-    if (merge && prevPart && /[^.]\.$/.test(prevPart.text)) {
+    // el punto se quita solo si lo que sigue continúa la oración (un número dictado en partes o minúscula);
+    // si empieza otra oración ("… 457-892-1. The adjuster said…"), se conserva y la traducción no las junta
+    const fwN = strip((text.match(/^[\p{L}\p{N}]+/u) || [""])[0]);
+    const continues = /^[\p{N}]/u.test(text) || /^[a-záéíóúñ]/.test(text) || (fwN && window.KeyInfo && KeyInfo.numberGroups(fwN).length > 0);
+    if (merge && prevPart && /[^.]\.$/.test(prevPart.text) && continues) {
       // "The case number is 2024." + "3371." → una sola oración
       prevPart.text = prevPart.text.slice(0, -1); prevPart.html = analyze(prevPart.text).html;
       const fw = text.match(/^([A-ZÁÉÍÓÚÑ][a-záéíóúñ']+)\b/);
