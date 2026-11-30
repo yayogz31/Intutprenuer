@@ -3,17 +3,19 @@
  * traducción correcta en ambos sentidos (EN→ES y ES→EN). Tu vocabulario (Vocabulary) y
  * TRADUCCIONES_PREFERIDAS siempre tienen prioridad sobre esta lista.
  *
- * Formato: { dom, en, es, esCtx?, enCtx? }
+ * Formato: { dom, en, es, esCtx?, enCtx?, malEs?, malEn? }
  *   en / es:  variantes separadas por " / " (inglés) y ", " (español), alineadas por posición.
  *   esCtx / enCtx: (opcional) expresión que debe aparecer en la frase original para aplicar la regla
  *                  (p. ej. "seguro" solo es "insurance" si va con artículo: "el seguro", "mi seguro").
+ *   malEs / malEn: traducciones equivocadas que el traductor suele dar en ese tema ("policy" → "política");
+ *                  se cambian por la correcta. La frase se traduce completa: así se conserva la gramática.
  * Para ampliar: agrega una línea. Nunca pongas aquí datos de llamadas.
  */
 window.DESAMBIGUACION = [
   // ── Médico ──
-  { dom: "medico", en: "appointment / appointments", es: "cita, citas" },
-  { dom: "medico", en: "prescription / prescriptions", es: "receta, recetas" },
-  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos" },
+  { dom: "medico", en: "appointment / appointments", es: "cita, citas", malEs: "nombramiento, nombramientos", malEn: "quote, quotes, date" },
+  { dom: "medico", en: "prescription / prescriptions", es: "receta, recetas", malEs: "prescripción, prescripciones", malEn: "recipe, recipes" },
+  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos", malEs: "recarga, recargas" },
   { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b" },
   { dom: "medico", en: "discharged", es: "dado de alta" },
   { dom: "medico", en: "provider", es: "proveedor de atención médica" },
@@ -21,25 +23,26 @@ window.DESAMBIGUACION = [
   { dom: "medico", en: "shot / shots", es: "inyección, inyecciones" },
   { dom: "medico", en: "copay / copays", es: "copago, copagos" },
   // ── Seguros ──
-  { dom: "seguros", en: "claim / claims", es: "reclamo, reclamos" },
-  { dom: "seguros", en: "policy / policies", es: "póliza, pólizas" },
-  { dom: "seguros", en: "premium / premiums", es: "prima, primas" },
+  { dom: "seguros", en: "claim / claims", es: "reclamo, reclamos", malEs: "juego, juegos, afirmación, afirmaciones", malEn: "complaint, complaints" },
+  { dom: "seguros", en: "policy / policies", es: "póliza, pólizas", malEs: "política, políticas", malEn: "poultice" },
+  { dom: "seguros", en: "premium / premiums", es: "prima, primas", malEs: "premio, premios", malEn: "cousin, cousins" },
   { dom: "seguros", en: "deductible", es: "deducible" },
   { dom: "seguros", en: "coverage", es: "cobertura" },
   { dom: "seguros", en: "insurance", es: "seguro", esCtx: "\\b(el|mi|su|tu|del|al|un|nuestro|este|ese|de)\\s+seguro\\b" },
   { dom: "seguros", en: "total loss", es: "pérdida total" },
+  { dom: "seguros", en: "insurance company / insurance companies", es: "compañía de seguros, compañías de seguros", malEs: "compañía de seguro, empresa seguro, empresa de seguro" },
   // ── Banco ──
-  { dom: "bancario", en: "account / accounts", es: "cuenta, cuentas" },
-  { dom: "bancario", en: "charge / charges", es: "cargo, cargos" },
-  { dom: "bancario", en: "balance", es: "saldo" },
-  { dom: "bancario", en: "statement / statements", es: "estado de cuenta, estados de cuenta" },
+  { dom: "bancario", en: "account / accounts", es: "cuenta, cuentas", malEn: "bill, bills" },
+  { dom: "bancario", en: "charge / charges", es: "cargo, cargos", malEs: "carga, cargas", malEn: "position, positions, post" },
+  { dom: "bancario", en: "balance", es: "saldo", malEs: "equilibrio" },
+  { dom: "bancario", en: "statement / statements", es: "estado de cuenta, estados de cuenta", malEs: "declaración, declaraciones" },
   { dom: "bancario", en: "check / checks", es: "cheque, cheques", enCtx: "\\b(a|the|your|my|this|that|bounced|cash|deposit|write|wrote)\\s+checks?\\b" },
   { dom: "bancario", en: "deposit / deposits", es: "depósito, depósitos" },
   { dom: "bancario", en: "overdraft", es: "sobregiro" },
   { dom: "bancario", en: "wire transfer", es: "transferencia bancaria" },
   // ── Legal ──
-  { dom: "legal", en: "charge / charges", es: "cargo, cargos" },
-  { dom: "legal", en: "hearing / hearings", es: "audiencia, audiencias" },
+  { dom: "legal", en: "charge / charges", es: "cargo, cargos", malEs: "carga, cargas", malEn: "position, positions" },
+  { dom: "legal", en: "hearing / hearings", es: "audiencia, audiencias", malEs: "oído, oídos, audición, audiciones" },
   { dom: "legal", en: "court date", es: "cita en la corte" },
   { dom: "legal", en: "bail", es: "fianza" },
   { dom: "legal", en: "sentence", es: "sentencia", enCtx: "\\b(his|her|the|a|prison|jail|life)\\s+sentence\\b|\\bsentenced\\b" },

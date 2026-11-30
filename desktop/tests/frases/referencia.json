@@ -1,0 +1,189 @@
+{
+ "seg-01": {
+  "ok": true,
+  "traduccion": "El perito de seguros inspeccionará su coche mañana.",
+  "fallas": []
+ },
+ "seg-02": {
+  "ok": true,
+  "traduccion": "Su seguro contra todo riesgo cubre el daño.",
+  "fallas": []
+ },
+ "seg-03": {
+  "ok": true,
+  "traduccion": "Presentaste un reclamo en tu compañía de seguros?",
+  "fallas": []
+ },
+ "seg-04": {
+  "ok": true,
+  "traduccion": "Su número de póliza es 4578921.",
+  "fallas": []
+ },
+ "seg-05": {
+  "ok": true,
+  "traduccion": "El deducible es de $500 y la prima es de $120 al mes.",
+  "fallas": []
+ },
+ "seg-06": {
+  "ok": true,
+  "traduccion": "El coche fue declarado pérdida total.",
+  "fallas": []
+ },
+ "seg-07": {
+  "ok": true,
+  "traduccion": "My insurance doesn't want to pay the claim.",
+  "fallas": []
+ },
+ "seg-08": {
+  "ok": true,
+  "traduccion": "I'm sure it was the other driver.",
+  "fallas": []
+ },
+ "seg-09": {
+  "ok": true,
+  "traduccion": "The policy expires on March 15.",
+  "fallas": []
+ },
+ "med-01": {
+  "ok": true,
+  "traduccion": "Su cita es el lunes a las 9:30.",
+  "fallas": []
+ },
+ "med-02": {
+  "ok": true,
+  "traduccion": "El médico envió la receta a su farmacia.",
+  "fallas": []
+ },
+ "med-03": {
+  "ok": true,
+  "traduccion": "Toma tu medicación dos veces al día.",
+  "fallas": []
+ },
+ "med-04": {
+  "ok": true,
+  "traduccion": "Por favor, lleve todos sus medicamentos a la cita.",
+  "fallas": []
+ },
+ "med-05": {
+  "ok": true,
+  "traduccion": "Mañana serás dado de alta del hospital.",
+  "fallas": []
+ },
+ "med-06": {
+  "ok": true,
+  "traduccion": "Tome metformina 500 mg dos veces al día con alimentos.",
+  "fallas": []
+ },
+ "med-07": {
+  "ok": true,
+  "traduccion": "I need a doctor's appointment.",
+  "fallas": []
+ },
+ "med-08": {
+  "ok": true,
+  "traduccion": "The doctor gave me a pain prescription.",
+  "fallas": []
+ },
+ "med-09": {
+  "ok": true,
+  "traduccion": "My chest has hurt since yesterday.",
+  "fallas": []
+ },
+ "ban-01": {
+  "ok": true,
+  "traduccion": "Veo un cargo de $45.99 en tu cuenta.",
+  "fallas": []
+ },
+ "ban-02": {
+  "ok": true,
+  "traduccion": "Su saldo actual es de $1,250.75.",
+  "fallas": []
+ },
+ "ban-03": {
+  "ok": true,
+  "traduccion": "Recibirás tu estado de cuenta por correo.",
+  "fallas": []
+ },
+ "ban-04": {
+  "ok": true,
+  "traduccion": "Tu cheque rebotó la semana pasada.",
+  "fallas": []
+ },
+ "ban-05": {
+  "ok": true,
+  "traduccion": "I don't recognize this charge on my account.",
+  "fallas": []
+ },
+ "ban-06": {
+  "ok": true,
+  "traduccion": "I want to know the balance of my account.",
+  "fallas": []
+ },
+ "leg-01": {
+  "ok": true,
+  "traduccion": "Su audiencia es el 15 de marzo a las 9 AM.",
+  "fallas": []
+ },
+ "leg-02": {
+  "ok": true,
+  "traduccion": "Se enfrenta a dos cargos por robo.",
+  "fallas": []
+ },
+ "leg-03": {
+  "ok": true,
+  "traduccion": "El juez fijó la fianza en 5.000 dólares.",
+  "fallas": []
+ },
+ "leg-04": {
+  "ok": true,
+  "traduccion": "I have a court date on Monday.",
+  "fallas": []
+ },
+ "leg-05": {
+  "ok": true,
+  "traduccion": "My lawyer says bail is very high.",
+  "fallas": []
+ },
+ "mix-01": {
+  "ok": true,
+  "traduccion": "Mi abuela tiene diabetes y el seguro no pagó.",
+  "fallas": []
+ },
+ "mix-02": {
+  "ok": true,
+  "traduccion": "The adjuster told me the claim is pending.",
+  "fallas": []
+ },
+ "mix-03": {
+  "ok": false,
+  "traduccion": "Ayer llagué a la clínica sobre mi cita.",
+  "fallas": [
+   "falta \"llame\""
+  ]
+ },
+ "dat-01": {
+  "ok": true,
+  "traduccion": "Mi número de Seguro Social es 555-12-3456.",
+  "fallas": []
+ },
+ "dat-02": {
+  "ok": true,
+  "traduccion": "Llámame al 305-555-0142 después de las 5 PM.",
+  "fallas": []
+ },
+ "dat-03": {
+  "ok": true,
+  "traduccion": "My birth date is March 12, 1980.",
+  "fallas": []
+ },
+ "dat-04": {
+  "ok": true,
+  "traduccion": "La dirección es 1234 Main Street, Miami, Florida 33101.",
+  "fallas": []
+ },
+ "dat-05": {
+  "ok": true,
+  "traduccion": "Me llamo María González.",
+  "fallas": []
+ }
+}

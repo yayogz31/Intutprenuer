@@ -1,42 +1,535 @@
 {
  "_nota": "Set fijo de frases de prueba (CLAUDE.md §4c.1). Se corre en cada versión: node tests/frases.cjs. Una versión no se entrega si empeora alguna frase que antes pasaba. 'contexto' fija el tema de la llamada. En 'debe', 'no_debe' y 'datos', varias opciones separadas por | (basta una). Comparación sin acentos ni mayúsculas. Sin datos personales reales.",
  "casos": [
-  {"id": "seg-01", "tema": "seguros", "lang": "en", "contexto": ["I'm calling about my car insurance claim."], "texto": "The adjuster will inspect your car tomorrow.", "debe": ["perito de seguros"]},
-  {"id": "seg-02", "tema": "seguros", "lang": "en", "contexto": ["I'm calling about my car insurance claim."], "texto": "Your comprehensive insurance covers the damage.", "debe": ["seguro contra todo riesgo"]},
-  {"id": "seg-03", "tema": "seguros", "lang": "en", "contexto": ["I had a car accident and I need help with my insurance."], "texto": "Did you file a claim with your insurance company?", "debe": ["reclam"], "no_debe": ["juego"]},
-  {"id": "seg-04", "tema": "seguros", "lang": "en", "contexto": ["I'm calling about my car insurance claim."], "texto": "Your policy number is 4578921.", "debe": ["poliza"], "no_debe": ["politica"], "datos": ["4578921"]},
-  {"id": "seg-05", "tema": "seguros", "lang": "en", "contexto": ["I'm calling about my car insurance claim."], "texto": "The deductible is $500 and the premium is $120 per month.", "debe": ["deducible", "prima"], "datos": ["500", "120"]},
-  {"id": "seg-06", "tema": "seguros", "lang": "en", "contexto": ["I'm calling about my car insurance claim after the accident."], "texto": "The car was declared a total loss.", "debe": ["perdida total"]},
-  {"id": "seg-07", "tema": "seguros", "lang": "es", "contexto": ["Tuve un accidente y llamo por el reclamo de mi seguro de auto."], "texto": "Mi seguro no quiere pagar el reclamo.", "debe": ["insurance", "claim"]},
-  {"id": "seg-08", "tema": "seguros", "lang": "es", "contexto": ["Tuve un accidente y llamo por el reclamo de mi seguro de auto."], "texto": "Estoy seguro de que fue el otro conductor.", "debe": ["sure"], "no_debe": ["insurance"]},
-  {"id": "seg-09", "tema": "seguros", "lang": "es", "contexto": ["Llamo por el reclamo de mi seguro de auto."], "texto": "La póliza vence el 15 de marzo.", "debe": ["policy"], "datos": ["15"]},
-  {"id": "med-01", "tema": "medico", "lang": "en", "contexto": ["The patient has a fever and chest pain, the doctor wants to see her."], "texto": "Your appointment is on Monday at 9:30.", "debe": ["cita"], "no_debe": ["nombramiento"], "datos": ["9:30"]},
-  {"id": "med-02", "tema": "medico", "lang": "en", "contexto": ["The patient has a fever and chest pain, the doctor wants to see her."], "texto": "The doctor sent the prescription to your pharmacy.", "debe": ["receta"], "no_debe": ["prescripcion"]},
-  {"id": "med-03", "tema": "medico", "lang": "en", "contexto": ["The patient has diabetes and high blood pressure."], "texto": "Take your medication twice a day.", "debe": ["medicacion"], "no_debe": ["medicina"]},
-  {"id": "med-04", "tema": "medico", "lang": "en", "contexto": ["The patient has diabetes and high blood pressure."], "texto": "Please bring all your medications to the appointment.", "debe": ["medicamentos", "cita"], "no_debe": ["medicina", "nombramiento"]},
-  {"id": "med-05", "tema": "medico", "lang": "en", "contexto": ["The patient is in the hospital after the surgery."], "texto": "You will be discharged from the hospital tomorrow.", "debe": ["alta"]},
-  {"id": "med-06", "tema": "medico", "lang": "en", "contexto": ["The patient has diabetes and high blood pressure."], "texto": "Take metformin 500 mg twice a day with food.", "debe": ["metformin"], "datos": ["500"]},
-  {"id": "med-07", "tema": "medico", "lang": "es", "contexto": ["Tengo fiebre y dolor de pecho, necesito ver al doctor."], "texto": "Necesito una cita con el doctor.", "debe": ["appointment"], "no_debe": ["quote"]},
-  {"id": "med-08", "tema": "medico", "lang": "es", "contexto": ["Tengo fiebre y dolor de pecho, necesito ver al doctor."], "texto": "El doctor me dio una receta para el dolor.", "debe": ["prescription"], "no_debe": ["recipe"]},
-  {"id": "med-09", "tema": "medico", "lang": "es", "contexto": ["Tengo fiebre y dolor de pecho, necesito ver al doctor."], "texto": "Me duele el pecho desde ayer.", "debe": ["chest"]},
-  {"id": "ban-01", "tema": "bancario", "lang": "en", "contexto": ["I'm calling about my bank account and my debit card."], "texto": "I see a charge of $45.99 on your account.", "debe": ["cargo", "cuenta"], "datos": ["45.99|45,99"]},
-  {"id": "ban-02", "tema": "bancario", "lang": "en", "contexto": ["I'm calling about my bank account and my debit card."], "texto": "Your current balance is $1,250.75.", "debe": ["saldo"], "no_debe": ["equilibrio"], "datos": ["1,250.75|1.250,75|1250.75|1250,75"]},
-  {"id": "ban-03", "tema": "bancario", "lang": "en", "contexto": ["I'm calling about my bank account and my debit card."], "texto": "You will receive your statement by mail.", "debe": ["estado de cuenta"], "no_debe": ["declaracion"]},
-  {"id": "ban-04", "tema": "bancario", "lang": "en", "contexto": ["I'm calling about my bank account and my debit card."], "texto": "Your check bounced last week.", "debe": ["cheque"]},
-  {"id": "ban-05", "tema": "bancario", "lang": "es", "contexto": ["Llamo por mi cuenta del banco y mi tarjeta de débito."], "texto": "No reconozco este cargo en mi cuenta.", "debe": ["charge", "account"], "no_debe": ["position"]},
-  {"id": "ban-06", "tema": "bancario", "lang": "es", "contexto": ["Llamo por mi cuenta del banco y mi tarjeta de débito."], "texto": "Quiero saber el saldo de mi cuenta.", "debe": ["balance", "account"]},
-  {"id": "leg-01", "tema": "legal", "lang": "en", "contexto": ["This is about your court case and your attorney."], "texto": "Your hearing is on March 15th at 9 AM.", "debe": ["audiencia"], "datos": ["15", "9"]},
-  {"id": "leg-02", "tema": "legal", "lang": "en", "contexto": ["This is about your court case and your attorney."], "texto": "He is facing two charges for theft.", "debe": ["cargos"], "datos": ["dos|2"]},
-  {"id": "leg-03", "tema": "legal", "lang": "en", "contexto": ["This is about your court case and your attorney."], "texto": "The judge set bail at $5,000.", "debe": ["fianza"], "datos": ["5,000|5.000|5000"]},
-  {"id": "leg-04", "tema": "legal", "lang": "es", "contexto": ["Es sobre mi caso en la corte y mi abogado."], "texto": "Tengo una cita en la corte el lunes.", "debe": ["court"]},
-  {"id": "leg-05", "tema": "legal", "lang": "es", "contexto": ["Es sobre mi caso en la corte y mi abogado."], "texto": "Mi abogado dice que la fianza es muy alta.", "debe": ["lawyer|attorney", "bail"]},
-  {"id": "mix-01", "tema": "seguros", "lang": "en", "contexto": ["I'm calling about my health insurance."], "texto": "My abuela has diabetes and the seguro didn't pay.", "debe": ["abuela", "seguro", "diabetes"]},
-  {"id": "mix-02", "tema": "seguros", "lang": "es", "contexto": ["Llamo por el reclamo de mi seguro de auto."], "texto": "El adjuster me dijo que el claim está pending.", "debe": ["adjuster", "claim", "pending"]},
-  {"id": "mix-03", "tema": "medico", "lang": "en", "contexto": ["The patient has a fever and chest pain."], "texto": "I called the clínica yesterday about my cita.", "debe": ["clinica", "cita"]},
-  {"id": "dat-01", "tema": "general", "lang": "en", "contexto": [], "texto": "My Social Security number is 555-12-3456.", "datos": ["555-12-3456|555 12 3456|555123456"]},
-  {"id": "dat-02", "tema": "general", "lang": "en", "contexto": [], "texto": "Call me at 305-555-0142 after 5 PM.", "datos": ["305", "555", "0142", "5"]},
-  {"id": "dat-03", "tema": "general", "lang": "es", "contexto": [], "texto": "Mi fecha de nacimiento es el 12 de marzo de 1980.", "debe": ["march"], "datos": ["12", "1980"]},
-  {"id": "dat-04", "tema": "general", "lang": "en", "contexto": [], "texto": "The address is 1234 Main Street, Miami, Florida 33101.", "debe": ["miami", "florida"], "datos": ["1234", "33101"]},
-  {"id": "dat-05", "tema": "general", "lang": "en", "contexto": [], "texto": "My name is María González.", "debe": ["maria gonzalez"]}
+  {
+   "id": "seg-01",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "The adjuster will inspect your car tomorrow.",
+   "debe": [
+    "perito de seguros"
+   ]
+  },
+  {
+   "id": "seg-02",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Your comprehensive insurance covers the damage.",
+   "debe": [
+    "seguro contra todo riesgo"
+   ]
+  },
+  {
+   "id": "seg-03",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I had a car accident and I need help with my insurance."
+   ],
+   "texto": "Did you file a claim with your insurance company?",
+   "debe": [
+    "reclam",
+    "compania de seguros|aseguradora|compania aseguradora"
+   ],
+   "no_debe": [
+    "juego",
+    "empresa seguro"
+   ]
+  },
+  {
+   "id": "seg-04",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Your policy number is 4578921.",
+   "debe": [
+    "numero de poliza"
+   ],
+   "no_debe": [
+    "politica"
+   ],
+   "datos": [
+    "4578921"
+   ]
+  },
+  {
+   "id": "seg-05",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "The deductible is $500 and the premium is $120 per month.",
+   "debe": [
+    "deducible",
+    "prima"
+   ],
+   "datos": [
+    "500",
+    "120"
+   ]
+  },
+  {
+   "id": "seg-06",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim after the accident."
+   ],
+   "texto": "The car was declared a total loss.",
+   "debe": [
+    "perdida total"
+   ]
+  },
+  {
+   "id": "seg-07",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Tuve un accidente y llamo por el reclamo de mi seguro de auto."
+   ],
+   "texto": "Mi seguro no quiere pagar el reclamo.",
+   "debe": [
+    "insurance",
+    "claim"
+   ]
+  },
+  {
+   "id": "seg-08",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Tuve un accidente y llamo por el reclamo de mi seguro de auto."
+   ],
+   "texto": "Estoy seguro de que fue el otro conductor.",
+   "debe": [
+    "sure"
+   ],
+   "no_debe": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "seg-09",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Llamo por el reclamo de mi seguro de auto."
+   ],
+   "texto": "La póliza vence el 15 de marzo.",
+   "debe": [
+    "policy"
+   ],
+   "datos": [
+    "15"
+   ]
+  },
+  {
+   "id": "med-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient has a fever and chest pain, the doctor wants to see her."
+   ],
+   "texto": "Your appointment is on Monday at 9:30.",
+   "debe": [
+    "cita"
+   ],
+   "no_debe": [
+    "nombramiento"
+   ],
+   "datos": [
+    "9:30"
+   ]
+  },
+  {
+   "id": "med-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient has a fever and chest pain, the doctor wants to see her."
+   ],
+   "texto": "The doctor sent the prescription to your pharmacy.",
+   "debe": [
+    "receta"
+   ],
+   "no_debe": [
+    "prescripcion"
+   ]
+  },
+  {
+   "id": "med-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient has diabetes and high blood pressure."
+   ],
+   "texto": "Take your medication twice a day.",
+   "debe": [
+    "medicacion"
+   ],
+   "no_debe": [
+    "medicina"
+   ]
+  },
+  {
+   "id": "med-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient has diabetes and high blood pressure."
+   ],
+   "texto": "Please bring all your medications to the appointment.",
+   "debe": [
+    "medicamentos",
+    "cita"
+   ],
+   "no_debe": [
+    "medicina",
+    "nombramiento"
+   ]
+  },
+  {
+   "id": "med-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient is in the hospital after the surgery."
+   ],
+   "texto": "You will be discharged from the hospital tomorrow.",
+   "debe": [
+    "alta"
+   ]
+  },
+  {
+   "id": "med-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient has diabetes and high blood pressure."
+   ],
+   "texto": "Take metformin 500 mg twice a day with food.",
+   "debe": [
+    "metformin"
+   ],
+   "datos": [
+    "500"
+   ]
+  },
+  {
+   "id": "med-07",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Tengo fiebre y dolor de pecho, necesito ver al doctor."
+   ],
+   "texto": "Necesito una cita con el doctor.",
+   "debe": [
+    "appointment"
+   ],
+   "no_debe": [
+    "quote"
+   ]
+  },
+  {
+   "id": "med-08",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Tengo fiebre y dolor de pecho, necesito ver al doctor."
+   ],
+   "texto": "El doctor me dio una receta para el dolor.",
+   "debe": [
+    "prescription"
+   ],
+   "no_debe": [
+    "recipe"
+   ]
+  },
+  {
+   "id": "med-09",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Tengo fiebre y dolor de pecho, necesito ver al doctor."
+   ],
+   "texto": "Me duele el pecho desde ayer.",
+   "debe": [
+    "chest"
+   ]
+  },
+  {
+   "id": "ban-01",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my bank account and my debit card."
+   ],
+   "texto": "I see a charge of $45.99 on your account.",
+   "debe": [
+    "cargo",
+    "cuenta"
+   ],
+   "datos": [
+    "45.99|45,99"
+   ]
+  },
+  {
+   "id": "ban-02",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my bank account and my debit card."
+   ],
+   "texto": "Your current balance is $1,250.75.",
+   "debe": [
+    "saldo"
+   ],
+   "no_debe": [
+    "equilibrio"
+   ],
+   "datos": [
+    "1,250.75|1.250,75|1250.75|1250,75"
+   ]
+  },
+  {
+   "id": "ban-03",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my bank account and my debit card."
+   ],
+   "texto": "You will receive your statement by mail.",
+   "debe": [
+    "estado de cuenta"
+   ],
+   "no_debe": [
+    "declaracion"
+   ]
+  },
+  {
+   "id": "ban-04",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my bank account and my debit card."
+   ],
+   "texto": "Your check bounced last week.",
+   "debe": [
+    "cheque"
+   ]
+  },
+  {
+   "id": "ban-05",
+   "tema": "bancario",
+   "lang": "es",
+   "contexto": [
+    "Llamo por mi cuenta del banco y mi tarjeta de débito."
+   ],
+   "texto": "No reconozco este cargo en mi cuenta.",
+   "debe": [
+    "charge",
+    "account"
+   ],
+   "no_debe": [
+    "position"
+   ]
+  },
+  {
+   "id": "ban-06",
+   "tema": "bancario",
+   "lang": "es",
+   "contexto": [
+    "Llamo por mi cuenta del banco y mi tarjeta de débito."
+   ],
+   "texto": "Quiero saber el saldo de mi cuenta.",
+   "debe": [
+    "balance",
+    "account"
+   ]
+  },
+  {
+   "id": "leg-01",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "This is about your court case and your attorney."
+   ],
+   "texto": "Your hearing is on March 15th at 9 AM.",
+   "debe": [
+    "audiencia"
+   ],
+   "datos": [
+    "15",
+    "9"
+   ]
+  },
+  {
+   "id": "leg-02",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "This is about your court case and your attorney."
+   ],
+   "texto": "He is facing two charges for theft.",
+   "debe": [
+    "cargos"
+   ],
+   "datos": [
+    "dos|2"
+   ]
+  },
+  {
+   "id": "leg-03",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "This is about your court case and your attorney."
+   ],
+   "texto": "The judge set bail at $5,000.",
+   "debe": [
+    "fianza"
+   ],
+   "datos": [
+    "5,000|5.000|5000"
+   ]
+  },
+  {
+   "id": "leg-04",
+   "tema": "legal",
+   "lang": "es",
+   "contexto": [
+    "Es sobre mi caso en la corte y mi abogado."
+   ],
+   "texto": "Tengo una cita en la corte el lunes.",
+   "debe": [
+    "court"
+   ]
+  },
+  {
+   "id": "leg-05",
+   "tema": "legal",
+   "lang": "es",
+   "contexto": [
+    "Es sobre mi caso en la corte y mi abogado."
+   ],
+   "texto": "Mi abogado dice que la fianza es muy alta.",
+   "debe": [
+    "lawyer|attorney",
+    "bail"
+   ]
+  },
+  {
+   "id": "mix-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my health insurance."
+   ],
+   "texto": "My abuela has diabetes and the seguro didn't pay.",
+   "debe": [
+    "abuela",
+    "seguro",
+    "diabetes"
+   ]
+  },
+  {
+   "id": "mix-02",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Llamo por el reclamo de mi seguro de auto."
+   ],
+   "texto": "El adjuster me dijo que el claim está pending.",
+   "debe": [
+    "adjuster",
+    "claim",
+    "pending"
+   ]
+  },
+  {
+   "id": "mix-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The patient has a fever and chest pain."
+   ],
+   "texto": "I called the clínica yesterday about my cita.",
+   "debe": [
+    "clinica",
+    "cita",
+    "llame"
+   ]
+  },
+  {
+   "id": "dat-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [],
+   "texto": "My Social Security number is 555-12-3456.",
+   "datos": [
+    "555-12-3456|555 12 3456|555123456"
+   ]
+  },
+  {
+   "id": "dat-02",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [],
+   "texto": "Call me at 305-555-0142 after 5 PM.",
+   "datos": [
+    "305",
+    "555",
+    "0142",
+    "5"
+   ]
+  },
+  {
+   "id": "dat-03",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [],
+   "texto": "Mi fecha de nacimiento es el 12 de marzo de 1980.",
+   "debe": [
+    "march"
+   ],
+   "datos": [
+    "12",
+    "1980"
+   ]
+  },
+  {
+   "id": "dat-04",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [],
+   "texto": "The address is 1234 Main Street, Miami, Florida 33101.",
+   "debe": [
+    "miami",
+    "florida"
+   ],
+   "datos": [
+    "1234",
+    "33101"
+   ]
+  },
+  {
+   "id": "dat-05",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [],
+   "texto": "My name is María González.",
+   "debe": [
+    "maria gonzalez"
+   ]
+  }
  ]
 }

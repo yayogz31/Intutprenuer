@@ -159,7 +159,8 @@
         const enV = String(e.en).split(" / ").map((x) => x.trim()), esV = String(e.es).split(",").map((x) => x.trim());
         const srcV = from === "en" ? enV : esV, dstV = from === "en" ? esV : enV;
         const ctx = from === "en" ? e.enCtx : e.esCtx;
-        srcV.forEach((v, i) => { if (!have.has(strip(v))) { have.add(strip(v)); cands.push({ v, want: dstV[i] || dstV[0], src: "topic", ctx: ctx ? new RegExp(ctx, "i") : null }); } });
+        const malV = String((from === "en" ? e.malEs : e.malEn) || "").split(",").map((x) => x.trim()).filter(Boolean);
+        srcV.forEach((v, i) => { if (!have.has(strip(v))) { have.add(strip(v)); cands.push({ v, want: dstV[i] || dstV[0], src: "topic", ctx: ctx ? new RegExp(ctx, "i") : null, mal: malV }); } });
       }
     }
     return cands.sort((a, b) => b.v.length - a.v.length);   // los más largos primero ("comprehensive insurance" antes que "insurance")
@@ -178,6 +179,31 @@
     return out;
   }
   const ctxOk = (c, text) => !c.ctx || c.ctx.test(strip(text));
+  /** Desambiguación según el tema, después de traducir: la frase se traduce completa y luego se cambia solo la
+   *  palabra con el significado equivocado ("política" → "póliza"), con su artículo. */
+  async function applyTopic(src, out, from) {
+    const applied = [];
+    for (const c of prefCandidates(from)) {
+      if (c.src !== "topic" || !ctxOk(c, src) || !looseRe(c.v).test(src)) continue;
+      // "insurance" no toca lo que ya resolvió "insurance company" (se procesan de más largo a más corto)
+      if (applied.some((a) => looseRe(c.v).test(a.v))) continue;
+      if (looseRe(c.want).test(out)) { applied.push({ ...c, ok: true }); continue; }   // ya está bien (y cubre los términos más cortos)
+      const wrong = (c.mal || []).slice();
+      const mt = await mtRendering(c.v, from);
+      if (mt && mt.length > 1 && strip(mt) !== strip(c.want)) wrong.push(mt);
+      wrong.push(c.v);   // término sin traducir
+      for (const w of wrong) {
+        const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "iu");
+        const m = out.match(re);
+        if (m) {
+          const want = m[0][0] === m[0][0].toUpperCase() && m[0][0] !== m[0][0].toLowerCase() ? c.want.charAt(0).toUpperCase() + c.want.slice(1) : c.want;
+          out = out.replace(re, want); applied.push(c); break;
+        }
+      }
+    }
+    const changed = applied.filter((a) => !a.ok);
+    return changed.length && from === "en" ? fixArticles(out, changed) : out;
+  }
   async function enforceMyTerms(src, out, from) {
     const cands = prefCandidates(from);
     if (!cands.length || !out) return out;
@@ -534,13 +560,20 @@
    *  que el traductor deja intacta; después la marca se reemplaza por tu traducción. Si se perdiera una marca,
    *  se traduce normal y se corrige con el método anterior. */
   async function translate(text, from) {
+    const out0 = await translateBase(text, from);
+    return out0 ? applyTopic(text, out0, from) : out0;
+  }
+  async function translateBase(text, from) {
     if (!cfg.translate || !text) return null;
     const holders = []; let src = text;
     for (const c of prefCandidates(from)) {
       if (holders.length >= 6) break;
+      if (c.src === "topic") continue;   // el tema se aplica después de traducir (conserva la gramática)
       if (ctxOk(c, text) && looseRe(c.v).test(src)) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want }); }
     }
-    for (const w of mixedWords(src, from)) {
+    // español dentro de una frase en inglés: el traductor ya lo deja tal cual (ya es el idioma de destino);
+    // protegerlo con marcas lo confunde ("llamré"). Solo se protege el inglés dentro de frases en español.
+    for (const w of from === "es" ? mixedWords(src, from) : []) {
       if (holders.length >= 6) break;
       const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu");
       const tok = "ZX" + (holders.length + 1); src = src.replace(re, tok); holders.push({ tok, want: w });
@@ -858,7 +891,7 @@
     const prevPart = last && last._parts && last._parts[last._parts.length - 1];
     const newTurn = /^(yes|yeah|yep|no|nope|okay|ok|sure|right|correct|exactly|hello|hi|thank|thanks|si|sí|claro|correcto|exacto|bueno|hola|gracias|perfecto|de acuerdo)\b/i.test(text) || a.question;
     // el núcleo marca con el mismo "group" la frase que continúa la anterior tras una pausa corta
-    const sameGroup = opts.group != null ? last && last._group === opts.group : now - last._t < MERGE_MS && !/[.?!…]\s*$/.test(last._text);
+    const sameGroup = !!last && (opts.group != null ? last._group === opts.group : now - last._t < MERGE_MS && !/[.?!…]\s*$/.test(last._text || ""));
     const merge = !opts.replace && last && last._parts && !last.classList.contains("unclear") && last._lang === lang
       && sameGroup && last._parts.length < 8 && !(prevPart && prevPart.question) && !newTurn;
     if (merge && prevPart && /[^.]\.$/.test(prevPart.text)) {
@@ -1720,5 +1753,5 @@
       ? `The app closed unexpectedly last time while ${lastStage}. Try another device in Settings → System audio, or choose “Microphone”.`
       : `The app closed unexpectedly last time (${lastStage}). If it happens again, open Settings → Copy diagnostics and send it.`, true);
   // Gancho mínimo para pruebas automáticas (no expone datos de llamadas).
-  window.__inturp = { analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();

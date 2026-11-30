@@ -7,7 +7,8 @@ const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const set = JSON.parse(fs.readFileSync(path.join(__dirname, "frases/frases.json"), "utf8")).casos;
+const solo = (process.argv.find((a) => a.startsWith("--solo=")) || "").slice(7).split(",").filter(Boolean);
+const set = JSON.parse(fs.readFileSync(path.join(__dirname, "frases/frases.json"), "utf8")).casos.filter((c) => !solo.length || solo.includes(c.id));
 const refFile = path.join(__dirname, "frases/referencia.json");
 const PORT = 9300 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -34,7 +35,9 @@ const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm
       xl = await page.evaluate(() => { const r = [...document.querySelectorAll("#transcript .trow")].pop(); const x = r && r.querySelector(".cell.xl"); return x && !x.classList.contains("pending") ? x.textContent : ""; });
       if (xl) break; await sleep(250);
     }
+    const dom = await page.evaluate(() => window.__inturp.leadDomain());
     const fails = [];
+    if (c.tema !== "general" && dom !== c.tema) fails.push(`tema detectado "${dom}" (esperado "${c.tema}")`);
     if (!xl) fails.push("sin traducción");
     for (const d of c.debe || []) if (!has(xl, d)) fails.push(`falta "${d}"`);
     for (const d of c.no_debe || []) if (has(xl, d)) fails.push(`no debe "${d}"`);
@@ -46,11 +49,12 @@ const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm
   const ref = fs.existsSync(refFile) ? JSON.parse(fs.readFileSync(refFile, "utf8")) : {};
   const passed = Object.values(results).filter((r) => r.ok).length;
   const regress = Object.keys(results).filter((k) => ref[k] && ref[k].ok && !results[k].ok);
+  if (solo.length) { console.log("(solo algunas frases: no se guarda el resultado)"); process.exit(regress.length ? 1 : 0); }
   const improved = Object.keys(results).filter((k) => ref[k] && !ref[k].ok && results[k].ok);
   console.log(`\nResultado: ${passed}/${set.length} frases correctas` + (Object.keys(ref).length ? ` (referencia: ${Object.values(ref).filter((r) => r.ok).length})` : ""));
   if (improved.length) console.log("Mejoraron: " + improved.join(", "));
   if (regress.length) console.log("EMPEORARON (no se entrega): " + regress.join(", "));
   fs.writeFileSync(path.join(__dirname, "frases/ultimo.json"), JSON.stringify(results, null, 1));
-  if (process.argv.includes("--aceptar")) { fs.writeFileSync(refFile, JSON.stringify(results, null, 1)); console.log("Guardado como referencia."); }
+  if (process.argv.includes("--aceptar") && !solo.length) { fs.writeFileSync(refFile, JSON.stringify(results, null, 1)); console.log("Guardado como referencia."); }
   process.exit(regress.length ? 1 : 0);
 })().catch((e) => { console.error(e); process.exit(2); });
