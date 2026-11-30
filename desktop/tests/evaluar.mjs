@@ -46,7 +46,8 @@ function safe(part, newText) {
   if (missing > Math.max(2, Math.round(sure.length * 0.5))) return false;
   const dOld = digits(part.text), dNew = digits(newText);
   const subseq = (a, b) => { let i = 0; for (const c of b) if (c === a[i]) i++; return i === a.length; };
-  if (dOld.length >= 1 && !subseq(dOld, dNew)) return false;
+  const rOld = (part.text.match(/\d/g) || []).join(""), rNew = (newText.match(/\d/g) || []).join("");
+  if (dOld.length >= 1 && !subseq(dOld, dNew) && !(rOld.length >= 1 && subseq(rOld, rNew) && subseq(rOld, dNew + rNew))) return false;
   const heard = Math.max(dOld.length, (part.text.match(/\d/g) || []).length);
   if (dOld.length >= 1 && dNew.length - heard > Math.max(3, Math.ceil(heard * 0.5))) return false;
   return true;

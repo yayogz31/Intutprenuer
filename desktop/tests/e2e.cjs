@@ -23,7 +23,7 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
   ctx.on("request", (r) => requests.push(r.url()));
   await ctx.addInitScript(() => {
     const call = (cmd, args) => fetch("/invoke/" + cmd, { method: "POST", body: JSON.stringify(args || {}) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j.result; });
-    window.__TAURI__ = { core: { invoke: call }, event: { listen: (n, cb) => { let next = 0; const loop = async () => { for (;;) { try { const r = await (await fetch("/poll?after=" + next)).json(); next = r.next; for (const ev of r.events) { (window.__events = window.__events || []).push(ev); cb({ payload: ev }); } } catch { await new Promise((z) => setTimeout(z, 300)); } } }; loop(); return Promise.resolve(() => {}); } } };
+    window.__TAURI__ = { core: { invoke: call }, event: { listen: (n, cb) => { if (n !== "core") return Promise.resolve(() => {}); let next = 0; const loop = async () => { for (;;) { try { const r = await (await fetch("/poll?after=" + next)).json(); next = r.next; for (const ev of r.events) { (window.__events = window.__events || []).push(ev); cb({ payload: ev }); } } catch { await new Promise((z) => setTimeout(z, 300)); } } }; loop(); return Promise.resolve(() => {}); } } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/", version: "test" };
   });
   const page = await ctx.newPage();

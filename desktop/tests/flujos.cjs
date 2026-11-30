@@ -15,7 +15,7 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
   const errors = []; page.on("pageerror", (e) => errors.push(String(e))); page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await page.addInitScript(() => {
     const call = (cmd, args) => fetch("/invoke/" + cmd, { method: "POST", body: JSON.stringify(args || {}) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j.result; });
-    window.__TAURI__ = { core: { invoke: call }, event: { listen: (n, cb) => { let next = 0; (async () => { for (;;) { try { const r = await (await fetch("/poll?after=" + next)).json(); next = r.next; for (const ev of r.events) cb({ payload: ev }); } catch { await new Promise((z) => setTimeout(z, 300)); } } })(); return Promise.resolve(() => {}); } } };
+    window.__TAURI__ = { core: { invoke: call }, event: { listen: (n, cb) => { if (n !== "core") return Promise.resolve(() => {}); let next = 0; (async () => { for (;;) { try { const r = await (await fetch("/poll?after=" + next)).json(); next = r.next; for (const ev of r.events) cb({ payload: ev }); } catch { await new Promise((z) => setTimeout(z, 300)); } } })(); return Promise.resolve(() => {}); } } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
   });
   await page.goto(BASE + "/", { timeout: 60000 });
