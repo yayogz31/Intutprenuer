@@ -542,6 +542,203 @@
    "debe": [
     "maria gonzalez"
    ]
+  },
+  {
+   "id": "num-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The total amount due is $3,482.17.",
+   "datos": [
+    "$3,482.17"
+   ],
+   "no_debe": [
+    "3.482,17"
+   ]
+  },
+  {
+   "id": "num-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I paid fifteen hundred dollars last month.",
+   "datos": [
+    "1,500|1.500|mil quinientos"
+   ],
+   "no_debe": [
+    "quinientos dolares el mes"
+   ]
+  },
+  {
+   "id": "num-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Your appointment is on Tuesday, April 22nd at 2:45 p.m.",
+   "datos": [
+    "2:45",
+    "22"
+   ],
+   "no_debe": [
+    "14.45",
+    "14:45"
+   ]
+  },
+  {
+   "id": "num-04",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the bank, how can I help with your account?"
+   ],
+   "texto": "I see an unauthorized charge of $249.99 on your account.",
+   "debe": [
+    "cargo"
+   ],
+   "datos": [
+    "$249.99"
+   ]
+  },
+  {
+   "id": "num-05",
+   "tema": "bancario",
+   "lang": "es",
+   "contexto": [
+    "Llamo al banco por un cargo en mi tarjeta."
+   ],
+   "texto": "El pago de la hipoteca es de 1.850 dólares al mes.",
+   "debe": [
+    "mortgage"
+   ],
+   "datos": [
+    "1,850|1850"
+   ]
+  },
+  {
+   "id": "num-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The reference number is 8 8 4 7 2 1 9.",
+   "datos": [
+    "8 8 4 7 2 1 9|8847219"
+   ]
+  },
+  {
+   "id": "num-07",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the bank, how can I help with your account?"
+   ],
+   "texto": "Your routing number is 021000021.",
+   "datos": [
+    "021000021"
+   ]
+  },
+  {
+   "id": "inm-01",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my immigration case with USCIS."
+   ],
+   "texto": "You'll receive a notice for your biometrics appointment in the mail.",
+   "debe": [
+    "cita"
+   ],
+   "no_debe": [
+    "nombramiento"
+   ]
+  },
+  {
+   "id": "inm-02",
+   "tema": "legal",
+   "lang": "es",
+   "contexto": [
+    "Llamo por mi caso de inmigración."
+   ],
+   "texto": "Ya metí mi solicitud de asilo pero no me han dado el permiso de trabajo.",
+   "debe": [
+    "asylum",
+    "work permit|work authorization"
+   ]
+  },
+  {
+   "id": "gob-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Your SNAP benefits will be deposited on your EBT card on the 5th.",
+   "debe": [
+    "EBT",
+    "SNAP"
+   ],
+   "datos": [
+    "5"
+   ]
+  },
+  {
+   "id": "med-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Take one tablet of metformin 500 mg twice a day with food.",
+   "debe": [
+    "dos veces al dia",
+    "metformin"
+   ],
+   "datos": [
+    "500"
+   ],
+   "no_debe": [
+    "medicina"
+   ]
+  },
+  {
+   "id": "med-12",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Your copay for this visit is $25.",
+   "debe": [
+    "copago"
+   ],
+   "datos": [
+    "$25"
+   ]
+  },
+  {
+   "id": "med-13",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Le llamo del consultorio del doctor por su medicamento."
+   ],
+   "texto": "Me dieron de alta el viernes pero sigo con fiebre.",
+   "debe": [
+    "discharged",
+    "fever"
+   ]
+  },
+  {
+   "id": "gen-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can you spell your last name for me?",
+   "debe": [
+    "deletre",
+    "apellido"
+   ]
+  },
+  {
+   "id": "gen-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Please hold for a moment while I transfer your call.",
+   "debe": [
+    "espere|aguarde",
+    "llamada"
+   ]
   }
  ]
 }

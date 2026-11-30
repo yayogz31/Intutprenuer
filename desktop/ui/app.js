@@ -119,7 +119,7 @@
   const mtCache = new Map();
   function mtRendering(term, from) {
     const k = from + ":" + term;
-    if (!mtCache.has(k)) mtCache.set(k, translateRaw(term, from).then((t) => (t || "").replace(/[.!?¡¿"]/g, "").trim()).catch(() => ""));
+    if (!mtCache.has(k)) mtCache.set(k, translateRaw(term, from, true).then((t) => (t || "").replace(/[.!?¡¿"]/g, "").trim()).catch(() => ""));
     return mtCache.get(k);
   }
   /** Traducciones que se deben respetar: tus términos (Vocabulary), las integradas y los términos de varias
@@ -136,7 +136,8 @@
       };
       myTerms.forEach((m) => add(m.en, m.es, "mine"));
       (window.TRADUCCIONES_PREFERIDAS || []).forEach((b) => add(b.en, b.es, "builtin"));
-      for (const g of window.GLOSARIO_BASE || []) if (g.dom !== "general") add(g.t, g.tr, "gloss");
+      // del glosario: términos del tema (los nombres de medicamentos y sus marcas no se cambian: el traductor los conserva)
+      for (const g of window.GLOSARIO_BASE || []) if ((g.dom !== "general" || g.tema === "Government") && !g.med) add(g.t, g.tr, "gloss");
       prefCache = list;
     }
     const cands = [];
@@ -440,7 +441,7 @@
 
   function termHTML(e, n) {
     return `<div class="term ${e.dom}">${n ? `<span class="n">×${n}</span>` : ""}
-      <span class="w">${e.mine ? `<span class="mine" title="Your term">★</span> ` : ""}${esc(String(e.t).split(" / ")[0])}</span> → <span class="tr">${esc(e.tr || "")}</span>
+      <span class="w">${e.mine ? `<span class="mine" title="Your term">★</span> ` : ""}${esc(String(e.t).split(" / ")[0])}</span> → <span class="tr">${esc(e.tr || "")}</span>${e.tema && e.tema !== "General" ? ` <span class="tema">${esc(e.tema)}</span>` : ""}
       <div class="d">${esc(e.d || "")}</div></div>`;
   }
   function renderTerms() {
@@ -517,49 +518,8 @@
 
 
   // ───────────────── Traducción (todo en el dispositivo, sin internet ni API keys) ─────────────────
-  // 1) Traductor integrado de Chrome 138+ (el más rápido).  2) Respaldo en cualquier navegador: Bergamot
-  //    (el motor de traducción offline de Firefox, WebAssembly) con modelos servidos desde este sitio.
-  const translators = {};
-  const hasTranslator = () => false;   // en la app solo se usa Bergamot (100 % local)
-  function getTranslator(from, to) {
-    const k = from + ">" + to;
-    if (!translators[k]) {
-      translators[k] = (async () => {
-        const av = await Promise.race([
-          self.Translator.availability({ sourceLanguage: from, targetLanguage: to }),
-          new Promise((_, rej) => setTimeout(() => rej(new Error("timeout")), 4000)),
-        ]);
-        if (av === "unavailable") return null;
-        return self.Translator.create({
-          sourceLanguage: from, targetLanguage: to,
-          monitor(m) { m.addEventListener("downloadprogress", (e) => { if (e.loaded < 1) notice(`Setting up the translator (${from.toUpperCase()}→${to.toUpperCase()}), one time only… ${Math.round(e.loaded * 100)}%`); else notice(""); }); },
-        });
-      })().catch(() => null);
-    }
-    return translators[k];
-  }
-  let bergamot = null;
-  function getBergamot() {
-    if (!bergamot) {
-      const url = window.Native.modelUrl("bergamot/registry.json");
-      bergamot = fetch(url, { method: "HEAD" }).then((r) => { if (!r.ok) throw new Error("no bergamot models"); return import("./vendor/bergamot/translator.js"); })
-        .then((m) => {
-          const t = new m.BatchTranslator({ workers: 1, batchSize: 1, pivotLanguage: null, downloadTimeout: 0, registryUrl: url });
-          if (t.backing && t.backing.registry) t.backing.registry.catch(() => {});
-          return t;
-        }).catch((e) => { setTimeout(() => { bergamot = null; }, 30000); throw e; });
-    }
-    return bergamot;
-  }
-  /** Debe llamarse dentro de un clic: la primera vez Chrome descarga su modelo de traducción. */
-  function prepareTranslators() {
-    if (!cfg.translate) return;
-    if (hasTranslator()) { getTranslator("es", "en"); getTranslator("en", "es"); return; }
-    getBergamot().then((b) => { // precarga los modelos de respaldo en segundo plano
-      b.translate({ from: "es", to: "en", text: "hola", html: false }).catch(() => {});
-      b.translate({ from: "en", to: "es", text: "hello", html: false }).catch(() => {});
-    }).catch(() => {});
-  }
+  // Traductor local del núcleo (opus-mt de la Universidad de Helsinki, en CTranslate2): corre en este equipo,
+  // por el IPC interno de la ventana. Se carga al empezar la llamada y se libera con End.
   /** Regex que encuentra un término sin importar acentos ni mayúsculas ("cobertura" = "cobertúra"). */
   function looseRe(term) {
     const map = { a: "[aáàä]", e: "[eéèë]", i: "[iíìï]", o: "[oóòö]", u: "[uúùü]", n: "[nñ]" };
@@ -569,11 +529,11 @@
   /** Traducción con tus términos preferidos: antes de traducir, cada término se cambia por una marca (ZX1, ZX2…)
    *  que el traductor deja intacta; después la marca se reemplaza por tu traducción. Si se perdiera una marca,
    *  se traduce normal y se corrige con el método anterior. */
-  async function translate(text, from) {
-    const out0 = await translateBase(text, from);
+  async function translate(text, from, quick) {
+    const out0 = await translateBase(text, from, quick);
     return out0 ? applyTopic(text, out0, from) : out0;
   }
-  async function translateBase(text, from) {
+  async function translateBase(text, from, quick) {
     if (!cfg.translate || !text) return null;
     const holders = []; let src = text;
     for (const c of prefCandidates(from)) {
@@ -589,7 +549,7 @@
       const tok = "ZX" + (holders.length + 1); src = src.replace(re, tok); holders.push({ tok, want: w });
     }
     if (holders.length) {
-      let out = await translateRaw(src, from);
+      let out = await translateRaw(src, from, quick);
       if (out && holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out))) {
         for (const h of holders) out = out.replace(new RegExp(`\\b${h.tok}\\b`, "gi"), h.want);
         if (from === "es") out = out.replace(/\b([Aa]) (?=[aeiouAEIOU])/g, "$1n ");   // "a adjuster" → "an adjuster"
@@ -597,17 +557,41 @@
         return out;
       }
     }
-    const out = await translateRaw(text, from);
+    const out = await translateRaw(text, from, quick);
     return out ? enforceMyTerms(text, out, from) : out;
   }
-  async function translateRaw(text, from) {
-    const to = from === "es" ? "en" : "es";
-    if (hasTranslator()) {
-      const t = await getTranslator(from, to);
-      if (t) { try { return await t.translate(text); } catch { /* respaldo */ } }
+  async function mtCall(text, from, quick) {
+    try { return await window.Native.invoke("translate", { text, from, quick: !!quick }); } catch { return null; }
+  }
+  /** Números: el traductor nunca puede perder, cambiar ni inventar cifras. Se comparan los dígitos de la frase
+   *  original y de la traducción; si no coinciden, se traduce otra vez con cada número protegido por una marca
+   *  y se devuelven exactamente como se dijeron ("$3,482.17", "2:45 p.m.", "021000021"). */
+  const NUM_TOKEN = /\$?\d[\d,.:/-]*\d(?:\s?%)?|\$?\d(?:\s?%)?/g;
+  const digitsOf = (t) => (String(t).match(NUM_TOKEN) || []).map((x) => x.replace(/\D/g, "")).filter(Boolean).sort();
+  const sameNumbers = (a, b) => { const x = digitsOf(a), y = digitsOf(b); return x.length === y.length && x.every((d, i) => d === y[i]); };
+  const EN_SMALL = { eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19 };
+  const EN_TENS = { twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90 };
+  const EN_UNITS = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  /** "fifteen hundred dollars" → "1,500 dollars", "twenty-five hundred" → "2,500" (solo para el traductor:
+   *  esa forma de decir montos la traducía mal, p. ej. "quinientos"). */
+  function spokenHundreds(text) {
+    const re = new RegExp(`\\b(?:(${Object.keys(EN_TENS).join("|")})[\\s-](${Object.keys(EN_UNITS).join("|")})|(${Object.keys(EN_SMALL).join("|")}))\\s+hundred\\b`, "gi");
+    return text.replace(re, (m, t, u, sm) => {
+      const v = (sm ? EN_SMALL[sm.toLowerCase()] : EN_TENS[t.toLowerCase()] + EN_UNITS[u.toLowerCase()]) * 100;
+      return v.toLocaleString("en-US");
+    });
+  }
+  async function translateRaw(text, from, quick) {
+    const src = from === "en" ? spokenHundreds(text) : text;
+    const out = await mtCall(src, from, quick);
+    if (!out || sameNumbers(src, out)) return out;
+    const nums = [];
+    const masked = src.replace(NUM_TOKEN, (m) => { nums.push(m); return "NUM" + nums.length; });
+    const out2 = await mtCall(masked, from, quick);
+    if (out2 && nums.every((_, i) => new RegExp(`\\bNUM${i + 1}\\b`).test(out2))) {
+      return out2.replace(/\bNUM(\d+)\b/g, (m, k) => nums[+k - 1] || m).replace(/\$\s+(?=\d)/g, "$");
     }
-    try { const b = await getBergamot(); const r = await b.translate({ from, to, text, html: false }); return r.target.text; }
-    catch { return null; }
+    return out;   // la marca se perdió: se deja la primera traducción (Key info conserva el dato exacto)
   }
   const langOf = () => (cfg.lang.startsWith("en") ? "en" : "es");
 
@@ -682,7 +666,11 @@
     const subseq = (a, b) => { let i = 0; for (const c of b) if (c === a[i]) i++; return i === a.length; };
     // dígitos escritos tal cual ("$1,250 and 75 cents" → "$1,250.75": 125075 en ambos)
     const rOld = (part.text.match(/\d/g) || []).join(""), rNew = (newText.match(/\d/g) || []).join("");
-    if (dOld.length >= 1 && !subseq(dOld, dNew) && !(rOld.length >= 1 && subseq(rOld, rNew) && subseq(rOld, dNew + rNew))) return false;   // perdió o cambió un dígito
+    // el modelo preciso puede CORREGIR dígitos que el rápido oyó mal ("4578931" → "4578921": misma cantidad, la mayoría
+    // igual), pero nunca quitar dígitos: si tiene menos, se queda el texto que ya estaba
+    const lcs = (a, b) => { const d = Array(b.length + 1).fill(0); for (const c of a) { let prev = 0; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = c === b[j - 1] ? prev + 1 : Math.max(d[j], d[j - 1]); prev = t; } } return d[b.length]; };
+    const fixesDigits = dNew.length >= dOld.length && lcs(dOld, dNew) >= Math.ceil(dOld.length * 0.6);
+    if (dOld.length >= 1 && !subseq(dOld, dNew) && !fixesDigits && !(rOld.length >= 1 && subseq(rOld, rNew) && subseq(rOld, dNew + rNew))) return false;   // perdió o cambió un dígito
     // dígitos que el rápido sí escribió aunque en forma rara ("3.3.71") cuentan como oídos, no como agregados
     const heard = Math.max(dOld.length, (part.text.match(/\d/g) || []).length);
     if (dOld.length >= 1 && dNew.length - heard > Math.max(3, Math.ceil(heard * 0.5))) return false;
@@ -1093,15 +1081,19 @@
       if (cfg.translate) { interimPending = { text, lang, seq: interimSeq }; pumpInterimTr(); }
     }, P().interimMs);
   }
-  let lastInterimTr = 0, interimTrTimer = null;
+  let lastInterimTr = 0, interimTrTimer = null, lastInterimDur = 0;
   async function pumpInterimTr() {
     if (interimTrBusy || !interimPending) return;
-    const wait = P().interimTrMs - (performance.now() - lastInterimTr);   // límite de traducciones en vivo por segundo
+    // límite de traducciones en vivo: como mínimo 1.2 s entre una y otra y nunca más de la mitad del tiempo del
+    // procesador (el traductor no debe frenar el texto inmediato)
+    const wait = Math.max(P().interimTrMs, 1200, 2 * lastInterimDur) - (performance.now() - lastInterimTr);
     if (wait > 0) { clearTimeout(interimTrTimer); interimTrTimer = setTimeout(pumpInterimTr, wait); return; }
     lastInterimTr = performance.now();
     interimTrBusy = true;
     const job = interimPending; interimPending = null;
-    const t = await translate(job.text, job.lang);
+    const t0 = performance.now();
+    const t = await translate(job.text, job.lang, true);
+    lastInterimDur = performance.now() - t0;
     interimTrBusy = false;
     if (t && job.seq === interimSeq) {
       const x = $("interim").querySelector(`.cell[data-l="${job.lang === "es" ? "en" : "es"}"]`);
@@ -1226,6 +1218,7 @@
     const add = (t) => { t = String(t || "").split(" / ")[0].trim(); if (t && t.length <= 40 && !out.includes(t)) out.push(t); };
     for (const m of myTerms) add(m.en);
     if (session) for (const [e] of [...session.termsSeen.entries()].sort((x, y) => y[1].t - x[1].t).slice(0, 12)) add(e.t);
+    if (dom) for (const t of (window.TERMINOS_TEMA || {})[dom] || []) add(t);
     if (dom) for (const g of glossary) { if (out.length >= 40) break; if (g.dom === dom) add(g.t); }
     else for (const t of window.TERMINOS_BASE || []) add(t);   // aún sin tema: términos clave de todos los temas
     const key = out.join("|");
@@ -1293,7 +1286,6 @@
 
   async function start() {
     if (state !== "idle") return;
-    prepareTranslators();
     notice("");
     session = freshSession();
     hintsKey = "";
@@ -1372,7 +1364,6 @@
     $("selLang").value = cfg.lang; saveCfg();
     if (cfg.lang.startsWith("es")) store.set("inturp.lastEs", cfg.lang);
     toast(cfg.lang === "auto" ? "Language: automatic (EN + ES)" : cfg.lang.startsWith("es") ? "Listening: Spanish" : "Listening: English");
-    prepareTranslators();
     if (state !== "idle") window.Native.invoke("set_lang", { lang: nativeLang() }).catch(() => {});
   }
 
@@ -1425,8 +1416,8 @@
     $("cfgPrecise").checked = cfg.precise;
     $("cfgPrecise").onchange = (e) => { cfg.precise = e.target.checked; saveCfg(); };
     $("cfgTranslate").checked = cfg.translate;
-    $("cfgTranslate").onchange = (e) => { cfg.translate = e.target.checked; saveCfg(); if (cfg.translate) prepareTranslators(); };
-    $("trInfo").textContent = "Offline translator (Bergamot) running on this computer.";
+    $("cfgTranslate").onchange = (e) => { cfg.translate = e.target.checked; saveCfg(); };
+    $("trInfo").textContent = "Offline translator (opus-mt) running on this computer.";
 
     $("audience").onclick = (e) => {
       const b = e.target.closest("button"); if (!b) return;
@@ -1784,12 +1775,9 @@
       const r = { native: !!(window.Native && window.Native.available), crossOriginIsolated: self.crossOriginIsolated, secure: self.isSecureContext, sab: typeof SharedArrayBuffer !== "undefined" };
       const t0 = performance.now();
       try {
-        const head = await fetch(window.Native.modelUrl("bergamot/registry.json"));
-        r.registry = head.status;
-        const b = await getBergamot();
-        const out = await Promise.race([b.translate({ from: "en", to: "es", text: "Hello, how are you today?", html: false }), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout 120 s")), 120000))]);
-        r.en_es = out.target.text;
-        r.es_en = (await b.translate({ from: "es", to: "en", text: "Mi seguro no pagó la cuenta del hospital.", html: false })).target.text;
+        const out = await Promise.race([window.Native.invoke("translate", { text: "Hello, how are you today?", from: "en" }), new Promise((_, rej) => setTimeout(() => rej(new Error("timeout 120 s")), 120000))]);
+        r.en_es = out;
+        r.es_en = await window.Native.invoke("translate", { text: "Mi seguro no pagó la cuenta del hospital.", from: "es" });
         r.ui = await translate("The adjuster will call you tomorrow.", "en");
       } catch (e) { r.error = String(e && (e.stack || e.message || e)); }
       r.ms = Math.round(performance.now() - t0);
@@ -1798,5 +1786,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, getBergamot, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();

@@ -70,6 +70,7 @@ fn main() {
                         Ok(serde_json::Value::Null)
                     }
                     "retranscribe" => Ok(serde_json::json!(eng.retranscribe(a["seg"].as_u64().unwrap_or(0), lang(&a["lang"])))),
+                    "translate" => eng.translate(a["text"].as_str().unwrap_or(""), a["from"].as_str().unwrap_or("en"), a["quick"].as_bool().unwrap_or(false)).map(|t| serde_json::json!(t)),
                     "diagnostics" => Ok(serde_json::json!(eng.diagnostics())),
                     "models_ready" => Ok(serde_json::json!(Engine::needed_models(a["light"].as_bool().unwrap_or(false)).into_iter().all(inturp_core::models::is_present))),
                     "prepare_models" => { eng.prepare_background(a["light"].as_bool().unwrap_or(false)); Ok(serde_json::Value::Null) }
@@ -92,43 +93,17 @@ fn main() {
             });
             continue;
         }
-        // modelos de traducción (los mismos archivos que la app sirve con su protocolo models://)
-        if let Some(rest) = path.strip_prefix("/models/") {
-            let home = inturp_core::paths::models_dir();
-            let resp = if rest == "bergamot/registry.json" {
-                // mismo registro que arma la app (direcciones de este mismo servidor)
-                let mut reg = serde_json::Map::new();
-                let spec = inturp_core::models::spec(inturp_core::models::ModelId::Bergamot);
-                for pair in ["esen", "enes"] {
-                    let mut files = serde_json::Map::new();
-                    for f in spec.files.iter().filter(|f| f.rel.starts_with(&format!("bergamot/{pair}/"))) {
-                        let part = if f.rel.contains("vocab") { "vocab" } else if f.rel.contains("lex") { "lex" } else { "model" };
-                        files.insert(part.into(), serde_json::json!({ "name": format!("/models/{}", f.rel), "size": f.size, "expectedSha256Hash": f.sha256 }));
-                    }
-                    reg.insert(pair.into(), serde_json::Value::Object(files));
-                }
-                Response::from_string(serde_json::Value::Object(reg).to_string()).with_header(h("Content-Type", "application/json"))
-            } else {
-                match std::fs::read(home.join(rest)) {
-                    Ok(b) if !rest.contains("..") => Response::from_data(b),
-                    _ => Response::from_string("").with_status_code(404),
-                }
-            };
-            let _ = req.respond(resp);
-            continue;
-        }
         let rel = if path == "/" { "index.html".to_string() } else { path.trim_start_matches('/').to_string() };
         let file = ui.join(&rel);
         let ct = match file.extension().and_then(|e| e.to_str()) {
             Some("html") => "text/html; charset=utf-8",
             Some("js") | Some("mjs") => "text/javascript; charset=utf-8",
             Some("css") => "text/css; charset=utf-8",
-            Some("wasm") => "application/wasm",
             Some("png") => "image/png",
             _ => "application/octet-stream",
         };
         // misma política de seguridad que la app (tauri.conf.json), con 'self' en lugar del IPC
-        let csp = "default-src 'self'; script-src 'self' 'wasm-unsafe-eval' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'";
+        let csp = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'none'; base-uri 'none'; object-src 'none'";
         match std::fs::read(&file) {
             Ok(b) if !rel.contains("..") => { let _ = req.respond(Response::from_data(b).with_header(h("Content-Type", ct)).with_header(h("Content-Security-Policy", csp))); }
             _ => { let _ = req.respond(Response::from_string("not found").with_status_code(404)); }

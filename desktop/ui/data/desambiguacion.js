@@ -70,3 +70,17 @@ window.TERMINOS_BASE = [
   "appointment", "prescription", "copay", "Medicaid", "Medicare", "primary care",
   "attorney", "hearing", "court date", "Social Security", "LEP",
 ];
+
+/* Términos más útiles por tema para el reconocimiento de voz (initial_prompt), en cuanto se detecta el tema.
+ * Antes van tu vocabulario y los términos ya oídos en la llamada; después, el resto del glosario del tema. */
+window.TERMINOS_TEMA = {
+  medico: ["prior authorization", "copay", "deductible", "refill", "pharmacy", "prescription", "milligrams", "twice a day",
+    "metformin", "lisinopril", "atorvastatin", "amlodipine", "losartan", "levothyroxine", "omeprazole", "gabapentin",
+    "albuterol", "insulin", "acetaminophen", "ibuprofen", "amoxicillin", "prednisone", "primary care physician"],
+  seguros: ["claim number", "adjuster", "deductible", "comprehensive coverage", "collision", "liability", "total loss",
+    "rental car", "tow yard", "body shop", "policyholder", "premium", "subrogation", "estimate", "police report"],
+  bancario: ["routing number", "account number", "overdraft", "unauthorized charge", "dispute", "wire transfer", "Zelle",
+    "direct deposit", "available balance", "mortgage loan", "escrow", "APR", "credit limit", "minimum payment"],
+  legal: ["attorney", "hearing", "court date", "public defender", "restraining order", "probation", "arraignment",
+    "USCIS", "green card", "asylum", "work permit", "biometrics appointment", "Notice to Appear", "immigration judge", "A-number"],
+};

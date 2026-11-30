@@ -28,10 +28,6 @@
     listen(fn, name) {
       if (T && T.event) T.event.listen(name || "core", (e) => fn(e.payload));
     },
-    /** URL de un archivo de la carpeta de modelos (solo lectura, servido por la app). */
-    modelUrl(path) {
-      return (boot.modelsBase || "models://localhost/") + path;
-    },
     store: {
       get(k, d) {
         const v = cfg[k];

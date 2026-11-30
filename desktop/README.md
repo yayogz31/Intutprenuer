@@ -15,7 +15,9 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 ## Primer uso
 
 - Al abrir por primera vez, la app descarga **una sola vez** los motores de voz y traducción
-  (~700 MB con GPU; ~300 MB sin GPU). Verás el progreso arriba. Después funciona sin internet.
+  (~950 MB con GPU; ~570 MB sin GPU). Verás el progreso arriba. Después funciona sin internet.
+- Si ya tenías una versión anterior, al actualizar solo se descarga el **traductor nuevo** (~320 MB, una vez);
+  el traductor viejo se borra solo.
 - Elige la fuente de audio:
   - **System audio (what you hear)** — escucha lo que suena en tus audífonos o bocinas
     (la llamada). No necesitas "Stereo Mix" ni cables virtuales.
@@ -32,6 +34,43 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   nunca se vuelven a descargar los modelos. El instalador descargado se borra solo.
 - **Later**: no hace nada; te lo vuelve a ofrecer la próxima vez que abras la app.
 - Nunca se actualiza sola ni durante una llamada. También puedes revisar a mano en **Settings → Check for updates**.
+
+## Traducción (nueva en 0.3.0)
+
+- La traducción ahora usa **opus-mt** (Universidad de Helsinki), que corre en tu procesador, sin internet:
+  - inglés → español: modelo grande *tc-big* (el que mejor traduce);
+  - español → inglés: *opus-mt-es-en*.
+- La comparamos con el traductor anterior (Bergamot) y con modelos de lenguaje pequeños (Qwen 2.5 1.5B,
+  Gemma 3 1B, SalamandraTA 2B) en 103 frases reales de seguros, médicas, banco, legal, inmigración y números
+  (`tests/traduccion/`):
+
+  | Traductor | Calidad (chrF) | Términos correctos | Números intactos | Tiempo por frase |
+  |---|---|---|---|---|
+  | Bergamot (anterior, con tu vocabulario) | 72.3 | 84 / 103 | 100 / 103 | ~0.06 s |
+  | **opus-mt (nuevo)** | **77.9** | **94 / 103** | **101 / 103** | ~0.4–0.7 s |
+  | SalamandraTA 2B | 73.7 | 89 / 103 | 101 / 103 | ~0.9 s · 2.6 GB de RAM |
+  | Qwen 2.5 1.5B | 64.7 | 75 / 103 | 101 / 103 | ~0.9 s · 2.1 GB de RAM |
+  | Gemma 3 1B | 61.5 | 69 / 103 | 97 / 103 | ~0.8 s · 1.6 GB de RAM |
+
+  Bergamot deformaba palabras ("sobredibusada", "espese", "delecriarte") y cambiaba el formato de los números
+  ("$3,482.17" → "3.482,17 dólares", "2:45 p.m." → "14.45 horas"). Los modelos de lenguaje pequeños traducen peor
+  y gastan mucha más memoria, así que no se usan.
+- **Números protegidos:** si una traducción cambia, pierde o inventa una cifra, se vuelve a traducir con cada
+  número protegido y se copia exactamente como se dijo. "fifteen hundred dollars" se traduce como 1,500.
+- El traductor se carga al presionar **Start** y se libera al presionar **End**.
+
+## Glosario y medicamentos
+
+- **Glosario ampliado** con 356 términos (antes 31) (definición en inglés, español y tema): seguros, médico,
+  banco, legal, **inmigración** (USCIS, asilo, permiso de trabajo, Notice to Appear…) y **gobierno**
+  (SNAP, EBT, SSI, Medicaid, IRS…). Tu lista original no se tocó.
+- **Medicamentos:** 166 de los más comunes en EE. UU. (genérico y marca, p. ej. *acetaminophen / Tylenol*),
+  con su nombre en español y para qué sirven, más formas, vías y frecuencias (*tablet, inhaler, twice a day,
+  as needed, on an empty stomach*…).
+- Si se dice un medicamento con su dosis ("metformin 500 mg twice a day"), aparece en **Key info** como
+  *Metformin · 500 mg · twice a day*, listo para confirmarlo.
+- Cuando la llamada es médica, el reconocimiento de voz recibe los medicamentos más comunes como pista para
+  escribirlos bien.
 
 ## Audio del sistema
 
@@ -80,10 +119,10 @@ Desde **Configuración de Windows → Aplicaciones → Inturpreneur → Desinsta
 
 | Carpeta | Qué es |
 |---|---|
-| `core/` | Núcleo en Rust: audio (WASAPI loopback y micrófono), detector de voz, whisper.cpp (Vulkan / CPU), descarga de modelos con SHA-256. |
-| `app/` | App Tauri 2: ventana, IPC sin puertos de red, protocolo `models://` de solo lectura, configuración en `config.json`. |
+| `core/` | Núcleo en Rust: audio (WASAPI loopback y micrófono), detector de voz, whisper.cpp (Vulkan / CPU), traductor opus-mt (CTranslate2), descarga de modelos con SHA-256. |
+| `app/` | App Tauri 2: ventana, IPC sin puertos de red, configuración en `config.json`. |
 | `ui/` | Copia de la página adaptada al núcleo nativo (la página publicada no cambia). |
-| `tests/` | Audios de prueba, `evaluar.mjs` (WER, dígitos, información no cortada), `e2e.cjs`, `flujos.cjs`, `primer_uso.cjs`, `aprendizaje.cjs`, `frases.cjs` (set fijo de frases de cada versión) y `bridge/` (puente **solo de prueba**). |
+| `tests/` | Audios de prueba, `evaluar.mjs` (WER, dígitos, información no cortada), `e2e.cjs`, `flujos.cjs`, `primer_uso.cjs`, `aprendizaje.cjs`, `frases.cjs` (set fijo de frases de cada versión), `traduccion/` (comparación de traductores) y `bridge/` (puente **solo de prueba**). |
 
 Pruebas en Linux (CPU):
 

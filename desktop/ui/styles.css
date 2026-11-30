@@ -203,6 +203,7 @@ mark.hl-key { background: rgba(227,181,90,.12); color: #f0cd84; padding: 0 2px; 
 .term { background: var(--s2); border-left: 2px solid var(--gen); border-radius: 0 6px 6px 0; padding: 5px 10px; flex: 0 0 auto; }
 .term.medico { border-color: var(--med); } .term.legal { border-color: var(--leg); } .term.bancario { border-color: var(--ban); } .term.seguros { border-color: var(--seg); }
 .term .w { font-weight: 650; } .term .tr { color: var(--acc); } .term .d { color: var(--mut); font-size: 12.5px; }
+.term .tema { font-size: 11px; color: var(--mut); border: 1px solid var(--line2); border-radius: 999px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
 .term .n { float: right; color: var(--mut); font-size: 11px; }
 .term .mine { color: var(--key); }
 .gloss-results { flex: 0 1 auto; max-height: 40%; overflow-y: auto; display: flex; flex-direction: column; gap: 5px; }

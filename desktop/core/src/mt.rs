@@ -1,0 +1,165 @@
+//! Traducción local inglés ⇄ español con modelos opus-mt (Universidad de Helsinki) en CTranslate2.
+//!
+//! - inglés → español: opus-mt-tc-big-en-es (int8, CC-BY-4.0)
+//! - español → inglés: opus-mt-es-en (int8, Apache-2.0)
+//!
+//! Comparados con el traductor anterior (Bergamot) en `tests/traduccion/`: traducen mejor, no deforman palabras
+//! y respetan el formato de los números. Todo corre en el procesador de esta computadora; no se envía nada.
+//! Los modelos se cargan al empezar la llamada y se liberan al presionar End (la memoria vuelve a quedar libre).
+
+use crate::models::{self, ModelId};
+use ct2rs::{ComputeType, Config, TranslationOptions, Translator};
+use std::sync::Mutex;
+use std::time::Instant;
+
+type Tr = Translator<ct2rs::tokenizers::sentencepiece::Tokenizer>;
+
+#[derive(Default)]
+pub struct Mt {
+    en_es: Mutex<Option<Tr>>,
+    es_en: Mutex<Option<Tr>>,
+    /// Solo para el diagnóstico (nunca texto): cuántas frases y cuánto tardaron.
+    stats: Mutex<(u64, u128)>,
+}
+
+/// Hilos para traducir: con 8 o más hilos lógicos, 3; si no, 2. El reconocimiento de voz usa los demás
+/// (la traducción nunca debe frenar el texto inmediato).
+fn threads() -> usize {
+    let n = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
+    if n >= 8 { 3 } else { 2 }
+}
+
+fn load(dir: &std::path::Path) -> Result<Tr, String> {
+    let cfg = Config { compute_type: ComputeType::INT8, num_threads_per_replica: threads(), ..Config::default() };
+    let tok = ct2rs::tokenizers::sentencepiece::Tokenizer::new(dir).map_err(|e| format!("translator tokenizer: {e}"))?;
+    Translator::with_tokenizer(dir, tok, &cfg).map_err(|e| format!("could not load the translator: {e}"))
+}
+
+impl Mt {
+    pub fn ready() -> bool {
+        models::is_present(ModelId::Translation)
+    }
+
+    /// Carga los dos sentidos (si los modelos ya están en disco). Tarda ~0.5 s.
+    pub fn preload(&self) -> Result<(), String> {
+        if !Mt::ready() {
+            return Err("translation models not downloaded".into());
+        }
+        for (slot, dir) in [(&self.en_es, models::mt_dir("en")), (&self.es_en, models::mt_dir("es"))] {
+            let mut g = slot.lock().unwrap();
+            if g.is_none() {
+                *g = Some(load(&dir)?);
+            }
+        }
+        Ok(())
+    }
+
+    /// Libera la memoria de los modelos (End).
+    pub fn unload(&self) {
+        *self.en_es.lock().unwrap() = None;
+        *self.es_en.lock().unwrap() = None;
+    }
+
+    pub fn loaded(&self) -> bool {
+        self.en_es.lock().unwrap().is_some() || self.es_en.lock().unwrap().is_some()
+    }
+
+    /// Traduce una frase. `from` = "en" | "es". Cada sentido traduce una frase a la vez.
+    /// `quick`: traducción en vivo de una frase a medias (búsqueda simple, más rápida); la frase final usa
+    /// búsqueda con 2 candidatos (mejor calidad).
+    pub fn translate(&self, text: &str, from: &str, quick: bool) -> Result<String, String> {
+        let text = text.trim();
+        if text.is_empty() {
+            return Ok(String::new());
+        }
+        let slot = if from == "es" { &self.es_en } else { &self.en_es };
+        let mut g = slot.lock().unwrap();
+        if g.is_none() {
+            if !Mt::ready() {
+                return Err("translation models not downloaded".into());
+            }
+            *g = Some(load(&models::mt_dir(from))?);
+        }
+        let tr = g.as_ref().unwrap();
+        let t0 = Instant::now();
+        let opts = TranslationOptions { beam_size: if quick { 1 } else { 2 }, max_decoding_length: 256, max_input_length: 512, ..Default::default() };
+        // frases largas: se traducen por oraciones (mejor calidad y nada se corta)
+        let parts = split_sentences(text);
+        let r = tr.translate_batch(&parts, &opts, None).map_err(|e| format!("translation failed: {e}"))?;
+        let out = r.into_iter().map(|(s, _)| s.trim().to_string()).collect::<Vec<_>>().join(" ");
+        let mut st = self.stats.lock().unwrap();
+        st.0 += 1;
+        st.1 += t0.elapsed().as_millis();
+        Ok(tidy(&out))
+    }
+
+    /// Para el diagnóstico: "translation: N sentences, avg X ms" (sin texto).
+    pub fn summary(&self) -> String {
+        let st = self.stats.lock().unwrap();
+        if st.0 == 0 {
+            return format!("translation: opus-mt (CTranslate2, {} threads), not used yet", threads());
+        }
+        format!("translation: opus-mt (CTranslate2, {} threads), {} sentences, avg {} ms", threads(), st.0, st.1 / st.0 as u128)
+    }
+}
+
+/// Divide en oraciones (". ", "? ", "! ") sin romper números como "6.5", "a.m." ni "Dr.".
+pub fn split_sentences(t: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut cur = String::new();
+    let chars: Vec<char> = t.chars().collect();
+    for i in 0..chars.len() {
+        let c = chars[i];
+        cur.push(c);
+        if matches!(c, '.' | '?' | '!') && chars.get(i + 1).map(|n| *n == ' ').unwrap_or(false) {
+            let next = chars.get(i + 2).copied().unwrap_or(' ');
+            let word = cur.split_whitespace().last().unwrap_or("").to_lowercase();
+            let abbrev = matches!(word.as_str(), "dr." | "mr." | "mrs." | "ms." | "sr." | "sra." | "st." | "no." | "a.m." | "p.m." | "u.s." | "etc." | "vs." | "apt.");
+            if !abbrev && (next.is_uppercase() || matches!(next, '¿' | '¡')) && cur.trim().split_whitespace().count() >= 3 {
+                out.push(cur.trim().to_string());
+                cur.clear();
+            }
+        }
+    }
+    if !cur.trim().is_empty() {
+        out.push(cur.trim().to_string());
+    }
+    out
+}
+
+/// "$ 249.99" → "$249.99"; espacios antes de signos.
+fn tidy(s: &str) -> String {
+    let mut out = String::with_capacity(s.len());
+    let chars: Vec<char> = s.chars().collect();
+    let mut i = 0;
+    while i < chars.len() {
+        let c = chars[i];
+        if c == '$' && chars.get(i + 1) == Some(&' ') && chars.get(i + 2).map(|d| d.is_ascii_digit()).unwrap_or(false) {
+            out.push('$');
+            i += 2;
+            continue;
+        }
+        if c == ' ' && matches!(chars.get(i + 1), Some(',') | Some('.') | Some('?') | Some('!') | Some('%')) {
+            i += 1;
+            continue;
+        }
+        out.push(c);
+        i += 1;
+    }
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn oraciones() {
+        assert_eq!(split_sentences("The rate is 6.5 percent. Is that ok?"), vec!["The rate is 6.5 percent.", "Is that ok?"]);
+        assert_eq!(split_sentences("Come at 9 a.m. Monday please."), vec!["Come at 9 a.m. Monday please."]);
+        assert_eq!(split_sentences("Hola. ¿Cómo está usted hoy?"), vec!["Hola. ¿Cómo está usted hoy?"]);
+    }
+    #[test]
+    fn limpia() {
+        assert_eq!(tidy("Su copago es de $ 25 ."), "Su copago es de $25.");
+    }
+}

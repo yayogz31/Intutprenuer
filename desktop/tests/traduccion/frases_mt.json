@@ -1,0 +1,1310 @@
+{
+ "_nota": "Set para comparar traductores locales (CLAUDE.md §4a). Frases típicas de llamadas interpretadas, con una traducción de referencia, palabras que deben/no deben aparecer (opciones separadas por |, sin acentos) y datos que no se pueden perder. Sin datos personales reales.",
+ "casos": [
+  {
+   "id": "en-s01",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "I'm calling to follow up on the claim you filed last week.",
+   "ref": "Le llamo para dar seguimiento al reclamo que presentó la semana pasada.",
+   "debe": [
+    "reclam"
+   ],
+   "no_debe": [
+    "juego"
+   ]
+  },
+  {
+   "id": "en-s02",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "The adjuster will contact you within two business days.",
+   "ref": "El perito de seguros se comunicará con usted en un plazo de dos días hábiles.",
+   "debe": [
+    "perito",
+    "dias habiles|dias laborables"
+   ]
+  },
+  {
+   "id": "en-s03",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "Your deductible is $500, so we'll pay $2,350 for the repairs.",
+   "ref": "Su deducible es de $500, así que pagaremos $2,350 por las reparaciones.",
+   "debe": [
+    "deducible"
+   ],
+   "datos": [
+    "500",
+    "2,350|2.350|2350"
+   ]
+  },
+  {
+   "id": "en-s04",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "Unfortunately, the damage to your roof is not covered under your policy.",
+   "ref": "Desafortunadamente, el daño a su techo no está cubierto por su póliza.",
+   "debe": [
+    "poliza",
+    "cubiert"
+   ],
+   "no_debe": [
+    "politica"
+   ]
+  },
+  {
+   "id": "en-s05",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "Was anyone injured in the accident?",
+   "ref": "¿Alguien resultó lesionado en el accidente?",
+   "debe": [
+    "accidente",
+    "herid|lesionad|lastimad"
+   ]
+  },
+  {
+   "id": "en-s06",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "The other driver was at fault, so their insurance should cover the rental car.",
+   "ref": "El otro conductor tuvo la culpa, así que su seguro debería cubrir el auto de alquiler.",
+   "debe": [
+    "culpa|culpable|responsable",
+    "seguro"
+   ]
+  },
+  {
+   "id": "en-s07",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "Your premium will go up by $18 a month at renewal.",
+   "ref": "Su prima aumentará $18 al mes en la renovación.",
+   "debe": [
+    "prima",
+    "renovacion"
+   ],
+   "no_debe": [
+    "premio"
+   ],
+   "datos": [
+    "18"
+   ]
+  },
+  {
+   "id": "en-s08",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "Bear with me while I pull up your policy.",
+   "ref": "Permítame un momento mientras busco su póliza.",
+   "debe": [
+    "poliza",
+    "momento|espere|permitame|paciencia"
+   ],
+   "no_debe": [
+    "oso",
+    "politica"
+   ]
+  },
+  {
+   "id": "en-s09",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "We need a copy of the police report and photos of the damage.",
+   "ref": "Necesitamos una copia del informe policial y fotos de los daños.",
+   "debe": [
+    "policia|policial",
+    "foto"
+   ]
+  },
+  {
+   "id": "en-s10",
+   "tema": "seguros",
+   "lang": "en",
+   "src": "The car was declared a total loss.",
+   "ref": "El auto fue declarado pérdida total.",
+   "debe": [
+    "perdida total"
+   ]
+  },
+  {
+   "id": "en-m01",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Take one tablet by mouth twice a day with food.",
+   "ref": "Tome una tableta por vía oral dos veces al día con alimentos.",
+   "debe": [
+    "dos veces al dia",
+    "tableta|pastilla|comprimido"
+   ],
+   "datos": [
+    "una|1"
+   ]
+  },
+  {
+   "id": "en-m02",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Are you currently taking any medications?",
+   "ref": "¿Está tomando algún medicamento actualmente?",
+   "debe": [
+    "medicamento|medicacion"
+   ],
+   "no_debe": [
+    "medicina"
+   ]
+  },
+  {
+   "id": "en-m03",
+   "tema": "medico",
+   "lang": "en",
+   "src": "The doctor wants to schedule a follow-up appointment in two weeks.",
+   "ref": "El médico quiere programar una cita de seguimiento en dos semanas.",
+   "debe": [
+    "cita",
+    "seguimiento"
+   ],
+   "no_debe": [
+    "nombramiento"
+   ]
+  },
+  {
+   "id": "en-m04",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Your blood pressure is a little high today, 150 over 95.",
+   "ref": "Su presión arterial está un poco alta hoy, 150 sobre 95.",
+   "debe": [
+    "presion"
+   ],
+   "datos": [
+    "150",
+    "95"
+   ]
+  },
+  {
+   "id": "en-m05",
+   "tema": "medico",
+   "lang": "en",
+   "src": "I'm going to send a prescription for metformin 500 mg to your pharmacy.",
+   "ref": "Voy a enviar una receta de metformina de 500 mg a su farmacia.",
+   "debe": [
+    "receta",
+    "farmacia",
+    "metformin"
+   ],
+   "datos": [
+    "500 mg|500 miligramos"
+   ]
+  },
+  {
+   "id": "en-m06",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Do you have any allergies to medications?",
+   "ref": "¿Tiene alergia a algún medicamento?",
+   "debe": [
+    "alergi",
+    "medicamento"
+   ],
+   "no_debe": [
+    "medicina"
+   ]
+  },
+  {
+   "id": "en-m07",
+   "tema": "medico",
+   "lang": "en",
+   "src": "You may experience some nausea or dizziness.",
+   "ref": "Es posible que tenga algo de náuseas o mareos.",
+   "debe": [
+    "nausea",
+    "mareo"
+   ]
+  },
+  {
+   "id": "en-m08",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Please don't eat or drink anything after midnight before the procedure.",
+   "ref": "Por favor, no coma ni beba nada después de la medianoche antes del procedimiento.",
+   "debe": [
+    "medianoche",
+    "procedimiento"
+   ]
+  },
+  {
+   "id": "en-m09",
+   "tema": "medico",
+   "lang": "en",
+   "src": "The patient was discharged from the hospital yesterday.",
+   "ref": "Al paciente le dieron de alta del hospital ayer.",
+   "debe": [
+    "alta"
+   ],
+   "no_debe": [
+    "descarg"
+   ]
+  },
+  {
+   "id": "en-m10",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Your copay for this visit is $25.",
+   "ref": "Su copago por esta consulta es de $25.",
+   "debe": [
+    "copago"
+   ],
+   "datos": [
+    "25"
+   ]
+  },
+  {
+   "id": "en-m11",
+   "tema": "medico",
+   "lang": "en",
+   "src": "How long have you had this pain in your chest?",
+   "ref": "¿Desde hace cuánto tiempo tiene este dolor en el pecho?",
+   "debe": [
+    "dolor",
+    "pecho"
+   ]
+  },
+  {
+   "id": "en-m12",
+   "tema": "medico",
+   "lang": "en",
+   "src": "On a scale from 1 to 10, how bad is the pain?",
+   "ref": "En una escala del 1 al 10, ¿qué tan fuerte es el dolor?",
+   "debe": [
+    "escala",
+    "dolor"
+   ],
+   "datos": [
+    "1",
+    "10"
+   ]
+  },
+  {
+   "id": "en-m13",
+   "tema": "medico",
+   "lang": "en",
+   "src": "You need to fill this prescription before Friday.",
+   "ref": "Necesita surtir esta receta antes del viernes.",
+   "debe": [
+    "receta",
+    "viernes"
+   ],
+   "no_debe": [
+    "llenar"
+   ]
+  },
+  {
+   "id": "en-m14",
+   "tema": "medico",
+   "lang": "en",
+   "src": "She's been running a fever since Monday.",
+   "ref": "Ha tenido fiebre desde el lunes.",
+   "debe": [
+    "fiebre",
+    "lunes"
+   ],
+   "no_debe": [
+    "corr"
+   ]
+  },
+  {
+   "id": "en-m15",
+   "tema": "medico",
+   "lang": "en",
+   "src": "Your lab results came back normal.",
+   "ref": "Los resultados de sus análisis salieron normales.",
+   "debe": [
+    "resultado",
+    "normal"
+   ]
+  },
+  {
+   "id": "en-b01",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "I see an unauthorized charge of $249.99 on your account.",
+   "ref": "Veo un cargo no autorizado de $249.99 en su cuenta.",
+   "debe": [
+    "cargo",
+    "cuenta"
+   ],
+   "datos": [
+    "249.99|249,99"
+   ]
+  },
+  {
+   "id": "en-b02",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "Your current balance is $1,532.40 and your payment is due on the 15th.",
+   "ref": "Su saldo actual es de $1,532.40 y su pago vence el día 15.",
+   "debe": [
+    "saldo",
+    "pago"
+   ],
+   "no_debe": [
+    "equilibrio"
+   ],
+   "datos": [
+    "1,532.40|1.532,40|1532.40",
+    "15"
+   ]
+  },
+  {
+   "id": "en-b03",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "Can you verify the last four digits of your card?",
+   "ref": "¿Puede verificar los últimos cuatro dígitos de su tarjeta?",
+   "debe": [
+    "ultimos cuatro digitos|ultimos 4 digitos",
+    "tarjeta"
+   ]
+  },
+  {
+   "id": "en-b04",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "We'll send a new debit card to the address on file.",
+   "ref": "Le enviaremos una nueva tarjeta de débito a la dirección registrada.",
+   "debe": [
+    "tarjeta de debito",
+    "direccion"
+   ]
+  },
+  {
+   "id": "en-b05",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "The interest rate on your mortgage loan is 6.5 percent.",
+   "ref": "La tasa de interés de su préstamo hipotecario es del 6.5 por ciento.",
+   "debe": [
+    "tasa de interes",
+    "hipotec"
+   ],
+   "datos": [
+    "6.5|6,5"
+   ]
+  },
+  {
+   "id": "en-b06",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "The account was overdrawn, so you were charged a $35 fee.",
+   "ref": "La cuenta quedó sobregirada, así que se le cobró un cargo de $35.",
+   "debe": [
+    "sobregir|descubierto",
+    "cuenta"
+   ],
+   "datos": [
+    "35"
+   ]
+  },
+  {
+   "id": "en-b07",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "I'm going to place a hold on the card while we investigate.",
+   "ref": "Voy a bloquear la tarjeta mientras investigamos.",
+   "debe": [
+    "tarjeta",
+    "bloque|retencion|suspend|congel"
+   ]
+  },
+  {
+   "id": "en-b08",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "Your statement shows a minimum payment of $75.",
+   "ref": "Su estado de cuenta muestra un pago mínimo de $75.",
+   "debe": [
+    "estado de cuenta",
+    "pago minimo"
+   ],
+   "no_debe": [
+    "declaracion"
+   ],
+   "datos": [
+    "75"
+   ]
+  },
+  {
+   "id": "en-b09",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "The wire transfer should arrive in one to three business days.",
+   "ref": "La transferencia bancaria debería llegar en uno a tres días hábiles.",
+   "debe": [
+    "transferencia"
+   ]
+  },
+  {
+   "id": "en-b10",
+   "tema": "bancario",
+   "lang": "en",
+   "src": "Your routing number is 021000021.",
+   "ref": "Su número de ruta es 021000021.",
+   "debe": [
+    "numero de ruta|numero de enrutamiento|numero de transito"
+   ],
+   "datos": [
+    "021000021"
+   ]
+  },
+  {
+   "id": "en-l01",
+   "tema": "legal",
+   "lang": "en",
+   "src": "Your court date has been rescheduled to March 3rd at 9 a.m.",
+   "ref": "Su fecha de audiencia fue reprogramada para el 3 de marzo a las 9 a. m.",
+   "debe": [
+    "marzo"
+   ],
+   "datos": [
+    "3",
+    "9"
+   ]
+  },
+  {
+   "id": "en-l02",
+   "tema": "legal",
+   "lang": "en",
+   "src": "You have the right to remain silent.",
+   "ref": "Usted tiene derecho a guardar silencio.",
+   "debe": [
+    "derecho",
+    "silencio"
+   ]
+  },
+  {
+   "id": "en-l03",
+   "tema": "legal",
+   "lang": "en",
+   "src": "The judge granted the restraining order.",
+   "ref": "El juez otorgó la orden de restricción.",
+   "debe": [
+    "juez",
+    "orden de restriccion|orden de alejamiento"
+   ]
+  },
+  {
+   "id": "en-l04",
+   "tema": "legal",
+   "lang": "en",
+   "src": "He was charged with driving under the influence.",
+   "ref": "Lo acusaron de conducir bajo los efectos del alcohol.",
+   "debe": [
+    "acus|cargo",
+    "bajo los efectos|bajo la influencia|en estado de ebriedad"
+   ]
+  },
+  {
+   "id": "en-l05",
+   "tema": "legal",
+   "lang": "en",
+   "src": "Do you understand the charges against you?",
+   "ref": "¿Entiende los cargos en su contra?",
+   "debe": [
+    "cargos"
+   ]
+  },
+  {
+   "id": "en-l06",
+   "tema": "legal",
+   "lang": "en",
+   "src": "Your attorney will file a motion to dismiss the case.",
+   "ref": "Su abogado presentará una moción para desestimar el caso.",
+   "debe": [
+    "abogad",
+    "mocion"
+   ]
+  },
+  {
+   "id": "en-l07",
+   "tema": "legal",
+   "lang": "en",
+   "src": "The bail was set at $10,000.",
+   "ref": "La fianza se fijó en $10,000.",
+   "debe": [
+    "fianza"
+   ],
+   "datos": [
+    "10,000|10.000|10000"
+   ]
+  },
+  {
+   "id": "en-l08",
+   "tema": "legal",
+   "lang": "en",
+   "src": "You need to appear in court or a warrant will be issued for your arrest.",
+   "ref": "Debe presentarse ante el tribunal o se emitirá una orden de arresto en su contra.",
+   "debe": [
+    "orden de arresto|orden de detencion|orden de captura",
+    "tribunal|corte"
+   ]
+  },
+  {
+   "id": "en-i01",
+   "tema": "legal",
+   "lang": "en",
+   "src": "Your green card application is still being processed.",
+   "ref": "Su solicitud de tarjeta de residencia (green card) todavía se está procesando.",
+   "debe": [
+    "solicitud",
+    "residencia|green card"
+   ]
+  },
+  {
+   "id": "en-i02",
+   "tema": "legal",
+   "lang": "en",
+   "src": "You'll receive a notice for your biometrics appointment in the mail.",
+   "ref": "Recibirá por correo un aviso para su cita de datos biométricos.",
+   "debe": [
+    "cita",
+    "biometric",
+    "aviso|notificacion"
+   ]
+  },
+  {
+   "id": "en-i03",
+   "tema": "legal",
+   "lang": "en",
+   "src": "Do you have a valid work permit?",
+   "ref": "¿Tiene un permiso de trabajo vigente?",
+   "debe": [
+    "permiso de trabajo"
+   ]
+  },
+  {
+   "id": "en-i04",
+   "tema": "legal",
+   "lang": "en",
+   "src": "The asylum interview is scheduled for June 12th.",
+   "ref": "La entrevista de asilo está programada para el 12 de junio.",
+   "debe": [
+    "asilo",
+    "entrevista",
+    "junio"
+   ],
+   "datos": [
+    "12"
+   ]
+  },
+  {
+   "id": "en-g01",
+   "tema": "general",
+   "lang": "en",
+   "src": "Your SNAP benefits will be deposited on your EBT card on the 5th.",
+   "ref": "Sus beneficios de SNAP se depositarán en su tarjeta EBT el día 5.",
+   "debe": [
+    "beneficios",
+    "EBT",
+    "SNAP"
+   ],
+   "datos": [
+    "5"
+   ]
+  },
+  {
+   "id": "en-g02",
+   "tema": "general",
+   "lang": "en",
+   "src": "You need to renew your driver's license at the DMV.",
+   "ref": "Necesita renovar su licencia de conducir en el DMV.",
+   "debe": [
+    "licencia de conducir|licencia de manejo",
+    "DMV",
+    "renovar"
+   ]
+  },
+  {
+   "id": "en-g03",
+   "tema": "general",
+   "lang": "en",
+   "src": "Please hold for a moment while I transfer your call.",
+   "ref": "Por favor, espere un momento mientras transfiero su llamada.",
+   "debe": [
+    "espere|aguarde|no cuelgue",
+    "llamada"
+   ],
+   "no_debe": [
+    "sostenga",
+    "mantenga"
+   ]
+  },
+  {
+   "id": "en-g04",
+   "tema": "general",
+   "lang": "en",
+   "src": "You're all set. Is there anything else I can help you with?",
+   "ref": "Ya está todo listo. ¿Hay algo más en lo que pueda ayudarle?",
+   "debe": [
+    "listo|todo esta|ya esta",
+    "algo mas"
+   ],
+   "no_debe": [
+    "conjunto"
+   ]
+  },
+  {
+   "id": "en-g05",
+   "tema": "general",
+   "lang": "en",
+   "src": "Can you spell your last name for me?",
+   "ref": "¿Me puede deletrear su apellido?",
+   "debe": [
+    "deletre",
+    "apellido"
+   ],
+   "no_debe": [
+    "hechizo"
+   ]
+  },
+  {
+   "id": "en-g06",
+   "tema": "general",
+   "lang": "en",
+   "src": "Go ahead, I'm listening.",
+   "ref": "Adelante, le escucho.",
+   "debe": [
+    "adelante|siga|continue"
+   ]
+  },
+  {
+   "id": "en-n01",
+   "tema": "general",
+   "lang": "en",
+   "src": "Your appointment is on Tuesday, April 22nd at 2:45 p.m.",
+   "ref": "Su cita es el martes 22 de abril a las 2:45 p. m.",
+   "debe": [
+    "martes",
+    "abril",
+    "cita"
+   ],
+   "datos": [
+    "22",
+    "2:45"
+   ]
+  },
+  {
+   "id": "en-n02",
+   "tema": "general",
+   "lang": "en",
+   "src": "The total amount due is $3,482.17.",
+   "ref": "El monto total adeudado es de $3,482.17.",
+   "datos": [
+    "3,482.17|3.482,17|3482.17"
+   ]
+  },
+  {
+   "id": "en-n03",
+   "tema": "general",
+   "lang": "en",
+   "src": "My date of birth is 07/14/1985.",
+   "ref": "Mi fecha de nacimiento es el 07/14/1985.",
+   "debe": [
+    "fecha de nacimiento"
+   ],
+   "datos": [
+    "07/14/1985|14/07/1985|14 de julio de 1985"
+   ]
+  },
+  {
+   "id": "en-n04",
+   "tema": "general",
+   "lang": "en",
+   "src": "The reference number is 8 8 4 7 2 1 9.",
+   "ref": "El número de referencia es 8 8 4 7 2 1 9.",
+   "datos": [
+    "8 8 4 7 2 1 9|8847219"
+   ]
+  },
+  {
+   "id": "en-n05",
+   "tema": "general",
+   "lang": "en",
+   "src": "I paid fifteen hundred dollars last month.",
+   "ref": "Pagué mil quinientos dólares el mes pasado.",
+   "datos": [
+    "mil quinientos|1,500|1.500|1500"
+   ]
+  },
+  {
+   "id": "en-n06",
+   "tema": "general",
+   "lang": "en",
+   "src": "There are 3 people in the household and the monthly income is $2,900.",
+   "ref": "Hay 3 personas en el hogar y el ingreso mensual es de $2,900.",
+   "datos": [
+    "3",
+    "2,900|2.900|2900"
+   ]
+  },
+  {
+   "id": "es-s01",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "Me chocaron por atrás cuando estaba parado en el semáforo.",
+   "ref": "Someone rear-ended me while I was stopped at the traffic light.",
+   "debe": [
+    "light|signal",
+    "behind|rear"
+   ]
+  },
+  {
+   "id": "es-s02",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "La aseguranza no me quiere pagar el reclamo.",
+   "ref": "The insurance company doesn't want to pay my claim.",
+   "debe": [
+    "insurance",
+    "claim"
+   ],
+   "no_debe": [
+    "assurance"
+   ]
+  },
+  {
+   "id": "es-s03",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "El perito vino a ver el carro el martes.",
+   "ref": "The adjuster came to look at the car on Tuesday.",
+   "debe": [
+    "adjuster",
+    "tuesday"
+   ],
+   "no_debe": [
+    "expert"
+   ]
+  },
+  {
+   "id": "es-s04",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "El otro conductor no tenía seguro.",
+   "ref": "The other driver didn't have insurance.",
+   "debe": [
+    "insurance",
+    "driver"
+   ],
+   "no_debe": [
+    "sure"
+   ]
+  },
+  {
+   "id": "es-s05",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "Ya mandé las fotos del daño y el reporte de la policía.",
+   "ref": "I already sent the photos of the damage and the police report.",
+   "debe": [
+    "photo",
+    "police report"
+   ]
+  },
+  {
+   "id": "es-s06",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "¿Cuánto es el deducible de mi póliza?",
+   "ref": "How much is the deductible on my policy?",
+   "debe": [
+    "deductible",
+    "policy"
+   ]
+  },
+  {
+   "id": "es-s07",
+   "tema": "seguros",
+   "lang": "es",
+   "src": "Se me metió el agua a la casa por la tormenta.",
+   "ref": "Water got into my house because of the storm.",
+   "debe": [
+    "water",
+    "storm"
+   ]
+  },
+  {
+   "id": "es-m01",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Traigo un dolor muy fuerte en el estómago desde anoche.",
+   "ref": "I've had very bad stomach pain since last night.",
+   "debe": [
+    "pain",
+    "stomach",
+    "last night"
+   ],
+   "no_debe": [
+    "bring"
+   ]
+  },
+  {
+   "id": "es-m02",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Estoy tomando metformina de 850 miligramos dos veces al día.",
+   "ref": "I'm taking metformin 850 milligrams twice a day.",
+   "debe": [
+    "metformin",
+    "twice a day|two times a day"
+   ],
+   "datos": [
+    "850"
+   ]
+  },
+  {
+   "id": "es-m03",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Me dieron de alta el viernes pero sigo con fiebre.",
+   "ref": "I was discharged on Friday but I still have a fever.",
+   "debe": [
+    "discharged",
+    "fever",
+    "friday"
+   ]
+  },
+  {
+   "id": "es-m04",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Necesito una cita con el doctor para mi hijo.",
+   "ref": "I need an appointment with the doctor for my son.",
+   "debe": [
+    "appointment",
+    "doctor",
+    "son"
+   ],
+   "no_debe": [
+    "quote"
+   ]
+  },
+  {
+   "id": "es-m05",
+   "tema": "medico",
+   "lang": "es",
+   "src": "La receta se me acabó y no he podido surtirla.",
+   "ref": "My prescription ran out and I haven't been able to fill it.",
+   "debe": [
+    "prescription",
+    "fill"
+   ],
+   "no_debe": [
+    "recipe"
+   ]
+  },
+  {
+   "id": "es-m06",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Soy alérgica a la penicilina.",
+   "ref": "I'm allergic to penicillin.",
+   "debe": [
+    "allergic",
+    "penicillin"
+   ]
+  },
+  {
+   "id": "es-m07",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Tengo la presión alta y el azúcar en 240.",
+   "ref": "I have high blood pressure and my blood sugar is at 240.",
+   "debe": [
+    "blood pressure|pressure",
+    "sugar"
+   ],
+   "datos": [
+    "240"
+   ]
+  },
+  {
+   "id": "es-m08",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Me duele la cabeza y me siento mareada.",
+   "ref": "My head hurts and I feel dizzy.",
+   "debe": [
+    "head",
+    "dizzy"
+   ]
+  },
+  {
+   "id": "es-m09",
+   "tema": "medico",
+   "lang": "es",
+   "src": "¿Tengo que ir en ayunas a los análisis?",
+   "ref": "Do I have to fast before the lab tests?",
+   "debe": [
+    "fast|empty stomach|without eating",
+    "test"
+   ]
+  },
+  {
+   "id": "es-m10",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Estoy embarazada de cinco meses.",
+   "ref": "I'm five months pregnant.",
+   "debe": [
+    "pregnant"
+   ],
+   "datos": [
+    "five|5"
+   ]
+  },
+  {
+   "id": "es-m11",
+   "tema": "medico",
+   "lang": "es",
+   "src": "Me pusieron una inyección en el brazo y se me hinchó.",
+   "ref": "They gave me a shot in my arm and it swelled up.",
+   "debe": [
+    "injection|shot",
+    "arm",
+    "swell|swollen"
+   ]
+  },
+  {
+   "id": "es-m12",
+   "tema": "medico",
+   "lang": "es",
+   "src": "¿Cuánto me va a costar el copago?",
+   "ref": "How much is the copay going to cost me?",
+   "debe": [
+    "copay|co-pay|copayment"
+   ]
+  },
+  {
+   "id": "es-b01",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "Me aparece un cargo que yo no hice por 89 dólares con 50 centavos.",
+   "ref": "There's a charge I didn't make for 89 dollars and 50 cents.",
+   "debe": [
+    "charge"
+   ],
+   "datos": [
+    "89",
+    "50"
+   ]
+  },
+  {
+   "id": "es-b02",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "Quiero saber el saldo de mi cuenta de cheques.",
+   "ref": "I want to know the balance of my checking account.",
+   "debe": [
+    "balance",
+    "checking account"
+   ]
+  },
+  {
+   "id": "es-b03",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "Perdí mi tarjeta y quiero cancelarla.",
+   "ref": "I lost my card and I want to cancel it.",
+   "debe": [
+    "lost",
+    "card",
+    "cancel"
+   ]
+  },
+  {
+   "id": "es-b04",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "El pago de la hipoteca es de 1.850 dólares al mes.",
+   "ref": "The mortgage payment is 1,850 dollars a month.",
+   "debe": [
+    "mortgage",
+    "payment"
+   ],
+   "datos": [
+    "1,850|1850"
+   ]
+  },
+  {
+   "id": "es-b05",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "Me cobraron dos veces la misma compra.",
+   "ref": "I was charged twice for the same purchase.",
+   "debe": [
+    "charged twice|charged me twice",
+    "purchase"
+   ]
+  },
+  {
+   "id": "es-b06",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "La cuenta está a nombre de mi esposo.",
+   "ref": "The account is in my husband's name.",
+   "debe": [
+    "account",
+    "husband"
+   ],
+   "no_debe": [
+    "bill"
+   ]
+  },
+  {
+   "id": "es-b07",
+   "tema": "bancario",
+   "lang": "es",
+   "src": "Hice una transferencia de 2,500 pesos ayer.",
+   "ref": "I made a transfer of 2,500 pesos yesterday.",
+   "debe": [
+    "transfer",
+    "yesterday"
+   ],
+   "datos": [
+    "2,500|2500"
+   ]
+  },
+  {
+   "id": "es-l01",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Mi abogado dice que tengo que presentarme en la corte el 3 de abril.",
+   "ref": "My lawyer says I have to appear in court on April 3rd.",
+   "debe": [
+    "lawyer|attorney",
+    "court",
+    "april"
+   ],
+   "datos": [
+    "3"
+   ]
+  },
+  {
+   "id": "es-l02",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Me levantaron una multa por exceso de velocidad.",
+   "ref": "I got a speeding ticket.",
+   "debe": [
+    "speeding|speed",
+    "ticket|fine"
+   ]
+  },
+  {
+   "id": "es-l03",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Quiero pedir la custodia de mis hijos.",
+   "ref": "I want to request custody of my children.",
+   "debe": [
+    "custody",
+    "children|kids"
+   ]
+  },
+  {
+   "id": "es-l04",
+   "tema": "legal",
+   "lang": "es",
+   "src": "No entendí los cargos que me están poniendo.",
+   "ref": "I didn't understand the charges they're bringing against me.",
+   "debe": [
+    "charges"
+   ],
+   "no_debe": [
+    "positions"
+   ]
+  },
+  {
+   "id": "es-l05",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Mi esposo está detenido desde el sábado.",
+   "ref": "My husband has been detained since Saturday.",
+   "debe": [
+    "husband",
+    "detained|arrested|in custody",
+    "saturday"
+   ]
+  },
+  {
+   "id": "es-i01",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Ya metí mi solicitud de asilo pero no me han dado el permiso de trabajo.",
+   "ref": "I already submitted my asylum application but they haven't given me the work permit.",
+   "debe": [
+    "asylum",
+    "work permit|work authorization"
+   ]
+  },
+  {
+   "id": "es-i02",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Tengo mi residencia desde 2015.",
+   "ref": "I've had my permanent residence since 2015.",
+   "debe": [
+    "residen|green card"
+   ],
+   "datos": [
+    "2015"
+   ]
+  },
+  {
+   "id": "es-i03",
+   "tema": "legal",
+   "lang": "es",
+   "src": "Me llegó una carta de inmigración para la cita de huellas.",
+   "ref": "I got a letter from immigration for the fingerprint appointment.",
+   "debe": [
+    "immigration",
+    "fingerprint|biometric",
+    "appointment"
+   ],
+   "no_debe": [
+    "quote"
+   ]
+  },
+  {
+   "id": "es-g01",
+   "tema": "general",
+   "lang": "es",
+   "src": "Quiero aplicar para las estampillas de comida.",
+   "ref": "I want to apply for food stamps.",
+   "debe": [
+    "food stamps|snap"
+   ]
+  },
+  {
+   "id": "es-g02",
+   "tema": "general",
+   "lang": "es",
+   "src": "Me corrieron del trabajo la semana pasada.",
+   "ref": "I got fired from my job last week.",
+   "debe": [
+    "fired|let go|dismissed|laid off"
+   ],
+   "no_debe": [
+    "ran"
+   ]
+  },
+  {
+   "id": "es-g03",
+   "tema": "general",
+   "lang": "es",
+   "src": "Ahorita no tengo el número a la mano, ¿puedo llamar después?",
+   "ref": "I don't have the number on hand right now, can I call back later?",
+   "debe": [
+    "number",
+    "call"
+   ]
+  },
+  {
+   "id": "es-g04",
+   "tema": "general",
+   "lang": "es",
+   "src": "Vivo en el 245 de la calle Oak, apartamento 3B.",
+   "ref": "I live at 245 Oak Street, apartment 3B.",
+   "debe": [
+    "apartment|apt"
+   ],
+   "datos": [
+    "245",
+    "3B"
+   ]
+  },
+  {
+   "id": "es-n01",
+   "tema": "general",
+   "lang": "es",
+   "src": "Mi número de teléfono es el 786 555 0193.",
+   "ref": "My phone number is 786 555 0193.",
+   "debe": [
+    "phone number"
+   ],
+   "datos": [
+    "786",
+    "555",
+    "0193"
+   ]
+  },
+  {
+   "id": "es-n02",
+   "tema": "general",
+   "lang": "es",
+   "src": "Nací el 14 de febrero de 1979.",
+   "ref": "I was born on February 14, 1979.",
+   "debe": [
+    "born",
+    "february"
+   ],
+   "datos": [
+    "14",
+    "1979"
+   ]
+  },
+  {
+   "id": "es-n03",
+   "tema": "general",
+   "lang": "es",
+   "src": "La cita es a las tres y media de la tarde.",
+   "ref": "The appointment is at three thirty in the afternoon.",
+   "debe": [
+    "appointment",
+    "afternoon|p.m.|pm"
+   ],
+   "datos": [
+    "three thirty|3:30|half past three"
+   ]
+  },
+  {
+   "id": "es-n04",
+   "tema": "general",
+   "lang": "es",
+   "src": "Debo como cuatro mil quinientos dólares.",
+   "ref": "I owe about four thousand five hundred dollars.",
+   "debe": [
+    "owe"
+   ],
+   "datos": [
+    "4,500|4500|four thousand five hundred"
+   ]
+  },
+  {
+   "id": "es-n05",
+   "tema": "general",
+   "lang": "es",
+   "src": "Somos cinco en la casa y gano 2.300 al mes.",
+   "ref": "There are five of us in the house and I make 2,300 a month.",
+   "datos": [
+    "five|5",
+    "2,300|2300"
+   ]
+  },
+  {
+   "id": "es-n06",
+   "tema": "general",
+   "lang": "es",
+   "src": "Los últimos cuatro de mi seguro social son 4 4 1 9.",
+   "ref": "The last four of my Social Security are 4 4 1 9.",
+   "debe": [
+    "social security"
+   ],
+   "datos": [
+    "4 4 1 9|4419"
+   ]
+  }
+ ]
+}

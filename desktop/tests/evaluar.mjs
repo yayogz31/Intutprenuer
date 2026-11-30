@@ -51,7 +51,11 @@ function safe(part, newText) {
   const dOld = digitsUI(part.text), dNew = digitsUI(newText);
   const subseq = (a, b) => { let i = 0; for (const c of b) if (c === a[i]) i++; return i === a.length; };
   const rOld = (part.text.match(/\d/g) || []).join(""), rNew = (newText.match(/\d/g) || []).join("");
-  if (dOld.length >= 1 && !subseq(dOld, dNew) && !(rOld.length >= 1 && subseq(rOld, rNew) && subseq(rOld, dNew + rNew))) return false;
+  // el modelo preciso puede CORREGIR dígitos que el rápido oyó mal ("4578931" → "4578921": misma cantidad, la mayoría
+  // igual), pero nunca quitar dígitos: si tiene menos, se queda el texto que ya estaba
+  const lcs = (a, b) => { const d = Array(b.length + 1).fill(0); for (const c of a) { let prev = 0; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = c === b[j - 1] ? prev + 1 : Math.max(d[j], d[j - 1]); prev = t; } } return d[b.length]; };
+  const fixesDigits = dNew.length >= dOld.length && lcs(dOld, dNew) >= Math.ceil(dOld.length * 0.6);
+  if (dOld.length >= 1 && !subseq(dOld, dNew) && !fixesDigits && !(rOld.length >= 1 && subseq(rOld, rNew) && subseq(rOld, dNew + rNew))) return false;
   const heard = Math.max(dOld.length, (part.text.match(/\d/g) || []).length);
   if (dOld.length >= 1 && dNew.length - heard > Math.max(3, Math.ceil(heard * 0.5))) return false;
   return true;

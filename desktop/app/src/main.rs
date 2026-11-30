@@ -4,11 +4,9 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 use inturp_core::audio::Source;
-use inturp_core::models::{self, ModelId};
+use inturp_core::models;
 use inturp_core::{paths, Engine, Event, LangMode, StartOptions};
-use std::borrow::Cow;
 use std::sync::Arc;
-use tauri::http::{Response, StatusCode};
 use tauri::{Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
 struct AppState {
@@ -59,6 +57,13 @@ fn set_hints(state: tauri::State<'_, AppState>, terms: Vec<String>) {
 #[tauri::command]
 fn retranscribe(state: tauri::State<'_, AppState>, seg: u64, lang: LangMode) -> bool {
     state.engine.retranscribe(seg, lang)
+}
+
+/// Traduce una frase con el traductor local (opus-mt). Corre fuera del hilo de la ventana.
+#[tauri::command]
+async fn translate(state: tauri::State<'_, AppState>, text: String, from: String, quick: Option<bool>) -> Res<String> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.translate(&text, &from, quick.unwrap_or(false))).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
@@ -277,54 +282,6 @@ fn clean_webview_cache() -> u64 {
     freed
 }
 
-/// Dirección base de los modelos de traducción tal como la ve la ventana.
-fn models_base() -> &'static str {
-    if cfg!(windows) {
-        "http://models.localhost/"
-    } else {
-        "models://localhost/"
-    }
-}
-
-/// Protocolo `models://` — sirve, solo para lectura, los modelos de traducción de la carpeta de la app.
-fn serve_model(req: &tauri::http::Request<Vec<u8>>) -> Response<Cow<'static, [u8]>> {
-    let not_found = || Response::builder().status(StatusCode::NOT_FOUND).body(Cow::Borrowed(&b""[..])).unwrap();
-    let path = req.uri().path().trim_start_matches('/');
-    // solo archivos de traducción, sin ".." ni rutas absolutas
-    if !path.starts_with("bergamot/") || path.contains("..") || path.contains('\\') {
-        return not_found();
-    }
-    if path == "bergamot/registry.json" {
-        // registro con direcciones absolutas de este mismo protocolo
-        // misma dirección base que usa la interfaz: en Windows (WebView2) el protocolo propio se abre como
-        // http://models.localhost/ — "models://" no se puede descargar ahí (la traducción no cargaba)
-        let origin = models_base();
-        let mut reg = serde_json::Map::new();
-        let spec = models::spec(ModelId::Bergamot);
-        for pair in ["esen", "enes"] {
-            let mut files = serde_json::Map::new();
-            for f in spec.files.iter().filter(|f| f.rel.starts_with(&format!("bergamot/{pair}/"))) {
-                let part = if f.rel.contains("vocab") { "vocab" } else if f.rel.contains("lex") { "lex" } else { "model" };
-                files.insert(part.into(), serde_json::json!({ "name": format!("{origin}{}", f.rel), "size": f.size, "expectedSha256Hash": f.sha256 }));
-            }
-            reg.insert(pair.into(), serde_json::Value::Object(files));
-        }
-        return Response::builder()
-            .header("Content-Type", "application/json")
-            .header("Access-Control-Allow-Origin", "*")
-            .body(Cow::Owned(serde_json::to_vec(&reg).unwrap()))
-            .unwrap();
-    }
-    match std::fs::read(paths::models_dir().join(path)) {
-        Ok(bytes) => Response::builder()
-            .header("Content-Type", "application/octet-stream")
-            .header("Access-Control-Allow-Origin", "*")
-            .body(Cow::Owned(bytes))
-            .unwrap(),
-        Err(_) => not_found(),
-    }
-}
-
 /// Prueba de humo sin ventana (CI de Windows): arranca el núcleo, transcribe un WAV y termina.
 /// Uso: Inturpreneur.exe --smoke <archivo.wav> <resultado.json>
 fn smoke(wav: &str, out: &str) -> i32 {
@@ -349,6 +306,21 @@ fn smoke(wav: &str, out: &str) -> i32 {
         std::thread::sleep(std::time::Duration::from_secs(2));
         eng.wait_idle(std::time::Duration::from_secs(600));
     }
+    // traducción local (opus-mt con CTranslate2): descarga única, dos frases y su tiempo
+    let mut tr = serde_json::json!({});
+    match eng.download(models::ModelId::Translation) {
+        Err(e) => tr["error"] = serde_json::json!(e),
+        Ok(()) => {
+            for (k, text, from) in [("en_es", "The adjuster will call you tomorrow about your claim.", "en"), ("es_en", "Mi seguro no pagó la cuenta del hospital.", "es")] {
+                let t = std::time::Instant::now();
+                match eng.translate(text, from, false) {
+                    Ok(o) => tr[k] = serde_json::json!({ "text": o, "ms": t.elapsed().as_millis() as u64 }),
+                    Err(e) => tr["error"] = serde_json::json!(e),
+                }
+            }
+        }
+    }
+    println!("translation: {tr}");
     let rss_call = inturp_core::mem::rss_mb();
     eng.end();
     std::thread::sleep(std::time::Duration::from_secs(3));
@@ -358,6 +330,7 @@ fn smoke(wav: &str, out: &str) -> i32 {
     let report = serde_json::json!({
         "start": r.err(),
         "finals": finals,
+        "translation": tr,
         "rss_call_mb": rss_call,
         "rss_after_end_mb": rss_end,
         "seconds": t0.elapsed().as_secs_f64(),
@@ -366,7 +339,7 @@ fn smoke(wav: &str, out: &str) -> i32 {
     });
     let _ = std::fs::write(out, serde_json::to_vec_pretty(&report).unwrap());
     eng.shutdown();
-    if ok_start && finals > 0 {
+    if ok_start && finals > 0 && tr["error"].is_null() {
         0
     } else {
         1
@@ -423,9 +396,8 @@ fn main() {
     clean_update_leftovers();
 
     tauri::Builder::default()
-        .register_uri_scheme_protocol("models", |_ctx, req| serve_model(&req))
         .invoke_handler(tauri::generate_handler![
-            start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, diagnostics, prepare_models, models_ready, storage, cleanup, save_config,
+            start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, translate, diagnostics, prepare_models, models_ready, storage, cleanup, save_config,
             list_devices, retry_gpu, check_update, install_update, test_report
         ])
         .setup(move |app| {
@@ -442,8 +414,7 @@ fn main() {
             let mut cfg = read_config();
             let win = cfg.remove("_window");
             cfg.retain(|k, _| !k.starts_with('_'));
-            let models_base = models_base();
-            let mut boot = serde_json::json!({ "cfg": cfg, "modelsBase": models_base, "version": env!("CARGO_PKG_VERSION"), "lastStage": last_stage });
+            let mut boot = serde_json::json!({ "cfg": cfg, "version": env!("CARGO_PKG_VERSION"), "lastStage": last_stage });
             if std::env::var_os("INTURP_TEST_REPORT").is_some() {
                 boot["testReport"] = serde_json::Value::Bool(true);
             }

@@ -41,29 +41,7 @@ env:
   CMAKE_CXX_FLAGS_RELEASE: "/MD /O2 /Ob2 /DNDEBUG /utf-8"
 
 jobs:
-  # Modelos de traducción para la app (los mismos de la página), publicados una sola vez en Releases.
-  modelos-traduccion:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          sparse-checkout: models/bergamot
-      - name: Publicar models-v1 (si falta)
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          set -euo pipefail
-          if gh release view models-v1 --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then echo "models-v1 ya existe"; exit 0; fi
-          cd models/bergamot
-          sha256sum esen/* enes/*
-          gh release create models-v1 --repo "$GITHUB_REPOSITORY" --title "Translation models (one-time download)" \
-            --notes "Bergamot ES⇄EN (MPL-2.0). The desktop app downloads these files once and checks their SHA-256." \
-            --target "$GITHUB_SHA" --prerelease \
-            esen/vocab.esen.spm esen/lex.50.50.esen.s2t.bin esen/model.esen.intgemm.alphas.bin \
-            enes/lex.50.50.enes.s2t.bin enes/model.enes.intgemm.alphas.bin
-
   windows:
-    needs: modelos-traduccion
     runs-on: windows-latest
     timeout-minutes: 120
     steps:
@@ -235,7 +213,14 @@ jobs:
           if (-not (Test-Path $out)) { throw ("La app se cerró sin terminar la prueba. Código de salida: 0x{0:X8}" -f $p.ExitCode) }
           $r = Get-Content $out -Raw | ConvertFrom-Json
           "Código de salida: $($p.ExitCode) · frases: $($r.finals) · segundos: $([math]::Round($r.seconds,1))"
-          "RAM del núcleo: $($r.rss_call_mb) MB en llamada → $($r.rss_after_end_mb) MB tras End"
+          "RAM del núcleo: $($r.rss_call_mb) MB en llamada (con el traductor cargado) → $($r.rss_after_end_mb) MB tras End"
+          # traductor local (opus-mt con CTranslate2): debe traducir bien y rápido en el procesador de Windows
+          "Traducción EN→ES: $($r.translation.en_es.text) ($($r.translation.en_es.ms) ms)"
+          "Traducción ES→EN: $($r.translation.es_en.text) ($($r.translation.es_en.ms) ms)"
+          if ($r.translation.error) { throw "El traductor local no funciona en Windows: $($r.translation.error)" }
+          if ($r.translation.en_es.text -notmatch "(?i)reclam|mañana") { throw "La traducción EN→ES no es correcta: $($r.translation.en_es.text)" }
+          if ($r.translation.es_en.text -notmatch "(?i)insurance|hospital") { throw "La traducción ES→EN no es correcta: $($r.translation.es_en.text)" }
+          if ($r.translation.en_es.ms -gt 5000) { throw "La traducción es demasiado lenta en Windows ($($r.translation.en_es.ms) ms)" }
           $r.diagnostics
           # el ejecutable debe funcionar en procesadores sin AVX-512
           if ($r.diagnostics -notmatch "AVX2 = 1" -or $r.diagnostics -match "AVX512 = 1") { throw "whisper.cpp quedó compilado con instrucciones que no tienen todos los procesadores (AVX-512)" }
@@ -253,13 +238,8 @@ jobs:
           $pa = RunWait "$dir\Inturpreneur.exe" @("--audio-test", "3", "`"$at`"") 90
           if (-not (Test-Path $at)) { throw ("La prueba de audio cerró la app. Código: 0x{0:X8}" -f $pa.ExitCode) }
           "--- audio del sistema ---"; Get-Content $at
-          # 2b') traducción dentro de la ventana real (WebView2): la interfaz traduce con el traductor local
-          #      (Bergamot, modelos de models-v1) y reporta el resultado o el error exacto
-          $rel = "https://github.com/yayogz31/Intutprenuer/releases/download/models-v1"
-          foreach ($pair in "esen", "enes") { New-Item -ItemType Directory -Force "$dir\models\bergamot\$pair" | Out-Null }
-          foreach ($f in @("esen/vocab.esen.spm", "esen/lex.50.50.esen.s2t.bin", "esen/model.esen.intgemm.alphas.bin", "enes/vocab.esen.spm", "enes/lex.50.50.enes.s2t.bin", "enes/model.enes.intgemm.alphas.bin")) {
-            Invoke-WebRequest "$rel/$(Split-Path $f -Leaf)" -OutFile "$dir\models\bergamot\$f"
-          }
+          # 2b') traducción dentro de la ventana real (WebView2): la interfaz traduce con el traductor local del
+          #      núcleo (opus-mt; modelos ya descargados por la prueba de humo) y reporta el resultado o el error exacto
           $tr = Join-Path $env:RUNNER_TEMP "translate.json"
           $env:INTURP_TEST_REPORT = $tr
           $pg = Start-Process -FilePath "$dir\Inturpreneur.exe" -PassThru

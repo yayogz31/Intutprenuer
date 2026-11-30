@@ -295,6 +295,12 @@
       if (m.f.address) { const tail = n.slice(m.b); const zip = tail.search(/\b\d{5}\b/); reserved.push([m.b, m.b + (zip >= 0 && zip < 120 ? zip + 5 : Math.min(tail.length, 90))]); }
       if (m.f.email) reserved.push([m.b, m.b + 80]);
     }
+    // ── medicamentos con su dosis y frecuencia ("metformin 500 mg twice a day", "losartán de 50 miligramos")
+    for (const md of findMeds(n)) {
+      add({ type: "med", label: "Medication", value: md.value, raw: n.slice(md.a, md.b), a: md.a, b: md.b, check: !md.dose, note: md.dose ? "" : "No dose heard",
+        read: md.read, readEs: md.readEs });
+      reserved.push([md.a, md.b]);
+    }
     groups.forEach((g, k) => { if (reserved.some(([x, y]) => g.a >= x && g.b <= y)) used[k] = true; });
 
     // ── números
@@ -429,6 +435,77 @@
     return { items, spans, expect };
   }
 
+  // ───────── Medicamentos (data/medicamentos.js) ─────────
+  let medRe = null, medName = null;
+  const UNIT = "(mg|milligrams?|miligramos?|mcg|micrograms?|microgramos?|ml|milliliters?|mililitros?|units?|unidades?|grams?|gramos?|puffs?|disparos?|tablets?|tabletas?|pills?|pastillas?|capsules?|capsulas?|drops?|gotas?|%)";
+  const UNIT_EN = { milligram: "mg", milligrams: "mg", miligramo: "mg", miligramos: "mg", mg: "mg", mcg: "mcg", microgram: "mcg", micrograms: "mcg", microgramo: "mcg", microgramos: "mcg",
+    ml: "mL", milliliter: "mL", milliliters: "mL", mililitro: "mL", mililitros: "mL", unit: "units", units: "units", unidad: "units", unidades: "units", gram: "g", grams: "g", gramo: "g", gramos: "g", "%": "%" };
+  const FREQ = [
+    [/\b(once a day|once daily|one time a day|una vez al dia|una vez diaria)\b/, "once a day", "una vez al día"],
+    [/\b(twice a day|twice daily|two times a day|dos veces al dia)\b/, "twice a day", "dos veces al día"],
+    [/\b(three times a day|tres veces al dia)\b/, "three times a day", "tres veces al día"],
+    [/\b(four times a day|cuatro veces al dia)\b/, "four times a day", "cuatro veces al día"],
+    [/\b(?:every|cada) (\d+|four|six|eight|twelve|cuatro|seis|ocho|doce) (?:hours|horas)\b/, "every $1 hours", "cada $1 horas"],
+    [/\b(at bedtime|before bed|al acostarse|antes de dormir)\b/, "at bedtime", "al acostarse"],
+    [/\b(as needed|when needed|cuando lo necesite|segun sea necesario)\b/, "as needed", "según sea necesario"],
+    [/\b(once a week|weekly|una vez a la semana|cada semana)\b/, "once a week", "una vez a la semana"],
+    [/\b(in the morning|every morning|en la manana|por la manana|cada manana)\b/, "in the morning", "en la mañana"],
+    [/\b(at night|every night|en la noche|por la noche|cada noche)\b/, "at night", "en la noche"],
+  ];
+  const NUMW = { four: 4, six: 6, eight: 8, twelve: 12, cuatro: 4, seis: 6, ocho: 8, doce: 12 };
+  function buildMeds() {
+    medName = new Map();
+    const keys = [];
+    for (const [gen, brands, es] of (root.MEDICAMENTOS || [])) {
+      const g = gen.split(" / ")[0], gEs = es.split(",")[0].trim();
+      for (const k of [gen, brands, es].join(" / ").split(/\s*[/,]\s*/)) {
+        const key = strip(k).replace(/[^a-z0-9 -]/g, "").trim();
+        if (key.length >= 4 && !medName.has(key)) { medName.set(key, { said: k.trim(), gen: g, es: gEs }); keys.push(key); }
+      }
+    }
+    keys.sort((a, b) => b.length - a.length);
+    medRe = keys.length ? new RegExp(`\\b(${keys.map((k) => k.replace(/[-]/g, "[- ]")).join("|")})\\b`, "g") : null;
+  }
+  /** Medicamentos mencionados, con la dosis y la frecuencia que vengan justo después. */
+  function findMeds(n) {
+    if (!medRe) buildMeds();
+    if (!medRe) return [];
+    const out = []; medRe.lastIndex = 0; let m;
+    while ((m = medRe.exec(n))) {
+      const info = medName.get(m[1].replace(/-/g, " ")) || medName.get(m[1]) || { said: m[1], gen: m[1], es: m[1] };
+      // lo que se dijo (marca o genérico) y, si fue una marca, también el genérico: "Tylenol (acetaminophen)"
+      const said = strip(info.said) === strip(info.gen) || strip(info.said) === strip(info.es) ? info.gen : `${info.said} (${info.gen.toLowerCase()})`;
+      const saidEs = strip(info.said) === strip(info.gen) || strip(info.said) === strip(info.es) ? info.es : `${info.said} (${info.es})`;
+      const tail = n.slice(m.index + m[0].length, m.index + m[0].length + 70);
+      // dosis: número (o número dicho con palabras) + unidad, a pocas palabras del nombre
+      let dose = "", end = m.index + m[0].length;
+      const dm = tail.match(new RegExp(`^(?:\\s+(?:de|of|at|a|en|is|es|en dosis de|dose of|inhaler|inhalador|tablet|tableta|pill|pastilla|injection|inyeccion|cream|crema|the|la|el))*\\s*(\\d+(?:[.,]\\d+)?|[a-z]+(?:[ -][a-z]+){0,3}?)\\s*${UNIT}\\b`));
+      if (dm) {
+        let num = dm[1];
+        if (!/\d/.test(num)) { const g = numberGroups(num); num = g.length && g[0].value !== null ? String(g[0].value) : ""; }
+        if (num) { dose = `${num.replace(",", ".")} ${UNIT_EN[dm[2]] || dm[2]}`; end += dm[0].length; }
+      }
+      // frecuencia en lo que sigue de la frase
+      let freq = "", freqEs = "";
+      const rest = n.slice(end, end + 50);
+      for (const [re, en, es] of FREQ) {
+        const fm = rest.match(re);
+        if (fm && fm.index <= 25) {
+          const h = fm[1] && (NUMW[fm[1]] || fm[1]);
+          freq = en.replace("$1", h || ""); freqEs = es.replace("$1", h || "");
+          end += fm.index + fm[0].length;
+          break;
+        }
+      }
+      const value = [said, dose, freq].filter(Boolean).join(" · ");
+      const valueEs = [saidEs, dose, freqEs].filter(Boolean).join(" · ");
+      out.push({ a: m.index, b: end, value, valueEs, dose: !!dose,
+        read: "medication: " + [said, dose, freq].filter(Boolean).join(", "), readEs: "medicamento: " + [saidEs, dose, freqEs].filter(Boolean).join(", ") });
+      medRe.lastIndex = Math.max(medRe.lastIndex, end);
+    }
+    return out;
+  }
+
   function spaced(d) { return String(d).split("").join(" "); }
   function formatDigits(type, d) {
     const L = d.length;
@@ -445,5 +522,5 @@
     return value.replace(/\d(?=(?:\D*\d){4})/g, "•");
   }
 
-  root.KeyInfo = { extract, numberGroups, findDates, fmtDate, mask, FIELDS };
+  root.KeyInfo = { extract, numberGroups, findDates, fmtDate, mask, findMeds, FIELDS };
 })(typeof window !== "undefined" ? window : globalThis);

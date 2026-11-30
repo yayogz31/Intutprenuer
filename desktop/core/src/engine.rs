@@ -227,6 +227,10 @@ impl Shared {
 
 pub struct Engine {
     sh: Arc<Shared>,
+    /// Traductor local (se carga al empezar la llamada y se libera con End).
+    mt: Arc<crate::mt::Mt>,
+    /// Traducciones hechas fuera de una llamada (para liberar el traductor cuando deja de usarse).
+    mt_uses: Arc<AtomicU64>,
     capture: Mutex<Option<Capture>>,
     devices: Mutex<audio::DeviceChoice>,
     paused_at: Mutex<Option<Instant>>,
@@ -271,7 +275,7 @@ impl Engine {
         std::thread::Builder::new().name("asr-fast".into()).spawn(move || fast_worker(s1)).expect("hilo");
         let s2 = sh.clone();
         std::thread::Builder::new().name("asr-accurate".into()).spawn(move || acc_worker(s2)).expect("hilo");
-        let eng = Arc::new(Engine { sh, capture: Mutex::new(None), devices: Mutex::new(audio::DeviceChoice::default()), paused_at: Mutex::new(None), test_wav, realtime });
+        let eng = Arc::new(Engine { sh, mt: Arc::new(crate::mt::Mt::default()), mt_uses: Arc::new(AtomicU64::new(0)), capture: Mutex::new(None), devices: Mutex::new(audio::DeviceChoice::default()), paused_at: Mutex::new(None), test_wav, realtime });
         // libera la GPU tras unos minutos en Pausa
         let weak = Arc::downgrade(&eng);
         std::thread::Builder::new()
@@ -312,6 +316,8 @@ impl Engine {
             s.push_str(&format!("Memory (this process): {m} MB\n"));
         }
         s.push_str(&format!("Fast engine: {}\nAccuracy engine: {}\n", self.sh.fast_name.lock().unwrap(), self.sh.acc_name.lock().unwrap()));
+        s.push_str(&self.mt.summary());
+        s.push('\n');
         for p in PANICS.lock().map(|p| p.clone()).unwrap_or_default() {
             s.push_str(&p);
             s.push('\n');
@@ -373,6 +379,7 @@ impl Engine {
         self.sh.acc_cv.notify_all();
         self.sh.running.store(true, Ordering::Relaxed);
         self.sh.fast_cv.notify_all();
+        self.preload_translator();
         self.open_capture(o.source)?;
         *self.paused_at.lock().unwrap() = None;
         (self.sh.emit)(Event::State { state: "running" });
@@ -441,6 +448,39 @@ impl Engine {
         Ok(())
     }
 
+    /// Carga el traductor en segundo plano (~0.5 s) para que la primera frase no espere.
+    fn preload_translator(&self) {
+        if self.mt.loaded() || !crate::mt::Mt::ready() {
+            return;
+        }
+        let mt = self.mt.clone();
+        let sh = self.sh.clone();
+        let _ = std::thread::Builder::new().name("mt-load".into()).spawn(move || {
+            let t = Instant::now();
+            match mt.preload() {
+                Ok(()) => sh.log(format!("translator loaded in {} ms", t.elapsed().as_millis())),
+                Err(e) => sh.log(format!("translator: {e}")),
+            }
+        });
+    }
+
+    /// Traduce una frase con el traductor local. Nunca guarda el texto ni lo escribe en el diagnóstico.
+    pub fn translate(&self, text: &str, from: &str, quick: bool) -> Result<String, String> {
+        let r = self.mt.translate(text, from, quick);
+        // fuera de una llamada (p. ej. el buscador del glosario) el traductor se libera tras 60 s sin uso
+        if self.sh.ended.load(Ordering::Relaxed) {
+            let n = self.mt_uses.fetch_add(1, Ordering::SeqCst) + 1;
+            let (mt, sh, uses) = (self.mt.clone(), self.sh.clone(), self.mt_uses.clone());
+            let _ = std::thread::Builder::new().name("mt-idle".into()).spawn(move || {
+                std::thread::sleep(Duration::from_secs(60));
+                if sh.ended.load(Ordering::Relaxed) && uses.load(Ordering::SeqCst) == n {
+                    mt.unload();
+                }
+            });
+        }
+        r
+    }
+
     /// Termina la llamada: detiene el audio, BORRA texto y audio de la memoria y descarga los modelos
     /// (la VRAM y la RAM quedan libres).
     pub fn end(&self) {
@@ -467,7 +507,8 @@ impl Engine {
         }
         self.sh.fast_cv.notify_all();
         self.sh.acc_cv.notify_all();
-        self.sh.log("end: call content erased, models unloaded");
+        self.mt.unload();
+        self.sh.log(format!("end: call content erased, models unloaded · {}", self.mt.summary()));
         guard::clear();
         (self.sh.emit)(Event::Ended);
         (self.sh.emit)(Event::State { state: "idle" });
@@ -515,7 +556,7 @@ impl Engine {
     /// Modelos que necesita este equipo: rápido, traducción y el preciso que corresponda (GPU o CPU).
     pub fn needed_models(light: bool) -> Vec<ModelId> {
         let gpu = asr::gpus().first().map(|g| g.vram_total_mb >= 3000).unwrap_or(false);
-        vec![ModelId::Base, ModelId::Bergamot, if gpu && !light { ModelId::Turbo } else { ModelId::Small }]
+        vec![ModelId::Base, ModelId::Translation, if gpu && !light { ModelId::Turbo } else { ModelId::Small }]
     }
 
     /// Preparación inicial en segundo plano: descarga lo que falte y avisa con eventos `setup`.

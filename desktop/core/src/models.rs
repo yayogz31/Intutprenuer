@@ -18,8 +18,8 @@ pub enum ModelId {
     Turbo,
     /// Modelo preciso sin GPU, o "Light mode".
     Small,
-    /// Traducción ES→EN y EN→ES (Bergamot).
-    Bergamot,
+    /// Traducción EN→ES y ES→EN (opus-mt en CTranslate2).
+    Translation,
 }
 
 pub struct FileSpec {
@@ -40,11 +40,16 @@ macro_rules! hf {
         concat!("https://huggingface.co/ggerganov/whisper.cpp/resolve/main/", $f)
     };
 }
-// Modelos de traducción: los mismos que usa la página (Mozilla, MPL-2.0), publicados en la
-// sección Releases de este repositorio para que la app no dependa de la página.
-macro_rules! gh {
+// Modelos de traducción opus-mt (Universidad de Helsinki) ya convertidos a CTranslate2 int8, en una versión
+// fija (commit) de Hugging Face: el archivo nunca cambia y además se verifica con SHA-256.
+macro_rules! mt_enes {
     ($f:literal) => {
-        concat!("https://github.com/yayogz31/Intutprenuer/releases/download/models-v1/", $f)
+        concat!("https://huggingface.co/VoragoStudios/gct-opus-mt-tc-big-en-es-ct2/resolve/8fcdbe09ee55b50e3075b2b54208437299a27c08/", $f)
+    };
+}
+macro_rules! mt_esen {
+    ($f:literal) => {
+        concat!("https://huggingface.co/VoragoStudios/gct-opus-mt-es-en-ct2/resolve/346816c251a666ace80da37b332e653f42ee62f6/", $f)
     };
 }
 
@@ -80,15 +85,19 @@ pub const CATALOG: &[ModelSpec] = &[
         }],
     },
     ModelSpec {
-        id: ModelId::Bergamot,
-        label: "Translation (Spanish ⇄ English)",
+        id: ModelId::Translation,
+        label: "Translation (English ⇄ Spanish)",
         files: &[
-            FileSpec { rel: "bergamot/esen/vocab.esen.spm", url: gh!("vocab.esen.spm"), sha256: "909b1eea1face0d7f90a474fe29a8c0fef8d104b6e41e65616f864c964ba8845", size: 825_463 },
-            FileSpec { rel: "bergamot/esen/lex.50.50.esen.s2t.bin", url: gh!("lex.50.50.esen.s2t.bin"), sha256: "f11a2c23ef85ab1fee1c412b908d69bc20d66fd59faa8f7da5a5f0347eddf969", size: 3_860_888 },
-            FileSpec { rel: "bergamot/esen/model.esen.intgemm.alphas.bin", url: gh!("model.esen.intgemm.alphas.bin"), sha256: "4b6b7f451094aaa447d012658af158ffc708fc8842dde2f871a58404f5457fe0", size: 17_140_755 },
-            FileSpec { rel: "bergamot/enes/vocab.esen.spm", url: gh!("vocab.esen.spm"), sha256: "909b1eea1face0d7f90a474fe29a8c0fef8d104b6e41e65616f864c964ba8845", size: 825_463 },
-            FileSpec { rel: "bergamot/enes/lex.50.50.enes.s2t.bin", url: gh!("lex.50.50.enes.s2t.bin"), sha256: "3a113d713dec3cf1d12bba5b138ae616e28bba4bbc7fe7fd39ba145e26b86d7f", size: 3_347_104 },
-            FileSpec { rel: "bergamot/enes/model.enes.intgemm.alphas.bin", url: gh!("model.enes.intgemm.alphas.bin"), sha256: "fa7460037a3163e03fe1d23602f964bff2331da6ee813637e092ddf37156ef53", size: 17_140_755 },
+            FileSpec { rel: "mt/en-es/model.bin", url: mt_enes!("model.bin"), sha256: "9332e2dd98f10fba1c3cf762d366c76f5f514122e630b074f2e7b9b1cc2072ea", size: 235_883_903 },
+            FileSpec { rel: "mt/en-es/config.json", url: mt_enes!("config.json"), sha256: "72901fbd8abd89fb5cf4a388f26fc681f5c4c58a1e1a88b30b879f107270e7ee", size: 233 },
+            FileSpec { rel: "mt/en-es/shared_vocabulary.json", url: mt_enes!("shared_vocabulary.json"), sha256: "c7a6f1e3f43c2bff87035785f00792c3daeb079272263e4f5715b720c3269065", size: 1_058_959 },
+            FileSpec { rel: "mt/en-es/source.spm", url: mt_enes!("source.spm"), sha256: "b1763341d3a71262ed5aacc3f8287d3c3c2f2ae82295e11d03aea80879c98009", size: 804_235 },
+            FileSpec { rel: "mt/en-es/target.spm", url: mt_enes!("target.spm"), sha256: "c70086dcac73d9c759cca0b5f195a073033906dcd29433d6c5fe74e66b2cc8da", size: 824_118 },
+            FileSpec { rel: "mt/es-en/model.bin", url: mt_esen!("model.bin"), sha256: "44c5adc2c680f27c14c991e5ab7f74f38b41597153f7123bc8f6455f09a3b38b", size: 79_567_635 },
+            FileSpec { rel: "mt/es-en/config.json", url: mt_esen!("config.json"), sha256: "72901fbd8abd89fb5cf4a388f26fc681f5c4c58a1e1a88b30b879f107270e7ee", size: 233 },
+            FileSpec { rel: "mt/es-en/shared_vocabulary.json", url: mt_esen!("shared_vocabulary.json"), sha256: "5d57da3a8899ca0a45f085eff04c41553d784a981544702996001911b9dd0af1", size: 1_341_137 },
+            FileSpec { rel: "mt/es-en/source.spm", url: mt_esen!("source.spm"), sha256: "e236ee6d866b635c0142114f8647f39831f9d92534aa2aad75c942f6a78ad0e3", size: 825_924 },
+            FileSpec { rel: "mt/es-en/target.spm", url: mt_esen!("target.spm"), sha256: "4dd547c24816a335e7b0b2e63376a8f1b3cbfc671eda5ab808dd44fdadaa8791", size: 801_636 },
         ],
     },
 ];
@@ -99,6 +108,11 @@ pub fn spec(id: ModelId) -> &'static ModelSpec {
 
 pub fn path_of(f: &FileSpec) -> PathBuf {
     paths::models_dir().join(f.rel)
+}
+
+/// Carpeta del traductor de un sentido: `from` = "en" (inglés → español) o "es" (español → inglés).
+pub fn mt_dir(from: &str) -> PathBuf {
+    paths::models_dir().join(if from == "es" { "mt/es-en" } else { "mt/en-es" })
 }
 
 /// Ruta del archivo principal de un modelo de Whisper.
@@ -176,7 +190,7 @@ pub fn ensure(id: ModelId, cancel: &Arc<AtomicBool>, on_progress: &dyn Fn(Progre
             let r = (|| -> Result<bool, String> {
                 // solo pruebas: INTURP_TEST_MIRROR=http://127.0.0.1:PUERTO/ sirve los archivos desde un servidor local
                 let url = match std::env::var("INTURP_TEST_MIRROR") {
-                    Ok(m) if !m.is_empty() => format!("{m}{}", f.rel.rsplit('/').next().unwrap_or(f.rel)),
+                    Ok(m) if !m.is_empty() => format!("{m}{}", f.rel.replace('/', "_")),
                     _ => f.url.to_string(),
                 };
                 let mut req = agent.get(&url);
@@ -263,7 +277,12 @@ pub fn cleanup() -> u64 {
         if let Ok(rd) = std::fs::read_dir(p) {
             for e in rd.flatten() {
                 let path = e.path();
-                if path.is_dir() {
+                // nunca se siguen enlaces: solo se limpia lo que está dentro de la carpeta de modelos
+                let Ok(ft) = e.file_type() else { continue };
+                if ft.is_symlink() {
+                    continue;
+                }
+                if ft.is_dir() {
                     walk(&path, known, freed);
                     let _ = std::fs::remove_dir(&path); // solo si quedó vacía
                 } else if !known.contains(&path) {

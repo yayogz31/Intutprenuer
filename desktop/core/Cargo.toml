@@ -22,3 +22,5 @@ serde_json = "1"
 regex = "1"
 ureq = "3"
 memory-stats = "1"
+# traducción local (opus-mt). "ruy": multiplicación de matrices propia, sin MKL ni OpenBLAS (ejecutable pequeño)
+ct2rs = { version = "0.11.3", default-features = false, features = ["ruy", "sentencepiece"] }
