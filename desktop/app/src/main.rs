@@ -466,6 +466,10 @@ fn main() {
         })
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::CloseRequested { .. } = event {
+                // una descarga en curso se detiene desde ya (se reanuda la próxima vez que se abra la app)
+                if let Some(st) = window.app_handle().try_state::<AppState>() {
+                    st.engine.cancel_downloads();
+                }
                 // recuerda tamaño y posición de la ventana
                 let sf = window.scale_factor().unwrap_or(1.0);
                 let max = window.is_maximized().unwrap_or(false);
@@ -493,6 +497,9 @@ fn main() {
                 if let Some(st) = app.try_state::<AppState>() {
                     st.engine.cancel_downloads();
                     st.engine.shutdown();
+                    // si se cierra a mitad de una descarga (p. ej. el traductor tras actualizar), se espera a que
+                    // suelte el archivo a medias para que no quede la carpeta tmp
+                    st.engine.wait_downloads(std::time::Duration::from_secs(3));
                 }
                 clean_partial_downloads();
                 clean_webview_cache();
@@ -588,7 +595,8 @@ fn clean_partial_downloads() {
         }
         std::thread::sleep(std::time::Duration::from_millis(100));
     }
-    let _ = std::fs::remove_dir(&tmp); // solo si quedó vacía
+    // solo si quedó vacía (tmp/update guarda el instalador de "Update now", que se está ejecutando)
+    let _ = std::fs::remove_dir(&tmp);
 }
 
 /// Lo que tardó la última actualización (para el diagnóstico), leído antes de borrar sus restos.

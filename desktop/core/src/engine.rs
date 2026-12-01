@@ -598,6 +598,15 @@ impl Engine {
         self.sh.cancel_dl.store(true, Ordering::Relaxed);
     }
 
+    /// Espera (hasta `timeout`) a que la descarga en curso se detenga y suelte su archivo a medias,
+    /// para poder borrarlo al cerrar (Windows no deja borrar un archivo abierto).
+    pub fn wait_downloads(&self, timeout: Duration) {
+        let t = Instant::now();
+        while self.sh.preparing.load(Ordering::SeqCst) && t.elapsed() < timeout {
+            std::thread::sleep(Duration::from_millis(50));
+        }
+    }
+
     pub fn shutdown(&self) {
         self.end();
         self.sh.shutdown.store(true, Ordering::Relaxed);
