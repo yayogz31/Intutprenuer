@@ -671,6 +671,11 @@ pub fn record_panic(msg: &str) {
 }
 
 static BUSY: AtomicU64 = AtomicU64::new(0);
+
+/// ¿El reconocimiento de voz está trabajando ahora? (el traductor le cede el procesador)
+pub(crate) fn asr_busy() -> bool {
+    BUSY.load(Ordering::SeqCst) > 0
+}
 /// Tiempos de la llamada para el diagnóstico: [texto inmediato, final rápido] → (cantidad, suma ms, máximo ms).
 static LAT: Mutex<[(u64, u64, u64); 2]> = Mutex::new([(0, 0, 0); 2]);
 fn lat_add(i: usize, ms: u64) {

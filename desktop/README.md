@@ -76,6 +76,17 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.3 (el traductor ya no frena el reconocimiento de voz)
+
+- Tu diagnóstico mostró que, mientras el traductor trabajaba, **todo** se volvía unas 5 veces más lento
+  (texto inmediato 5–8 s, corrección en la GPU 6–8 s, traducción 12.7 s), aunque la laptop estaba conectada.
+  En Windows, si los dos motores usan el procesador a la vez, se estorban entre sí.
+- Ahora el **reconocimiento de voz tiene prioridad**: el traductor espera a que termine y, mientras traduce, se
+  pausa entre palabra y palabra cada vez que el reconocimiento necesita el procesador. La traducción usa los
+  huecos (cuando la persona hace una pausa) y nunca espera más de unos segundos.
+- La traducción "en vivo" ya no arranca mientras el reconocimiento está trabajando.
+- El diagnóstico dice cuánto tiempo esperó el traductor al reconocimiento ("yielding to speech recognition").
+
 ## Novedades de 0.3.2 (lentitud y "se traba al pausar")
 
 - **Pause y End ya no congelan la ventana:** corren en segundo plano aunque los motores estén ocupados.

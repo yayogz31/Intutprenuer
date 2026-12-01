@@ -11,7 +11,7 @@ use crate::models::{self, ModelId};
 use ct2rs::{ComputeType, Config, TranslationOptions, Translator};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
-use std::time::Instant;
+use std::time::{Duration, Instant};
 
 type Tr = Translator<ct2rs::tokenizers::sentencepiece::Tokenizer>;
 
@@ -20,7 +20,7 @@ pub struct Mt {
     en_es: Mutex<Option<Tr>>,
     es_en: Mutex<Option<Tr>>,
     /// Solo para el diagnóstico (nunca texto): frases finales (cantidad, ms) y traducciones en vivo (cantidad, ms, interrumpidas).
-    stats: Mutex<(u64, u128)>,
+    stats: Mutex<(u64, u128, u128)>,
     quick_stats: Mutex<(u64, u128, u64)>,
     /// Traducciones finales esperando o en curso: la traducción en vivo se detiene para no hacerlas esperar.
     finals: AtomicUsize,
@@ -28,6 +28,10 @@ pub struct Mt {
 
 /// Hilos para traducir (la traducción nunca debe frenar el texto inmediato).
 fn threads() -> usize {
+    // solo pruebas: INTURP_MT_THREADS=n
+    if let Some(n) = std::env::var("INTURP_MT_THREADS").ok().and_then(|v| v.parse().ok()) {
+        return n;
+    }
     // 2 hilos: con el reconocimiento rápido (4) y el motor de la GPU (2) se usan los 8 hilos de un i5 sin pasarse.
     // Con más, los motores se pelean el procesador y todos se vuelven varias veces más lentos.
     2
@@ -114,17 +118,30 @@ impl Mt {
             *g = Some(load(&models::mt_dir(from))?);
         }
         let tr = g.as_ref().unwrap();
+        // El reconocimiento de voz tiene prioridad: el traductor espera a que termine y, mientras traduce, se pausa
+        // entre palabra y palabra cada vez que el reconocimiento necesita el procesador. Si los dos corren a la vez,
+        // en Windows se estorban y TODO se vuelve varias veces más lento (medido en la laptop del usuario).
+        let asr = crate::engine::asr_busy;
+        if quick && asr() {
+            return Ok(String::new()); // en vivo no compite con el reconocimiento
+        }
+        let tw = Instant::now();
+        let max_wait = Duration::from_secs(3);
+        while asr() && tw.elapsed() < max_wait {
+            std::thread::sleep(Duration::from_millis(10));
+        }
         let t0 = Instant::now();
         // inglés → español (modelo grande): búsqueda simple, misma calidad medida (chrF 79.8 frente a 79.5) y más rápida;
         // español → inglés (modelo chico, rápido): 2 candidatos, que sí mejoran la calidad
-        let opts = TranslationOptions { beam_size: if quick || from != "es" { 1 } else { 2 }, max_decoding_length: 256, max_input_length: 512, ..Default::default() };
+        let beam = std::env::var("INTURP_MT_BEAM").ok().and_then(|v| v.parse().ok()).unwrap_or(if quick || from != "es" { 1 } else { 2 });
+        let opts = TranslationOptions { beam_size: beam, max_decoding_length: 256, max_input_length: 512, ..Default::default() };
         // frases largas: se traducen por oraciones (mejor calidad y nada se corta)
         let parts = split_sentences(text);
         let r = if quick {
-            // en vivo: se interrumpe en cuanto llega una frase final
+            // en vivo: se interrumpe en cuanto llega una frase final o el reconocimiento necesita el procesador
             let finals = &self.finals;
             let mut stop = |_s: ct2rs::GenerationStepResult| -> anyhow::Result<()> {
-                if finals.load(Ordering::SeqCst) > 0 { anyhow::bail!("preempted") } else { Ok(()) }
+                if finals.load(Ordering::SeqCst) > 0 || asr() { anyhow::bail!("preempted") } else { Ok(()) }
             };
             let r = tr.translate_batch(&parts, &opts, Some(&mut stop));
             let mut q = self.quick_stats.lock().unwrap();
@@ -136,10 +153,25 @@ impl Mt {
             }
             r
         } else {
-            let r = tr.translate_batch(&parts, &opts, None);
+            let mut paused = Duration::ZERO;
+            let r = if beam == 1 {
+                // se pausa entre palabras mientras el reconocimiento trabaja (hasta 3 s por frase en total)
+                let mut yield_asr = |_s: ct2rs::GenerationStepResult| -> anyhow::Result<()> {
+                    let t = Instant::now();
+                    while asr() && paused + t.elapsed() < max_wait {
+                        std::thread::sleep(Duration::from_millis(10));
+                    }
+                    paused += t.elapsed();
+                    Ok(())
+                };
+                tr.translate_batch(&parts, &opts, Some(&mut yield_asr))
+            } else {
+                tr.translate_batch(&parts, &opts, None)
+            };
             let mut st = self.stats.lock().unwrap();
             st.0 += 1;
-            st.1 += t0.elapsed().as_millis();
+            st.1 += tw.elapsed().as_millis(); // total, incluida la espera al reconocimiento
+            st.2 += (t0 - tw + paused).as_millis();
             r
         };
         let r = r.map_err(|e| format!("translation failed: {e}"))?;
@@ -152,7 +184,8 @@ impl Mt {
         let st = *self.stats.lock().unwrap();
         let q = *self.quick_stats.lock().unwrap();
         let avg = |n: u64, ms: u128| if n == 0 { "none".to_string() } else { format!("{n}, avg {} ms", ms / n as u128) };
-        format!("translation: opus-mt (CTranslate2, {} threads) · final {} · live {} ({} interrupted)", threads(), avg(st.0, st.1), avg(q.0, q.1), q.2)
+        let wait = if st.0 == 0 { 0 } else { st.2 / st.0 as u128 };
+        format!("translation: opus-mt (CTranslate2, {} threads) · final {} (of which {} ms yielding to speech recognition) · live {} ({} interrupted)", threads(), avg(st.0, st.1), wait, avg(q.0, q.1), q.2)
     }
 }
 
