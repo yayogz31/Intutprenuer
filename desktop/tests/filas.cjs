@@ -1,0 +1,84 @@
+// SOLO PRUEBAS: cómo se arman las filas de la transcripción (errores reales de la prueba del usuario, 0.3.5).
+// - Una oración que se pausa a la mitad ("…the DTaP, IPV," + "MMR and chickenpox vaccines.") queda en UNA fila.
+// - "which will take one to two days." (continuación en minúscula) no se marca como pregunta y se une a su fila.
+// - El modelo preciso que repite el número anterior ("19" + "19 At his age") no duplica el número,
+//   pero un número que de verdad se dijo dos veces ("555" + "555 1234") se conserva.
+// - Pronombres: si se habla de un niño ("his tonsils"), "give her" → "give him".
+// Uso: node filas.cjs
+const { chromium } = require("playwright");
+const { spawn } = require("child_process");
+const path = require("path");
+const root = path.join(__dirname, "..");
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const PORT = 9400 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
+const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${ok ? "✔" : "✘"} ${k}${info !== undefined ? " — " + JSON.stringify(info).slice(0, 240) : ""}`); };
+(async () => {
+  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "inherit"] });
+  await sleep(800);
+  const browser = await chromium.launch(); const page = await browser.newPage();
+  const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
+  await page.addInitScript(() => {
+    const call = (cmd, args) => fetch("/invoke/" + cmd, { method: "POST", body: JSON.stringify(args || {}) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j.result; });
+    window.__TAURI__ = { core: { invoke: call }, event: { listen: () => Promise.resolve(() => {}) } };
+    window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
+  });
+  await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));
+  page.on("dialog", (d) => d.dismiss());
+  const rows = () => page.$$eval("#transcript .trow", (r) => r.map((x) => ({ text: x._text, tags: [...x._tags] })));
+  const say = (t, l, o) => page.evaluate(([t, l, o]) => window.__inturp.handleFinalOpts(t, l, o), [t, l, o]);
+
+  // 1) oración abierta (termina en coma) + continuación con otro grupo del núcleo y pausa de ~3 s
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Do you remember the names?", "en", { group: 1 });
+  await sleep(2700);
+  await say("At his age, he should have received the BTAP, IPV,", "en", { group: 2 });
+  await sleep(3000);
+  await say("MMR and chickenpox vaccines.", "en", { group: 3 });
+  let r = await rows();
+  check("Oración pausada después de una coma: una sola fila", r.length === 2 && /IPV, MMR and chickenpox/.test(r[1].text), r);
+  check("BTAP se corrige a DTaP (llamada médica)", /DTaP/.test(r[1].text) && !/BTAP/.test(r[1].text), r[1] && r[1].text);
+
+  // 2) continuación en minúscula que empieza con "which": no es pregunta y va en la misma fila
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("We'll send one specimen to a lab so they can do a culture.", "en", { group: 1 });
+  await sleep(2000);
+  await say("which will take one to two days.", "en", { group: 2 });
+  r = await rows();
+  check("\"which will take…\" se une a su oración", r.length === 1 && /culture\. which|culture, which|culture which/.test(r[0].text), r);
+  check("\"which will take…\" no se marca como pregunta", r.every((x) => !x.tags.includes("duda")), r);
+  const q = await page.evaluate(() => window.__inturp.analyze("Which pharmacy do you use?").question);
+  check("\"Which pharmacy do you use?\" sí es pregunta", q === true, q);
+
+  // 3) número repetido por el modelo preciso
+  const d = await page.evaluate(() => [
+    window.__inturp.dropOverlap("19", "19 At his age, he should", "At his age he should"),
+    window.__inturp.dropOverlap("My number is 555", "555 1234", "555 1234"),
+    window.__inturp.dropOverlap("He said no", "No, I don't", "No I don't"),
+    window.__inturp.dropOverlap("25", "25", "25"),
+  ]);
+  check("\"19\" + \"19 At his age\" → \"At his age\"", d[0] === "At his age, he should", d[0]);
+  check("\"555\" + \"555 1234\" se conserva (se dijo dos veces)", d[1] === "555 1234", d[1]);
+  check("Palabras normales repetidas se conservan", d[2] === "No, I don't", d[2]);
+
+  // 4) oraciones cortas aparte para el traductor
+  const sp = await page.evaluate(() => window.__inturp.splitSentences("Could you open your mouth for me, please? Say ah. Very nice job."));
+  check("\"Say ah.\" va en su propia oración", sp.length === 3 && sp[1] === "Say ah.", sp);
+
+  // 5) pronombres
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Is he up to date with all his immunizations?", "en", { group: 1 });
+  await sleep(2700);
+  await say("His tonsils are also swollen.", "en", { group: 2 });
+  const pr = await page.evaluate(() => [
+    window.__inturp.fixPronouns("And you're gonna give her some fever medicine?", "¿Y le va a dar medicamento para la fiebre?"),
+    window.__inturp.fixPronouns("My wife says she is tired.", "Mi esposa dice que está cansada."),
+  ]);
+  check("\"give her\" → \"give him\" cuando se habla de un niño", pr[0] === "And you're gonna give him some fever medicine?", pr[0]);
+  check("Si el español nombra a una mujer, no se toca", pr[1] === "My wife says she is tired.", pr[1]);
+
+  check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
+  await browser.close(); bridge.kill();
+  const ok = res.filter(Boolean).length;
+  console.log(`\nResultado: ${ok}/${res.length}`);
+  process.exit(ok === res.length ? 0 : 1);
+})().catch((e) => { console.error(e); process.exit(2); });

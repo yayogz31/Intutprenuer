@@ -1054,6 +1054,371 @@
     "trastorno convulsivo",
     "congenito"
    ]
+  },
+  {
+   "id": "cl3-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Now, I'm going to feel your neck with my hands.",
+   "debe": [
+    "palp"
+   ],
+   "no_debe": [
+    "sentir"
+   ]
+  },
+  {
+   "id": "cl3-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "We'll send one specimen to a lab so they can do a culture.",
+   "debe": [
+    "cultivo",
+    "muestra"
+   ],
+   "no_debe": [
+    "cultura",
+    "especimen"
+   ]
+  },
+  {
+   "id": "cl3-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I think it might be strep throat."
+   ],
+   "texto": "But we will need to do a rapid strap test to determine that.",
+   "debe": [
+    "estreptococo"
+   ],
+   "no_debe": [
+    "correa"
+   ]
+  },
+  {
+   "id": "cl3-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "No, I'm going to swab his throat twice.",
+   "debe": [
+    "muestra de la garganta"
+   ],
+   "no_debe": [
+    "limpiar"
+   ]
+  },
+  {
+   "id": "cl3-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Could you open your mouth for me, please? Say, ah. Very nice job.",
+   "debe": [
+    "ah",
+    "buen trabajo"
+   ]
+  },
+  {
+   "id": "cl3-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I can see those spots you mentioned. His tonsils are also swollen.",
+   "debe": [
+    "menciono",
+    "amigdalas"
+   ],
+   "no_debe": [
+    "mencionaste"
+   ]
+  },
+  {
+   "id": "cl3-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I sure can, but first I want to know what's causing his symptoms.",
+   "debe": [
+    "claro que si"
+   ],
+   "no_debe": [
+    "estoy seguro"
+   ]
+  },
+  {
+   "id": "cl3-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "The second sample will be used to do a rapid test. Sound good?",
+   "debe": [
+    "le parece bien"
+   ],
+   "no_debe": [
+    "suena bien"
+   ]
+  },
+  {
+   "id": "cl3-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "At his age, he should have received these vaccines. Do those sound familiar?",
+   "debe": [
+    "le suenan"
+   ],
+   "no_debe": [
+    "suena familiar"
+   ]
+  },
+  {
+   "id": "cl3-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Now, I'm going to perform a physical exam on your son if that's okay.",
+   "debe": [
+    "si le parece bien"
+   ]
+  },
+  {
+   "id": "cl3-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "At his age, he should have received the BTAP, IPV, MMR and chickenpox vaccines.",
+   "debe": [
+    "DTaP",
+    "IPV",
+    "MMR",
+    "varicela"
+   ],
+   "no_debe": [
+    "BTAP"
+   ]
+  },
+  {
+   "id": "cl3-12",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Okay. Thank you, Mr. Suarez.",
+   "debe": [
+    "gracias",
+    "Suarez",
+    "bien|de acuerdo|vale|ok"
+   ]
+  },
+  {
+   "id": "cl3-13",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "His temperature is 100.3 degrees. He's running a low-grade fever.",
+   "debe": [
+    "fiebre baja|febricula"
+   ],
+   "datos": [
+    "100.3"
+   ]
+  },
+  {
+   "id": "cl3-14",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I can have those results for you here shortly in about 15 minutes.",
+   "debe": [
+    "resultados"
+   ],
+   "datos": [
+    "15"
+   ]
+  },
+  {
+   "id": "cl3-15",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "He already got the MMR vaccine, but not the annual flu vaccine.",
+   "debe": [
+    "triple viral",
+    "gripe"
+   ]
+  },
+  {
+   "id": "cl3-16",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Strep throat is treated with antibiotics.",
+   "debe": [
+    "faringitis estreptococica"
+   ]
+  },
+  {
+   "id": "cl3-17",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Whooping cough can be prevented with the Tdap vaccine.",
+   "debe": [
+    "tos ferina",
+    "Tdap"
+   ]
+  },
+  {
+   "id": "cl3-18",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "His lymph nodes are swollen and his tonsils are red.",
+   "debe": [
+    "ganglios linfaticos",
+    "amigdalas"
+   ]
+  },
+  {
+   "id": "cl3-19",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "Y que cree que este causando estos síntomas",
+   "debe": [
+    "what"
+   ]
+  },
+  {
+   "id": "cl3-20",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "Sí, sí, esas mismas. Ya recibió esas.",
+   "debe": [
+    "those exact ones|those same ones|the same ones|those very ones"
+   ],
+   "no_debe": [
+    "themselves"
+   ]
+  },
+  {
+   "id": "cl3-21",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Is he up to date with all his immunizations?",
+     "en"
+    ],
+    [
+     "Mr. Suarez, his lymph nodes are swollen.",
+     "en"
+    ],
+    [
+     "His tonsils are also swollen.",
+     "en"
+    ]
+   ],
+   "texto": "¿Y le va a dar medicamento para la fiebre?",
+   "debe": [
+    "him"
+   ],
+   "no_debe": [
+    "her"
+   ]
+  },
+  {
+   "id": "cl3-22",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Is he up to date with all his immunizations?",
+     "en"
+    ],
+    [
+     "Mr. Suarez, his lymph nodes are swollen.",
+     "en"
+    ],
+    [
+     "His tonsils are also swollen.",
+     "en"
+    ]
+   ],
+   "texto": "Tiene náuseas, pero no vomita nada.",
+   "debe": [
+    "he"
+   ],
+   "no_debe": [
+    "she"
+   ]
+  },
+  {
+   "id": "cl3-23",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "Le pusieron la vacuna contra la varicela y la triple viral.",
+   "debe": [
+    "chickenpox|varicella",
+    "MMR"
+   ]
+  },
+  {
+   "id": "cl3-24",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "El doctor dijo que tiene faringitis estreptocócica.",
+   "debe": [
+    "strep throat"
+   ]
   }
  ]
 }

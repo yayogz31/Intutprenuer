@@ -592,9 +592,15 @@ fn audio_test(secs: u64, out: &str) -> i32 {
         if l > *p {
             *p = l;
         }
-    }), Box::new(move |e: String, all: bool| {
+    }), Box::new(move |ev: inturp_core::audio::DeviceEvent| {
+        use inturp_core::audio::DeviceEvent;
+        let line = match ev {
+            DeviceEvent::Retrying { detail, attempt } => format!("{detail} (reopening, try {attempt})"),
+            DeviceEvent::Restarted(n) => format!("{n}: reopened"),
+            DeviceEvent::Stopped { detail, all } => format!("{detail}{}", if all { " (no devices left)" } else { "" }),
+        };
         if let Ok(mut v) = e2.lock() {
-            v.push(format!("{e}{}", if all { " (no devices left)" } else { "" }));
+            v.push(line);
         }
     }));
     let (opened, error) = match &r {

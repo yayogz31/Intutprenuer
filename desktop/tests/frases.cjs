@@ -27,7 +27,8 @@ const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm
   const results = {};
   for (const c of set) {
     await page.evaluate(() => window.__inturp.wipe());
-    for (const ctx of c.contexto || []) await page.evaluate(([t, l]) => window.__inturp.handleFinalRaw(t, l, 0.95), [ctx, c.lang]);
+    // contexto: "frase" (mismo idioma) o ["frase", "en"|"es"] (p. ej. el médico habla en inglés y el paciente en español)
+    for (const ctx of c.contexto || []) await page.evaluate(([t, l]) => window.__inturp.handleFinalRaw(t, l, 0.95), Array.isArray(ctx) ? ctx : [ctx, c.lang]);
     await sleep(c.contexto && c.contexto.length ? 2700 : 50);   // filas separadas
     await page.evaluate(([t, l]) => window.__inturp.handleFinalRaw(t, l, 0.95), [c.texto, c.lang]);
     let xl = "";

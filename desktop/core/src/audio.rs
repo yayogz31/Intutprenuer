@@ -190,13 +190,26 @@ pub struct DeviceChoice {
 /// el "dispositivo predeterminado virtual" de Windows: con él la captura loopback no es confiable.
 /// Por defecto se escuchan todas las salidas a la vez, así se capta la llamada aunque vaya al headset
 /// de comunicaciones y no a las bocinas.
-/// `on_error(detalle, todos_fallaron)`: si falla un dispositivo pero quedan otros, la captura sigue.
-pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) + Send>, on_error: Box<dyn Fn(String, bool) + Send>) -> Result<Capture, String> {
+/// `on_event`: si un dispositivo falla, se vuelve a abrir solo (hasta MAX_REOPEN veces); mientras, los demás siguen.
+/// Lo que le pasa a un dispositivo durante la llamada (para el diagnóstico y los avisos).
+pub enum DeviceEvent {
+    /// Falló y se está volviendo a abrir (intento n de MAX_REOPEN).
+    Retrying { detail: String, attempt: u32 },
+    /// Se volvió a abrir y funciona otra vez.
+    Restarted(String),
+    /// Ya no se pudo recuperar. `all`: no queda ningún dispositivo funcionando.
+    Stopped { detail: String, all: bool },
+}
+/// Intentos para volver a abrir un dispositivo que falló (p. ej. "buffer underrun" de unos audífonos Bluetooth al empezar).
+const MAX_REOPEN: u32 = 3;
+
+pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) + Send>, on_event: Box<dyn Fn(DeviceEvent) + Send>) -> Result<Capture, String> {
     let host = cpal::default_host();
     let mut streams = Vec::new();
     let mut queues: Vec<Queue> = Vec::new();
     let mut desc = Vec::new();
-    let mut slots: Vec<(String, ErrSlot)> = Vec::new();
+    // (nombre para mostrar, error, nombre del dispositivo, loopback): con los dos últimos se vuelve a abrir
+    let mut slots: Vec<(String, ErrSlot, String, bool)> = Vec::new();
     if matches!(source, Source::Mic | Source::Mix) {
         let chosen = choice.input.as_ref().and_then(|n| host.input_devices().ok().and_then(|mut it| it.find(|d| &dev_name(d) == n)));
         let dev = match chosen {
@@ -206,7 +219,7 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
         let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
         let slot: ErrSlot = Arc::new(Mutex::new(None));
         streams.push(open(&dev, false, q.clone(), slot.clone()).map_err(|e| format!("MIC_FAILED: {e}"))?);
-        slots.push((format!("Microphone: {}", dev_name(&dev)), slot));
+        slots.push((format!("Microphone: {}", dev_name(&dev)), slot, dev_name(&dev), false));
         desc.push(format!("Microphone: {}", dev_name(&dev)));
         queues.push(q);
     }
@@ -227,7 +240,7 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
             match open(dev, true, q.clone(), slot.clone()) {
                 Ok(st) => {
                     streams.push(st);
-                    slots.push((format!("System audio: {}", dev_name(dev)), slot));
+                    slots.push((format!("System audio: {}", dev_name(dev)), slot, dev_name(dev), true));
                     desc.push(format!("System audio: {}", dev_name(dev)));
                     queues.push(q);
                     opened += 1;
@@ -251,16 +264,66 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
             // 60 ms de margen para absorber el jitter de los dispositivos
             let lag = (SR as u64 * 60) / 1000;
             let mut dead = vec![false; slots.len()];
+            let mut tries = vec![0u32; slots.len()];
+            let mut failed_at: Vec<Option<Instant>> = vec![None; slots.len()];
+            // flujos vueltos a abrir: se crean y se cierran en este mismo hilo
+            let mut reopened: Vec<cpal::Stream> = Vec::new();
+            let mut queues = queues;
             while !stop2.load(Ordering::Relaxed) {
-                for (i, (name, slot)) in slots.iter().enumerate() {
+                for i in 0..slots.len() {
                     if dead[i] {
                         continue;
                     }
-                    let err = slot.lock().ok().and_then(|s| s.clone());
+                    if let Some(t) = failed_at[i] {
+                        // espera 1 s antes de reintentar (el dispositivo suele recuperarse solo en ese tiempo)
+                        if t.elapsed() < Duration::from_secs(1) {
+                            continue;
+                        }
+                        failed_at[i] = None;
+                        let (name, dname, lb) = (slots[i].0.clone(), slots[i].2.clone(), slots[i].3);
+                        let lb = &lb;
+                        let dname = &dname;
+                        let host = cpal::default_host();
+                        let dev = if *lb { host.output_devices().ok().and_then(|mut it| it.find(|d| &dev_name(d) == dname)) } else { host.input_devices().ok().and_then(|mut it| it.find(|d| &dev_name(d) == dname)) };
+                        let q: Queue = Arc::new(Mutex::new(VecDeque::new()));
+                        let slot: ErrSlot = Arc::new(Mutex::new(None));
+                        match dev.ok_or_else(|| "device not found".to_string()).and_then(|d| open(&d, *lb, q.clone(), slot.clone())) {
+                            Ok(st) => {
+                                // la cola vieja deja de mezclarse: si el flujo viejo siguiera vivo, el audio no se duplica
+                                queues[i] = q;
+                                slots[i].1 = slot;
+                                reopened.push(st);
+                                on_event(DeviceEvent::Restarted(name));
+                            }
+                            Err(e) => {
+                                if tries[i] >= MAX_REOPEN {
+                                    dead[i] = true;
+                                    let all = dead.iter().all(|d| *d);
+                                    on_event(DeviceEvent::Stopped { detail: format!("{name}: {e}"), all });
+                                } else {
+                                    tries[i] += 1;
+                                    failed_at[i] = Some(Instant::now());
+                                }
+                            }
+                        }
+                        continue;
+                    }
+                    let err = slots[i].1.lock().ok().and_then(|s| s.clone());
                     if let Some(e) = err {
-                        dead[i] = true;
-                        let all = dead.iter().all(|d| *d);
-                        on_error(format!("{name}: {e}"), all);
+                        let name = slots[i].0.clone();
+                        if tries[i] >= MAX_REOPEN {
+                            dead[i] = true;
+                            let all = dead.iter().all(|d| *d);
+                            on_event(DeviceEvent::Stopped { detail: format!("{name}: {e}"), all });
+                        } else {
+                            tries[i] += 1;
+                            failed_at[i] = Some(Instant::now());
+                            // no se vuelve a reportar el mismo error mientras se reintenta
+                            if let Ok(mut s) = slots[i].1.lock() {
+                                *s = None;
+                            }
+                            on_event(DeviceEvent::Retrying { detail: format!("{name}: {e}"), attempt: tries[i] });
+                        }
                     }
                 }
                 let due = (t0.elapsed().as_secs_f64() * SR as f64) as u64;
@@ -297,6 +360,7 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
                 }
                 std::thread::sleep(Duration::from_millis(10));
             }
+            drop(reopened);
         })
         .map_err(|e| e.to_string())?;
     Ok(Capture { _streams: streams, stop, description: desc.join(" + ") })

@@ -399,11 +399,16 @@ impl Engine {
             let sh2 = self.sh.clone();
             let choice = self.devices.lock().unwrap().clone();
             guard::mark(match source { Source::Mic => "opening the microphone", Source::System => "opening system audio", Source::Mix => "opening system audio and the microphone" });
-            let r = audio::start(source, &choice, sink, Box::new(move |detail: String, all: bool| {
-                // un dispositivo que falla (p. ej. una salida HDMI sin monitor) se descarta; solo se avisa si fallan todos
-                sh2.log(format!("audio device stopped: {detail}{}", if all { " (no devices left)" } else { " — the others keep working" }));
-                if all {
-                    sh2.notice("error", "AUDIO_DEVICE_LOST", "The audio device stopped responding. Press Pause and Resume, or End and Start again.");
+            let r = audio::start(source, &choice, sink, Box::new(move |ev: audio::DeviceEvent| match ev {
+                // un dispositivo que falla se vuelve a abrir solo; mientras, los demás siguen
+                audio::DeviceEvent::Retrying { detail, attempt } => sh2.log(format!("audio device error: {detail} — reopening (try {attempt}), the others keep working")),
+                audio::DeviceEvent::Restarted(name) => sh2.log(format!("audio device reopened: {name}")),
+                // ya no se pudo recuperar (p. ej. una salida HDMI sin monitor); solo se avisa si fallan todos
+                audio::DeviceEvent::Stopped { detail, all } => {
+                    sh2.log(format!("audio device stopped: {detail}{}", if all { " (no devices left)" } else { " — the others keep working" }));
+                    if all {
+                        sh2.notice("error", "AUDIO_DEVICE_LOST", "The audio device stopped responding. Press Pause and Resume, or End and Start again.");
+                    }
                 }
             }))
                 .map_err(|e| {
@@ -671,10 +676,14 @@ pub fn record_panic(msg: &str) {
 }
 
 static BUSY: AtomicU64 = AtomicU64::new(0);
+/// Reconocimiento que usa el PROCESADOR ahora mismo (motor rápido, o el preciso cuando corre sin GPU).
+static BUSY_CPU: AtomicU64 = AtomicU64::new(0);
 
-/// ¿El reconocimiento de voz está trabajando ahora? (el traductor le cede el procesador)
+/// ¿El reconocimiento de voz está usando el procesador ahora? (el traductor le cede el procesador).
+/// El motor preciso en la tarjeta gráfica no cuenta: no compite con el traductor, y esperarlo hacía que cada
+/// traducción tardara ~1.9 s de más (diagnóstico del usuario, 0.3.4).
 pub(crate) fn asr_busy() -> bool {
-    BUSY.load(Ordering::SeqCst) > 0
+    BUSY_CPU.load(Ordering::SeqCst) > 0
 }
 /// Tiempos de la llamada para el diagnóstico: [texto inmediato, final rápido] → (cantidad, suma ms, máximo ms).
 static LAT: Mutex<[(u64, u64, u64); 2]> = Mutex::new([(0, 0, 0); 2]);
@@ -932,6 +941,7 @@ fn fast_worker(sh: Arc<Shared>) {
             continue;
         }
         BUSY.fetch_add(1, Ordering::SeqCst);
+        BUSY_CPU.fetch_add(1, Ordering::SeqCst);
         let m = model.as_mut().unwrap();
         let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
             if job.is_final {
@@ -944,6 +954,7 @@ fn fast_worker(sh: Arc<Shared>) {
             sh.log("fast engine: internal error, model reloaded");
             model = None;
         }
+        BUSY_CPU.fetch_sub(1, Ordering::SeqCst);
         BUSY.fetch_sub(1, Ordering::SeqCst);
     }
 }
@@ -1250,6 +1261,10 @@ fn acc_worker(sh: Arc<Shared>) {
             }
             Some(j) => {
                 BUSY.fetch_add(1, Ordering::SeqCst);
+                let on_cpu = !model.as_ref().map(|m| m.gpu).unwrap_or(false);
+                if on_cpu {
+                    BUSY_CPU.fetch_add(1, Ordering::SeqCst);
+                }
                 let gen = sh.gen.load(Ordering::SeqCst);
                 sh.abort.store(false, Ordering::Relaxed);
                 let m = model.as_mut().unwrap();
@@ -1269,6 +1284,9 @@ fn acc_worker(sh: Arc<Shared>) {
                             (sh.emit)(Event::Refined { seg: j.seg, lang: lang_str(j.en), text: String::new(), margin: 0.0, ms: 0, lat_ms: 0, model: String::new(), forced: j.forced, skipped: true, group_segs: Vec::new(), orphan: false });
                         }
                     }
+                }
+                if on_cpu {
+                    BUSY_CPU.fetch_sub(1, Ordering::SeqCst);
                 }
                 BUSY.fetch_sub(1, Ordering::SeqCst);
             }

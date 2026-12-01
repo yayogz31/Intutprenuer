@@ -55,7 +55,8 @@
     "depositar retirar reportar presentar llenar completar entregar cancelar tocar toser sudar orinar vomitar sangrar marear respirar tragar " +
     "masticar levantar cargar empujar jalar desmayar lastimar golpear quemar cortar necesitar tomar trabajar hablar llamar vender " +
     "rentar alquilar mudar casar divorciar separar asistir insistir imprimir partir cubrir describir reclamar aceptar rechazar " +
-    "inyectar operar recetar controlar pesar checar chequear inscribir registrar enfermar mejorar empeorar notificar avisar").split(" ");
+    "inyectar operar recetar controlar pesar checar chequear inscribir registrar enfermar mejorar empeorar notificar avisar " +
+    "mencionar enseñar dejar solicitar programar notar").split(" ");
   // de estos solo se cambia el pasado: su forma de presente es también un sustantivo o adjetivo ("preguntas", "casas", "partes", "llenas")
   const PRET_ONLY = new Set(("preguntar comprar visitar entregar ganar llenar completar rentar partir enfermar mejorar ayudar limpiar cocinar " +
     "cargar cortar casar mudar firmar notar esperar toser pesar quemar cubrir separar operar golpear").split(" "));

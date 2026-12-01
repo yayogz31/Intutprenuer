@@ -76,6 +76,30 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.5 (tras tu llamada de prueba médica)
+
+- **Traducción más rápida:** el traductor ya no espera al motor preciso de la tarjeta gráfica (no compiten por el
+  procesador). En tu diagnóstico, cada frase esperaba ~1.9 s de más; ahora solo cede el paso al motor rápido.
+- **Audífonos:** si una salida de audio falla al empezar (p. ej. "buffer underrun" de unos audífonos Bluetooth),
+  la app la vuelve a abrir sola hasta 3 veces en lugar de dejarla apagada. Las demás salidas siguen funcionando.
+- **Oraciones que ya no se parten:** si una frase queda abierta (termina en coma, "and", "the"…) o lo siguiente
+  empieza en minúscula ("…do a culture," + "which will take…"), se une en la misma fila aunque la pausa sea larga.
+  "which will take one to two days" ya no se marca como pregunta.
+- **Números repetidos:** "19 19 At his age" ya no pasa (el motor preciso repetía el número anterior). Un número
+  que de verdad se dijo dos veces ("555 555-1234") se conserva.
+- **Vacunas y enfermedades** en el glosario, con su español y su traducción forzada (`ui/data/vacunas.js`):
+  DTaP, Tdap, IPV, MMR (triple viral), varicela, hepatitis A/B, VPH, neumococo, rotavirus, gripe, COVID, culebrilla…
+  y faringitis estreptocócica, prueba rápida de estreptococo, cultivo de garganta, ganglios linfáticos, amígdalas,
+  fiebre baja, sarampión, paperas, rubéola, tos ferina, etc. "BTAP" se corrige a **DTaP** y "strap test" a **strep test**.
+- **Frases de consulta médica mejor traducidas:** culture → *cultivo* (no "cultura"), specimen → *muestra*,
+  swab his throat → *tomarle una muestra de la garganta*, feel your neck → *palparle el cuello*, Say ah → *Diga «ah»*
+  (antes se perdía), I sure can → *Claro que sí*, Sound good? → *¿Le parece bien?*, Do those sound familiar? →
+  *¿Le suenan?*, if that's okay → *si le parece bien*, "mencionaste" → *mencionó* (usted). "Okay." ya no se pierde.
+- **Español a inglés:** "esas mismas" → *those exact ones* (no "those themselves"); preguntas sin acento
+  ("y que cree que este causando…") se traducen como pregunta ("what do you think…").
+- **Él / ella:** en español se omite el sujeto y el traductor adivinaba "she/her". Si en la llamada se habla de un
+  niño u hombre ("his tonsils", "mi hijo"), se usa *he/him/his* (y al revés). Solo se cuenta en memoria y se borra con End.
+
 ## Novedades de 0.3.4 (el traductor ya va rápido en Windows)
 
 - **Causa de fondo de la lentitud:** en Windows el traductor quedaba compilado **sin optimizar**. Iba ~3–5 veces

@@ -357,7 +357,9 @@
     for (const e of terms) if (score[e.dom] !== undefined) score[e.dom] += 2;
     const max = Math.max(...Object.values(score));
     const doms = max > 0 ? DOMS.filter((d) => score[d] > 0 && score[d] >= max * 0.5) : [];
-    const question = QUESTION_RE.test(n.trim());
+    // una frase que empieza en minúscula continúa la anterior ("…do a culture," + "which will take one to two days"):
+    // solo es pregunta si lleva "?" o una frase como "tengo una pregunta"
+    const question = /^[a-z]/.test(text.trim()) ? /\?|\b(no entiendo|tengo una (duda|pregunta)|i don'?t understand|i have a question)\b/.test(n) : QUESTION_RE.test(n.trim());
 
     return { text, n, map, spans, terms, nums, score, doms, question, html: renderHtml(text, map, spans) };
   }
@@ -430,6 +432,7 @@
     keys: [], keySeq: 0, rowSeq: 0, partSeq: 0, expect: null,   // información clave (solo memoria)
     liveTerms: new Set(),   // términos ya contados en la frase en curso
     quick: new Map(),       // correcciones rápidas de esta llamada: "oído→correcto|tema" → { heard, correct, dom, n, re }
+    gender: { m: 0, f: 0 }, // ¿de quién se habla: "él" o "ella"? (solo contadores; para los pronombres al traducir)
     count: 0,
   });
   const leadDomain = () => {
@@ -630,7 +633,21 @@
   /** "¿Y si puedo comer de todo?" casi siempre es "¿Y sí puedo…?" (pide permiso), no "¿Y qué tal si…?":
    *  el traductor daba "What if I can eat everything?". Solo preguntas cortas, sin coma ni otra pregunta dentro. */
   const SI_ENF = /¿\s*(y\s+)si(\s+(?:no\s+)?(?:puedo|puede|podemos|pueden|podría|debo|debe)\s+[^,¿?]*\?)/giu;
-  const darSolo = (t) => t.replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`);
+  const darSolo = (t) => esAcentos(t.replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
+  /** Preguntas en español que el reconocimiento escribe sin acento ni "¿": "y que cree que este causando estos síntomas"
+   *  se traducía "and you think it's causing…" (perdía el "what"). Solo combinaciones que siempre son pregunta. */
+  const Q_START = "(^|[,.;¿¡]\\s*|(?<![\\p{L}])(?:y|pero|entonces|oh|ok|okay|bueno|ah|pues|doctor|doctora)[,]?\\s+)";
+  const ES_QUE = new RegExp(Q_START + "que(\\s+(?:cree|creen|piensa|piensan|opina|significa|quiere decir|pasa|pasó|hago|hacemos|me recomienda|recomienda|otra cosa|tipo de|clase de|hora|día)(?![\\p{L}]))", "giu");
+  // "cómo/dónde/cuánto" solo al inicio de la frase (después de un punto o "¿"): a la mitad pueden no ser pregunta ("como está enfermo…")
+  const ES_COMO = /(^|[.;¿¡]\s*)(como|donde|cuanto|cuanta|cuantos|cuantas)(\s+(?:se siente|se llama|le fue|queda|vive|tiempo|cuesta|le debo|debo pagar)(?![\p{L}]))/giu;
+  const TILDE = { como: "cómo", donde: "dónde", cuanto: "cuánto", cuanta: "cuánta", cuantos: "cuántos", cuantas: "cuántas" };
+  function esAcentos(t) {
+    const cap = (w, r) => (w[0] !== w[0].toLowerCase() ? r.charAt(0).toUpperCase() + r.slice(1) : r);
+    t = t.replace(ES_QUE, (m, pre, rest) => pre + cap(m.slice(pre.length), "qué") + rest);
+    t = t.replace(ES_COMO, (m, pre, w, rest) => pre + cap(w, TILDE[w.toLowerCase()] || w) + rest);
+    // "qué cree que este causando" → "esté" (subjuntivo después de "cree que")
+    return t.replace(/(qué\s+(?:cree|creen|piensa|piensan)\s+que\s+)este(\s+[\p{L}]+ndo)/giu, "$1esté$2");
+  }
   async function translateRaw(text, from, quick) {
     const src = from === "en" ? spokenHundreds(text) : darSolo(text);
     const out = await mtCall(src, from, quick);
@@ -728,6 +745,24 @@
     if (dOld.length >= 1 && dNew.length - heard > Math.max(3, Math.ceil(heard * 0.5))) return false;
     return true;
   }
+  /** Quita del inicio de `text` las palabras que repiten el final de `prev`: números ("19" + "19 At his age") o
+   *  4+ palabras seguidas, y solo si el motor rápido (`fast`) no las oyó al inicio: es el modelo preciso repitiendo
+   *  el final de su contexto. Unas pocas palabras normales se respetan: una persona sí puede repetirlas ("no, no"). */
+  function dropOverlap(prev, text, fast) {
+    const tok = (t) => String(t || "").split(/\s+/).filter(Boolean);
+    const nrm = (w) => strip(w).replace(/[^\p{L}\p{N}]/gu, "");
+    const pw = tok(prev).map(nrm).filter(Boolean), tw = tok(text);
+    const tn = tw.map(nrm), fn = tok(fast).map(nrm).filter(Boolean);
+    for (let k = Math.min(6, pw.length, tw.length - 1); k >= 1; k--) {
+      if (pw.slice(-k).join(" ") !== tn.slice(0, k).join(" ")) continue;
+      if (k < 4 && !tn.slice(0, k).every((w) => /^\d+$/.test(w))) continue;
+      // el motor rápido no usa el contexto anterior: si él también lo oyó al inicio, se dijo de verdad ("555" + "555 1234")
+      if (fn.slice(0, k).join(" ") === tn.slice(0, k).join(" ")) return text;
+      const rest = tw.slice(k).join(" ").replace(/^[\s,.]+/, "");
+      return rest ? rest.charAt(0).toUpperCase() + rest.slice(1) : text;
+    }
+    return text;
+  }
   function lev(a, b) {
     const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3;
     const d = Array.from({ length: m + 1 }, (_, i) => [i]);
@@ -746,6 +781,10 @@
       if (row._lang === job.lang && row._parts.length === 1) { flipRowLang(row, true); job.lang = det; job.forced = true; }
     }
     text = contextFixes(applyFixes(text), det || job.lang);
+    // el modelo preciso a veces repite al inicio el final de la parte anterior ("19" + "19 At his age")
+    const pi = row._parts.indexOf(part);
+    const before = pi > 0 ? row._parts[pi - 1].text : (row.previousElementSibling && row.previousElementSibling._text) || "";
+    text = dropOverlap(before, text, part.text);
     if (text.trim() === part.text.trim()) return;
     // solo acentos, comas o mayúsculas ("credito" → "crédito"): siempre seguro
     const sameWords = words(text).join(" ") === words(part.text).join(" ");
@@ -783,6 +822,7 @@
     row.classList.remove("refining", "langcheck");
     if (!text || lang !== row._lang) return;
     text = contextFixes(applyFixes(text), lang);
+    text = dropOverlap((row.previousElementSibling && row.previousElementSibling._text) || "", text, row._text);
     if (words(text).join(" ") === words(row._text).join(" ")) return;
     const vw = row._parts.flatMap((p) => p.vwords || []);
     if (!safeRefinement({ text: row._text, vwords: vw.length ? vw : null }, text)) return;
@@ -888,6 +928,7 @@
   // Traducciones por oración (solo en memoria; se borran con End): cuando una fila crece o el motor preciso
   // corrige una palabra, solo se traduce la oración nueva o cambiada, no toda la fila otra vez.
   const ABBR = /^(dr|mr|mrs|ms|sr|sra|st|no|a\.m|p\.m|u\.s|etc|vs|apt)\.$/i;
+  const SHORT_SENT = /^(okay|ok|alright|all right|yes|yeah|no|nope|sure|great|good|perfect|thanks|thank you|hmm+|oh|well|say a+h+)[.!]$/i;   // solo inglés: en español, "Está bien." pegado a la siguiente pregunta ayuda al traductor
   function splitSentences(t) {
     const out = []; let cur = "";
     const ch = [...t];
@@ -896,7 +937,8 @@
       if (/[.?!]/.test(ch[i]) && ch[i + 1] === " ") {
         const next = ch[i + 2] || "";
         const word = cur.trim().split(/\s+/).pop();
-        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && cur.trim().split(/\s+/).length >= 3) { out.push(cur.trim()); cur = ""; }
+        // oraciones cortas como "Okay." o "Say ah." también van aparte: pegadas a la siguiente, el traductor las omitía
+        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= 3 || SHORT_SENT.test(cur.trim()))) { out.push(cur.trim()); cur = ""; }
       }
     }
     if (cur.trim()) out.push(cur.trim());
@@ -948,7 +990,7 @@
           const t = await translateSentence(parts[i], job.lang);
           if (gen !== trGen) return;
           if (row._trSeq !== job.seq || !row.isConnected) { done = false; break; }   // el texto cambió: se vuelve a tomar
-          outs.push(t || "");
+          outs.push(job.lang === "es" ? fixPronouns(t || "", parts[i]) : t || "");
           const shown = outs.filter(Boolean).join(" ");
           if (i < parts.length - 1) {
             if (shown) withStableScroll(() => { cell.textContent = shown + " …"; });
@@ -988,6 +1030,13 @@
     // "labs" se oye como "laughs": "all of your laughs are fine", "your laughs came back"
     if (med) text = text.replace(/\b(your|the|my|his|her|their|all|these|those|blood|recent)(\s+(?:of\s+)?(?:your\s+|the\s+)?)laughs\b/gi, "$1$2labs")
       .replace(/\blaughs\s+(are|were|came back|look|show|showed|results)\b/gi, "labs $1");
+    // vacunas y pruebas que el reconocimiento escribe mal (prueba del usuario, 0.3.5): "BTAP" → "DTaP", "rapid strap test" → "strep"
+    const vax = med || /\b(vaccines?|shots?|immuniz\w*|vaccinat\w*|IPV|MMR|polio|chickenpox|varicella|tetanus)\b/i.test(text);
+    if (vax) text = text.replace(/\b[BDT]\.?\s?T\.?\s?A\.?\s?P\b|\bD\.?\s?TAP\b/gi, "DTaP").replace(/\bT\.?\s?DAP\b/gi, "Tdap")
+      .replace(/\bM\.\s?M\.\s?R\.?(?=\W|$)/g, "MMR").replace(/\bI\.\s?P\.\s?V\.?(?=\W|$)/g, "IPV");
+    if (med || /\b(throat|tonsils?|swab|fever)\b/i.test(text)) text = text.replace(/\b(rapid\s+)?(strap|strapped|strip)(\s+(?:test|throat|culture|infection|bacteria))\b/gi, (m, r, w, rest) => (r || "") + (w[0] === "S" ? "Strep" : "strep") + rest);
+    // "Say, ah." → "Say ah." (así se reconoce la frase hecha al traducir: "Diga «ah»")
+    text = text.replace(/\b(say),?\s+(a+h+)\b/gi, "$1 $2");
     return text.replace(/\baccessors?\b/gi, (m) => (m.endsWith("s") ? "assessors" : "assessor"));
   }
   function tidy(text, lang) {
@@ -997,7 +1046,8 @@
     return text;
   }
   const TO_INTERP = /\b(interpreter|interprete|tell (her|him|them|the patient)|ask (her|him|them|the patient)|digale|preguntele|dile|preguntale)\b/;
-  const MERGE_MS = 2600;   // pedazos de una misma oración separados por pausas cortas se juntan en una fila
+  const MERGE_MS = 2600;
+  const CONT_MS = 9000;   // una oración que quedó abierta se une con su continuación hasta 9 s después   // pedazos de una misma oración separados por pausas cortas se juntan en una fila
   function handleFinal(text, lang, audio, conf, opts) {
     opts = opts || {};
     text = tidy(text.trim(), lang || langOf());
@@ -1029,8 +1079,13 @@
     const newTurn = /^(yes|yeah|yep|no|nope|okay|ok|sure|right|correct|exactly|hello|hi|thank|thanks|si|sí|claro|correcto|exacto|bueno|hola|gracias|perfecto|de acuerdo)\b/i.test(text) || a.question;
     // el núcleo marca con el mismo "group" la frase que continúa la anterior tras una pausa corta
     const sameGroup = !!last && (opts.group != null ? last._group === opts.group : now - last._t < MERGE_MS && !/[.?!…]\s*$/.test(last._text || ""));
+    // la oración quedó abierta (termina en coma, "and", "the"…) o lo nuevo empieza en minúscula: es su continuación
+    // aunque la pausa haya sido larga ("…the DTaP, IPV," + "MMR and chickenpox vaccines.")
+    const openEnd = !!last && /(,|;|:|\b(and|or|but|the|a|an|of|to|with|for|your|his|her|y|o|pero|de|del|el|la|los|las|que|con|para|su|sus|mi))\s*$/i.test((last._text || "").trim());
+    const lowerStart = /^[a-záéíóúñ]/.test(text) && lang === "en";
+    const contin = !!last && (openEnd || lowerStart) && now - last._t < CONT_MS;
     const merge = !opts.replace && last && last._parts && !last.classList.contains("unclear") && last._lang === lang
-      && sameGroup && last._parts.length < 8 && !(prevPart && prevPart.question) && !newTurn;
+      && (sameGroup || contin) && last._parts.length < 8 && !(prevPart && prevPart.question && !contin) && (!newTurn || contin);
     // el punto se quita solo si lo que sigue continúa la oración (un número dictado en partes o minúscula);
     // si empieza otra oración ("… 457-892-1. The adjuster said…"), se conserva y la traducción no las junta
     const fwN = strip((text.match(/^[\p{L}\p{N}]+/u) || [""])[0]);
@@ -1089,9 +1144,42 @@
     if (a.doms.length) sendHints();
 
     session.recent.push(a); if (session.recent.length > 3) session.recent.shift();
+    countGender(text, lang);
     updatePriority(a, kr.items || []);   // Routine / Important / Urgent
     renderSuggestions(contextSuggestions(a));
     renderMeter(); renderTerms(); renderKeys(); renderStrip();
+  }
+  // ── Pronombres de la persona de quien se habla ──
+  // En español se omite el sujeto ("Tiene náuseas", "¿le va a dar medicina?") y el traductor adivina "she/her".
+  // Si en la llamada se habla claramente de un hombre o niño ("his tonsils", "su hijo"), se usa he/him/his, y al revés.
+  // Solo se cuentan las frases originales (no las traducciones); el conteo vive en memoria y se borra con End.
+  const G_EN = { m: /\b(he|him|his|himself|he's|son|boy|husband|father|brother|grandfather|grandson)\b/g, f: /\b(she|her|hers|herself|she's|daughter|girl|wife|mother|sister|grandmother|granddaughter)\b/g };
+  const G_ES = { m: /\b(el|mi|su|al|del) (hijo|nino|esposo|papa|padre|hermano|abuelo|nieto|bebe)\b|\bel\b(?= (tiene|esta|estuvo|tuvo|no|ya|fue|se))|\bel nino\b/g, f: /\b(la|mi|su) (hija|nina|esposa|mama|madre|hermana|abuela|nieta|bebita)\b|\bella\b/g };
+  const SRC_F = /\b(ella|ellas|hija|nina|esposa|mama|madre|senora|abuela|hermana|tia|nieta|novia|doctora|enfermera|la paciente)\b/;
+  const SRC_M = /\bel\b(?= (tiene|esta|estuvo|tuvo|no|ya|fue|se|dice|dijo))|\b(ellos|hijo|nino|esposo|papa|padre|senor|abuelo|hermano|tio|nieto|novio|doctor|medico|el paciente)\b/;
+  function countGender(text, lang) {
+    if (!session) return;
+    const g = session.gender, t = lang === "es" ? strip(text) : text.toLowerCase();
+    const re = lang === "es" ? G_ES : G_EN;
+    g.m *= 0.85; g.f *= 0.85;   // lo reciente pesa más
+    g.m += (t.match(re.m) || []).length; g.f += (t.match(re.f) || []).length;
+  }
+  function fixPronouns(out, src) {
+    if (!session || !out) return out;
+    const { m, f } = session.gender;
+    const want = m >= 2 && m >= 2 * f ? "m" : f >= 2 && f >= 2 * m ? "f" : null;
+    if (!want) return out;
+    // la frase en español nombra a alguien del otro género: no se toca
+    const s = strip(src);
+    if ((want === "m" && SRC_F.test(s)) || (want === "f" && SRC_M.test(s))) return out;
+    const cap = (w, r) => (w[0] === w[0].toUpperCase() ? r.charAt(0).toUpperCase() + r.slice(1) : r);
+    if (want === "m") {
+      // "her" + sustantivo = posesivo (his); "give her some medicine", "tell her", al final = objeto (him)
+      const OBJ = /^(some|a|an|the|any|this|that|these|those|it|to|for|with|at|in|on|up|down|out|off|back|now|again|here|there|too|yet|already|anything|something|more|and|or|but|if|when|because|so|right|first|today|tomorrow)$/i;
+      return out.replace(/\b(she|herself|hers)\b/gi, (w) => cap(w, { she: "he", herself: "himself", hers: "his" }[w.toLowerCase()]))
+        .replace(/\b(her)\b(\W*)(\w*)/gi, (mm, w, sp, next) => cap(w, !next || /[.,!?;]/.test(sp) || OBJ.test(next) ? "him" : "his") + sp + next);
+    }
+    return out.replace(/\b(he|himself|him|his)\b/gi, (w) => cap(w, { he: "she", himself: "herself", him: "her", his: "her" }[w.toLowerCase()]));
   }
   /** Dibuja una fila a partir de sus partes. */
   function renderRow(row) {
@@ -1925,5 +2013,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, splitSentences, fixPronouns, wipe: () => { stop(true); wipe(); } };
 })();
