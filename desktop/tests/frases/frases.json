@@ -739,6 +739,139 @@
     "espere|aguarde",
     "llamada"
    ]
+  },
+  {
+   "id": "med-14",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Me dan dolores de cabeza muy fuertes en la tarde."
+   ],
+   "texto": "Sí, y a mi hermana también le dan.",
+   "debe": [
+    "sister",
+    "too|also"
+   ],
+   "no_debe": [
+    "hit",
+    "is given"
+   ],
+   "_nota": "Error reportado por el usuario (sesión 2): salía 'My sister is given too'."
+  },
+  {
+   "id": "med-15",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Me dan mareos en la mañana."
+   ],
+   "texto": "A mí también me dan a veces.",
+   "debe": [
+    "sometimes"
+   ],
+   "no_debe": [
+    "hit",
+    "i'm given",
+    "i am given"
+   ]
+  },
+  {
+   "id": "med-16",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Le llamo del consultorio del doctor por su medicamento."
+   ],
+   "texto": "A mi hermana también le dan dolores de cabeza.",
+   "debe": [
+    "sister",
+    "headache"
+   ],
+   "no_debe": [
+    "hit"
+   ]
+  },
+  {
+   "id": "ust-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Are you taking any other medication?",
+   "debe": [
+    "esta tomando",
+    "alguna otra medicacion|algun otro medicamento|algun medicamento|alguna medicacion"
+   ],
+   "no_debe": [
+    "estas tomando",
+    "medicina",
+    "cualquier otra",
+    "algun otra",
+    "alguna otro"
+   ],
+   "_nota": "Llamada real del usuario (sesión 2): salía '¿Estás tomando cualquier otra medicación?'"
+  },
+  {
+   "id": "ust-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "So your sister as well? I'm going to examine you.",
+   "debe": [
+    "su hermana",
+    "examinarle|examinarlo|examinarla"
+   ],
+   "no_debe": [
+    "examinarte",
+    "tu hermana"
+   ]
+  },
+  {
+   "id": "ust-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Do you have past medical conditions?",
+   "debe": [
+    "¿tiene"
+   ],
+   "no_debe": [
+    "tienes"
+   ]
+  },
+  {
+   "id": "ust-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "No.",
+   "debe": [
+    "no"
+   ],
+   "no_debe": [
+    "no, no"
+   ]
+  },
+  {
+   "id": "ust-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Let me know if you have any questions.",
+   "debe": [
+    "aviseme|digame|hagame saber",
+    "tiene"
+   ],
+   "no_debe": [
+    "avisame",
+    "tienes"
+   ]
   }
  ]
 }

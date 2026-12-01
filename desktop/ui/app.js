@@ -52,7 +52,7 @@
   }
 
   // ───────────────── Configuración (solo preferencias, nunca texto de llamadas) ─────────────────
-  const cfg = Object.assign({ name: "", id: "", local: false, lang: "auto", source: "system", light: false, translate: true, audience: "provider", precise: true, mask: true, fontSize: 15, collapsed: {}, perf: "auto", whisperSmall: true, cols: "orig" }, store.get("inturp.cfg", {}));
+  const cfg = Object.assign({ name: "", id: "", local: false, lang: "auto", source: "system", light: false, translate: true, audience: "provider", precise: true, mask: true, fontSize: 15, collapsed: {}, perf: "auto", whisperSmall: true, cols: "orig", usted: true }, store.get("inturp.cfg", {}));
 
   // ───────────────── Perfil de rendimiento (se adapta a cada dispositivo) ─────────────────
   // Lite: sin Whisper, menos trabajo en vivo (equipos modestos).  Balanced: Whisper solo corrige frases dudosas.
@@ -265,7 +265,7 @@
     ["este", "esta", "estos", "estas"], ["ese", "esa", "esos", "esas"], ["aquel", "aquella", "aquellos", "aquellas"], ["su", "su", "sus", "sus"],
     ["mi", "mi", "mis", "mis"], ["tu", "tu", "tus", "tus"], ["nuestro", "nuestra", "nuestros", "nuestras"], ["todo", "toda", "todos", "todas"],
     ["otro", "otra", "otros", "otras"], ["nuevo", "nueva", "nuevos", "nuevas"], ["mismo", "misma", "mismos", "mismas"], ["mucho", "mucha", "muchos", "muchas"],
-    ["poco", "poca", "pocos", "pocas"], ["primer", "primera", "primeros", "primeras"], ["cualquier", "cualquier", "cualesquiera", "cualesquiera"]];
+    ["poco", "poca", "pocos", "pocas"], ["primer", "primera", "primeros", "primeras"], ["algún", "alguna", "algunos", "algunas"], ["ningún", "ninguna", "ningunos", "ningunas"], ["cualquier", "cualquier", "cualesquiera", "cualesquiera"]];
   const DET_OF = new Map(); DETS.forEach((row) => row.forEach((f) => { if (!DET_OF.has(f)) DET_OF.set(f, row); }));
   const DET_RE = [...DET_OF.keys()].sort((a, b) => b.length - a.length).map(reEsc).join("|");
   function fixArticles(out, cands) {
@@ -554,7 +554,15 @@
    *  se traduce normal y se corrige con el método anterior. */
   async function translate(text, from, quick) {
     const out0 = await translateBase(text, from, quick);
-    return out0 ? applyTopic(text, out0, from) : out0;
+    if (!out0) return out0;
+    let out = await applyTopic(text, out0, from);
+    if (from === "en") {
+      // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
+      if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
+      // pregunta sin "¿" de apertura: se agrega al inicio de esa oración
+      out = out.replace(/(^|[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
+    }
+    return out;
   }
   async function translateBase(text, from, quick) {
     if (!cfg.translate || !text) return null;
@@ -612,8 +620,12 @@
       return v.toLocaleString("en-US");
     });
   }
+  /** "a mi hermana también le dan" (sin decir qué): el traductor inventa un objeto ("gets hit", "is given").
+   *  Solo para el traductor se agrega "eso": "My sister gets that, too" / "Yeah, they give him that". */
+  const DAR_SOLO = /(?<![\p{L}])(me|te|le|nos|les)\s+(da|dan|daba|daban|dio|dieron|dará|darán|va a dar|van a dar)(?![\p{L}])(?=\s*(?:(?:también|tambien|a veces|seguido|mucho|siempre|todavía|todavia|cada rato|de vez en cuando|igual)\s*)?(?:[.,!?;…]|$|\s+(?:y|pero|porque|cuando|si|o)(?![\p{L}])))/giu;
+  const darSolo = (t) => t.replace(DAR_SOLO, (m) => m + " eso");
   async function translateRaw(text, from, quick) {
-    const src = from === "en" ? spokenHundreds(text) : text;
+    const src = from === "en" ? spokenHundreds(text) : darSolo(text);
     const out = await mtCall(src, from, quick);
     if (!out || sameNumbers(src, out)) return out;
     const nums = [];
@@ -1457,6 +1469,8 @@
     $("cfgPrecise").onchange = (e) => { cfg.precise = e.target.checked; saveCfg(); };
     $("cfgTranslate").checked = cfg.translate;
     $("cfgTranslate").onchange = (e) => { cfg.translate = e.target.checked; saveCfg(); };
+    $("cfgUsted").checked = cfg.usted !== false;
+    $("cfgUsted").onchange = (e) => { cfg.usted = e.target.checked; saveCfg(); };
     $("trInfo").textContent = "Offline translator (opus-mt) running on this computer.";
 
     $("audience").onclick = (e) => {
@@ -1826,5 +1840,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, wipe: () => { stop(true); wipe(); } };
 })();

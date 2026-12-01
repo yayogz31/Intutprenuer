@@ -171,7 +171,7 @@
  },
  "dat-02": {
   "ok": true,
-  "traduccion": "Llámame al 305-555-0142 después de las 5 PM.",
+  "traduccion": "Llámeme al 305-555-0142 después de las 5 PM.",
   "fallas": []
  },
  "dat-03": {
@@ -256,12 +256,52 @@
  },
  "gen-01": {
   "ok": true,
-  "traduccion": "¿Puedes deletrear tu apellido?",
+  "traduccion": "¿Puede deletrear su apellido?",
   "fallas": []
  },
  "gen-02": {
   "ok": true,
   "traduccion": "Por favor espere un momento mientras transfiero su llamada.",
+  "fallas": []
+ },
+ "med-14": {
+  "ok": true,
+  "traduccion": "Yeah, and my sister gets that, too.",
+  "fallas": []
+ },
+ "med-15": {
+  "ok": true,
+  "traduccion": "I get that sometimes, too.",
+  "fallas": []
+ },
+ "med-16": {
+  "ok": true,
+  "traduccion": "My sister's getting headaches, too.",
+  "fallas": []
+ },
+ "ust-01": {
+  "ok": true,
+  "traduccion": "¿Está tomando alguna otra medicación?",
+  "fallas": []
+ },
+ "ust-02": {
+  "ok": true,
+  "traduccion": "¿Su hermana también? Voy a examinarle.",
+  "fallas": []
+ },
+ "ust-03": {
+  "ok": true,
+  "traduccion": "¿Tiene alguna condición médica pasada?",
+  "fallas": []
+ },
+ "ust-04": {
+  "ok": true,
+  "traduccion": "No.",
+  "fallas": []
+ },
+ "ust-05": {
+  "ok": true,
+  "traduccion": "Avíseme si tiene alguna pregunta.",
   "fallas": []
  }
 }

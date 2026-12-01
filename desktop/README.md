@@ -58,6 +58,11 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **Números protegidos:** si una traducción cambia, pierde o inventa una cifra, se vuelve a traducir con cada
   número protegido y se copia exactamente como se dijo. "fifteen hundred dollars" se traduce como 1,500.
 - El traductor se carga al presionar **Start** y se libera al presionar **End**.
+- **Trato de "usted":** el traductor a veces tuteaba ("¿Estás tomando…?", "Voy a examinarte"). Ahora la traducción
+  al español usa "usted", como un intérprete profesional ("¿Está tomando…?", "Voy a examinarle"). Se puede quitar en
+  **Settings → Use “usted” in Spanish translations**.
+- "A mi hermana también le dan" (sin decir qué) salía "My sister gets hit, too" o "is given too". Ahora:
+  *"My sister gets that, too."* Las preguntas siempre llevan "¿".
 - Frases típicas de llamada que antes salían al pie de la letra: "Bear with me" → *Permítame un momento*,
   "spell your last name" → *deletrear su apellido*, "fill a prescription" → *surtir la receta*,
   "me corrieron" → *I got fired*, "el perito" → *the adjuster* (llamadas de seguros).
