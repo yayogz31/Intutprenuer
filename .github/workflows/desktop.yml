@@ -245,6 +245,12 @@ jobs:
           "Modelo rápido: $([math]::Round($avg)) ms por frase en promedio ($($fast -join ', ') ms)"
           if ($avg -gt 3000) { throw "El reconocimiento es demasiado lento en Windows ($([math]::Round($avg)) ms por frase)" }
           Get-ChildItem "$dir\models" -Recurse | Format-Table FullName, Length
+          # 2a') velocidad del traductor en Windows (1, 2 y 4 hilos) y qué instrucciones del procesador usa
+          $env:CT2_VERBOSE = "1"
+          $bo = Join-Path $env:RUNNER_TEMP "mtb.out.txt"; $be = Join-Path $env:RUNNER_TEMP "mtb.err.txt"
+          $pb = Start-Process -FilePath "$dir\Inturpreneur.exe" -ArgumentList "--mt-bench" -Wait -PassThru -RedirectStandardOutput $bo -RedirectStandardError $be
+          Remove-Item Env:\CT2_VERBOSE
+          "--- velocidad del traductor ---"; Get-Content $bo; Get-Content $be | Select-String -Pattern "CPU|ISA|backend|MKL|Ruy|thread" | Select-Object -First 15
           # 2b) audio real del sistema: abre la captura unos segundos; nunca debe cerrar la app
           $at = Join-Path $env:RUNNER_TEMP "audio.json"
           $pa = RunWait "$dir\Inturpreneur.exe" @("--audio-test", "3", "`"$at`"") 90

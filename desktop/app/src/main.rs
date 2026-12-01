@@ -310,6 +310,34 @@ fn clean_webview_cache() -> u64 {
     freed
 }
 
+/// Solo pruebas (CI): velocidad del traductor en este equipo con 1, 2 y 4 hilos (los modelos deben estar descargados).
+/// Con CT2_VERBOSE=1, CTranslate2 escribe qué instrucciones del procesador usa.
+fn mt_bench() -> i32 {
+    let sents = [
+        "The adjuster will call you tomorrow about your claim.",
+        "It is very important that you take your medication every day and that you do not miss a dose.",
+        "Your electroencephalogram showed abnormal activity on a part of your brain called the temporal lobe.",
+    ];
+    for th in ["1", "2", "4"] {
+        std::env::set_var("INTURP_MT_THREADS", th);
+        let mt = inturp_core::mt::Mt::default();
+        let t = std::time::Instant::now();
+        if let Err(e) = mt.preload() {
+            println!("mt-bench: {e}");
+            return 1;
+        }
+        let load = t.elapsed().as_millis();
+        let mut times = Vec::new();
+        for s in sents {
+            let t = std::time::Instant::now();
+            let _ = mt.translate(s, "en", false);
+            times.push(t.elapsed().as_millis());
+        }
+        println!("mt-bench: {th} threads · load {load} ms · EN→ES {:?} ms", times);
+    }
+    0
+}
+
 /// Prueba de humo sin ventana (CI de Windows): arranca el núcleo, transcribe un WAV y termina.
 /// Uso: Inturpreneur.exe --smoke <archivo.wav> <resultado.json>
 fn smoke(wav: &str, out: &str) -> i32 {
@@ -391,6 +419,9 @@ fn main() {
     // en cualquier arranque. Un archivo que otra copia abierta está descargando no se puede borrar y se deja.
     if args.len() >= 2 && matches!(args[1].as_str(), "--smoke" | "--check-update" | "--audio-test") {
         clean_partial_downloads();
+    }
+    if args.len() >= 2 && args[1] == "--mt-bench" {
+        std::process::exit(mt_bench());
     }
     if args.len() >= 4 && args[1] == "--smoke" {
         std::process::exit(smoke(&args[2], &args[3]));
