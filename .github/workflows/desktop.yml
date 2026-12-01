@@ -56,11 +56,19 @@ jobs:
 
       - uses: Swatinem/rust-cache@v2
         with:
-          prefix-key: v2-o2
+          # v3: CTranslate2 se recompila con /O2 (antes quedaba sin optimizar en la caché)
+          prefix-key: v3-ct2-o2
           workspaces: desktop
           cache-targets: false
           cache-directories: C:\t
           cache-on-failure: true
+
+      - name: Compilar optimizado (/O2) todo lo que usa CMake (whisper.cpp y el traductor)
+        shell: pwsh
+        run: |
+          $tc = (Resolve-Path desktop/ci/msvc-release.cmake).Path -replace '\\', '/'
+          "CMAKE_TOOLCHAIN_FILE=$tc" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+          "Archivo de compilación optimizada: $tc"
 
       - name: Vulkan SDK (para compilar whisper.cpp con GPU)
         uses: jakoch/install-vulkan-sdk-action@v1
