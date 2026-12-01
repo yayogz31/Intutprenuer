@@ -166,11 +166,15 @@ jobs:
           if (@(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue).Count -lt 1) { throw "Al terminar la actualización, el instalador no volvió a abrir la app" }
           "Carpeta tmp antes de cerrar la app reabierta (descarga en curso):"; Get-ChildItem "$dir\tmp" -Recurse -Force -ErrorAction SilentlyContinue | Format-Table FullName, Length
           foreach ($p in @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)) {
-            $t = Get-Date; [void]$p.CloseMainWindow()
+            # como lo haría el usuario: se cierra la ventana cuando ya apareció (antes Windows no tiene a qué ventana avisar)
+            $t = Get-Date; $dl = $t.AddSeconds(30)
+            while (-not $p.CloseMainWindow() -and (Get-Date) -lt $dl -and -not $p.HasExited) { Start-Sleep -Milliseconds 500; $p.Refresh() }
+            "Ventana cerrada después de $([math]::Round(((Get-Date) - $t).TotalSeconds,1)) s"
             if ($p.WaitForExit(15000)) { "La app se cerró sola en $([math]::Round(((Get-Date) - $t).TotalSeconds,1)) s" }
             else { "La app NO se cerró sola en 15 s: se termina a la fuerza"; $p.Kill(); Start-Sleep 2; Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue }
           }
           "Carpeta tmp después de cerrar:"; Get-ChildItem "$dir\tmp" -Recurse -Force -ErrorAction SilentlyContinue | Format-Table FullName, Length
+          if (Test-Path "$dir\tmp") { throw "Al cerrar la app a mitad de una descarga quedó la carpeta tmp" }
           if (-not (Test-Path $marker)) { throw "El instalador cerró la app a la fuerza en vez de esperar a que se cerrara" }
           $t1 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
           if ($t1 -le $t0) { throw "Con la app abierta, la actualización no reemplazó la app" }
