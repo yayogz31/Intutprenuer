@@ -292,7 +292,15 @@ jobs:
             $new = $after[$k] | Where-Object { $before[$k] -notcontains $_ }
             if ($new) { $leftovers += "$k" + ": " + ($new -join ", ") }
           }
-          if ($leftovers) { "Entradas nuevas (revisar): $($leftovers -join ' | ')" } else { "Sin basura: %LOCALAPPDATA%, %APPDATA% y %TEMP% quedaron igual." }
+          if ($leftovers) {
+            "Entradas nuevas (revisar): $($leftovers -join ' | ')"
+            # qué son y cuándo se crearon (p. ej. tareas de fondo de otros programas del servidor, como Firefox)
+            foreach ($k in @{ local = $env:LOCALAPPDATA; roaming = $env:APPDATA; temp = $env:TEMP }.GetEnumerator()) {
+              foreach ($n in ($after[$k.Key] | Where-Object { $before[$k.Key] -notcontains $_ })) {
+                Get-ChildItem (Join-Path $k.Value $n) -Recurse -Force -ErrorAction SilentlyContinue | Select-Object -First 15 | Format-Table FullName, Length, CreationTime
+              }
+            }
+          } else { "Sin basura: %LOCALAPPDATA%, %APPDATA% y %TEMP% quedaron igual." }
           if ($after.local | Where-Object { $_ -like "*inturp*" }) { throw "Quedó una carpeta de la app en %LOCALAPPDATA%" }
           if ($after.roaming | Where-Object { $_ -like "*inturp*" }) { throw "Quedó una carpeta de la app en %APPDATA%" }
 
