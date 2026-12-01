@@ -9,6 +9,7 @@
 
 use crate::models::{self, ModelId};
 use ct2rs::{ComputeType, Config, TranslationOptions, Translator};
+use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::Mutex;
 use std::time::Instant;
 
@@ -18,8 +19,11 @@ type Tr = Translator<ct2rs::tokenizers::sentencepiece::Tokenizer>;
 pub struct Mt {
     en_es: Mutex<Option<Tr>>,
     es_en: Mutex<Option<Tr>>,
-    /// Solo para el diagnóstico (nunca texto): cuántas frases y cuánto tardaron.
+    /// Solo para el diagnóstico (nunca texto): frases finales (cantidad, ms) y traducciones en vivo (cantidad, ms, interrumpidas).
     stats: Mutex<(u64, u128)>,
+    quick_stats: Mutex<(u64, u128, u64)>,
+    /// Traducciones finales esperando o en curso: la traducción en vivo se detiene para no hacerlas esperar.
+    finals: AtomicUsize,
 }
 
 /// Hilos para traducir: con 8 o más hilos lógicos, 3; si no, 2. El reconocimiento de voz usa los demás
@@ -65,14 +69,25 @@ impl Mt {
     }
 
     /// Traduce una frase. `from` = "en" | "es". Cada sentido traduce una frase a la vez.
-    /// `quick`: traducción en vivo de una frase a medias (búsqueda simple, más rápida); la frase final usa
-    /// búsqueda con 2 candidatos (mejor calidad).
+    /// `quick`: traducción en vivo de una frase a medias (se interrumpe si llega una frase final).
     pub fn translate(&self, text: &str, from: &str, quick: bool) -> Result<String, String> {
         let text = text.trim();
         if text.is_empty() {
             return Ok(String::new());
         }
         let slot = if from == "es" { &self.es_en } else { &self.en_es };
+        // la frase final tiene prioridad: avisa (la traducción en vivo en curso se detiene) y espera su turno
+        struct Waiting<'a>(&'a AtomicUsize);
+        impl Drop for Waiting<'_> {
+            fn drop(&mut self) {
+                self.0.fetch_sub(1, Ordering::SeqCst);
+            }
+        }
+        let _w = if quick { None } else { self.finals.fetch_add(1, Ordering::SeqCst); Some(Waiting(&self.finals)) };
+        // en vivo con una frase final esperando: no se traduce (sin resultado, no es un error)
+        if quick && self.finals.load(Ordering::SeqCst) > 0 {
+            return Ok(String::new());
+        }
         let mut g = slot.lock().unwrap();
         if g.is_none() {
             if !Mt::ready() {
@@ -82,24 +97,44 @@ impl Mt {
         }
         let tr = g.as_ref().unwrap();
         let t0 = Instant::now();
-        let opts = TranslationOptions { beam_size: if quick { 1 } else { 2 }, max_decoding_length: 256, max_input_length: 512, ..Default::default() };
+        // inglés → español (modelo grande): búsqueda simple, misma calidad medida (chrF 79.8 frente a 79.5) y más rápida;
+        // español → inglés (modelo chico, rápido): 2 candidatos, que sí mejoran la calidad
+        let opts = TranslationOptions { beam_size: if quick || from != "es" { 1 } else { 2 }, max_decoding_length: 256, max_input_length: 512, ..Default::default() };
         // frases largas: se traducen por oraciones (mejor calidad y nada se corta)
         let parts = split_sentences(text);
-        let r = tr.translate_batch(&parts, &opts, None).map_err(|e| format!("translation failed: {e}"))?;
+        let r = if quick {
+            // en vivo: se interrumpe en cuanto llega una frase final
+            let finals = &self.finals;
+            let mut stop = |_s: ct2rs::GenerationStepResult| -> anyhow::Result<()> {
+                if finals.load(Ordering::SeqCst) > 0 { anyhow::bail!("preempted") } else { Ok(()) }
+            };
+            let r = tr.translate_batch(&parts, &opts, Some(&mut stop));
+            let mut q = self.quick_stats.lock().unwrap();
+            q.0 += 1;
+            q.1 += t0.elapsed().as_millis();
+            if r.is_err() || self.finals.load(Ordering::SeqCst) > 0 {
+                q.2 += 1;
+                return Ok(String::new()); // interrumpida para dar paso a una frase final
+            }
+            r
+        } else {
+            let r = tr.translate_batch(&parts, &opts, None);
+            let mut st = self.stats.lock().unwrap();
+            st.0 += 1;
+            st.1 += t0.elapsed().as_millis();
+            r
+        };
+        let r = r.map_err(|e| format!("translation failed: {e}"))?;
         let out = r.into_iter().map(|(s, _)| s.trim().to_string()).collect::<Vec<_>>().join(" ");
-        let mut st = self.stats.lock().unwrap();
-        st.0 += 1;
-        st.1 += t0.elapsed().as_millis();
         Ok(tidy(&out))
     }
 
     /// Para el diagnóstico: "translation: N sentences, avg X ms" (sin texto).
     pub fn summary(&self) -> String {
-        let st = self.stats.lock().unwrap();
-        if st.0 == 0 {
-            return format!("translation: opus-mt (CTranslate2, {} threads), not used yet", threads());
-        }
-        format!("translation: opus-mt (CTranslate2, {} threads), {} sentences, avg {} ms", threads(), st.0, st.1 / st.0 as u128)
+        let st = *self.stats.lock().unwrap();
+        let q = *self.quick_stats.lock().unwrap();
+        let avg = |n: u64, ms: u128| if n == 0 { "none".to_string() } else { format!("{n}, avg {} ms", ms / n as u128) };
+        format!("translation: opus-mt (CTranslate2, {} threads) · final {} · live {} ({} interrupted)", threads(), avg(st.0, st.1), avg(q.0, q.1), q.2)
     }
 }
 

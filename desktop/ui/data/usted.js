@@ -29,17 +29,49 @@
     "tendrás": "tendrá", "estarás": "estará", "recibirás": "recibirá", "necesitarás": "necesitará", "podrás": "podrá", "serás": "será", "irás": "irá",
     "puedas": "pueda", "tengas": "tenga", "estés": "esté", "necesites": "necesite", "sepas": "sepa", "quieras": "quiera", "vayas": "vaya",
     "seas": "sea", "sientas": "sienta", "llames": "llame", "tomes": "tome", "olvides": "olvide", "preocupes": "preocupe", "hagas": "haga",
-    "des": "dé", "pongas": "ponga", "comas": "coma", "bebas": "beba", "manejes": "maneje", "traigas": "traiga", "vengas": "venga",
+    "das": "da", "vienes": "viene", "oyes": "oye", "traes": "trae", "pones": "pone", "sabrás": "sabrá",
+    "des": "dé", "dejes": "deje", "empujes": "empuje", "muevas": "mueva", "condujiste": "condujo", "pongas": "ponga", "comas": "coma", "bebas": "beba", "manejes": "maneje", "traigas": "traiga", "vengas": "venga",
     // imperativos con pronombre (no se confunden con otra forma)
     "dime": "dígame", "dame": "deme", "llámame": "llámeme", "llámanos": "llámenos", "avísame": "avíseme", "avísanos": "avísenos",
     "déjame": "déjeme", "permíteme": "permítame", "cuéntame": "cuénteme", "explícame": "explíqueme", "dímelo": "dígamelo",
     "asegúrate": "asegúrese", "siéntate": "siéntese", "acuéstate": "acuéstese", "cálmate": "cálmese", "relájate": "relájese",
     "espérame": "espéreme", "escúchame": "escúcheme", "repítelo": "repítalo", "repíteme": "repítame", "deletréalo": "deletréelo",
   };
-  // imperativos sin pronombre: solo al inicio de una oración ("Espera un momento", "Toma una tableta")
+  // imperativos sin pronombre: al inicio de una oración ("Espera un momento", "Toma una tableta") y, si la oración empieza
+  // con una orden, también después de "y" ("Mire hacia adelante y sigue la pluma" → "… y siga la pluma")
   const START = { "espera": "espere", "toma": "tome", "llama": "llame", "trae": "traiga", "ven": "venga", "mira": "mire", "escucha": "escuche",
-    "recuerda": "recuerde", "repite": "repita", "deletrea": "deletree", "firma": "firme", "envía": "envíe", "paga": "pague", "presiona": "presione" };
-  // con estas formas de "tú", "te" es reflexivo → "se" ("¿Cómo te sientes?" → "¿Cómo se siente?"); si no, "te" → "le"
+    "recuerda": "recuerde", "repite": "repita", "deletrea": "deletree", "firma": "firme", "envía": "envíe", "paga": "pague", "presiona": "presione",
+    // órdenes del examen físico ("Look straight ahead and follow the pen", "Push against my hand")
+    "sigue": "siga", "empuja": "empuje", "pon": "ponga", "levanta": "levante", "abre": "abra", "cierra": "cierre", "respira": "respire",
+    "aprieta": "apriete", "dobla": "doble", "estira": "estire", "camina": "camine", "sube": "suba", "baja": "baje", "gira": "gire",
+    "voltea": "voltee", "relaja": "relaje", "tose": "tosa", "mueve": "mueva", "toca": "toque", "sostén": "sostenga", "haz": "haga",
+    "di": "diga", "quítate": "quítese", "ponte": "póngase", "inclínate": "inclínese", "párate": "párese", "agáchate": "agáchese",
+    "jala": "jale", "aguanta": "aguante", "señala": "señale", "cuenta": "cuente", "llena": "llene", "completa": "complete" };
+  // verbos regulares frecuentes: sus formas de "tú" se generan ("lloras" → "llora", "manejaste" → "manejó"). Como algunas coinciden
+  // con sustantivos ("notas", "firmas"), no se cambian después de un artículo, posesivo o número ("sus notas").
+  const REG = ("llorar manejar conducir caminar olvidar confundir usar pagar firmar notar recibir vivir comer beber escribir leer aprender " +
+    "comprender responder deber correr subir abrir sufrir decidir permitir cambiar terminar regresar entrar llegar comprar gastar ganar mandar " +
+    "esperar ayudar limpiar cocinar estudiar visitar viajar practicar fumar buscar explicar preguntar contestar escuchar mirar revisar cobrar " +
+    "depositar retirar reportar presentar llenar completar entregar cancelar tocar toser sudar orinar vomitar sangrar marear respirar tragar " +
+    "masticar levantar cargar empujar jalar desmayar lastimar golpear quemar cortar necesitar tomar trabajar hablar llamar vender " +
+    "rentar alquilar mudar casar divorciar separar asistir insistir imprimir partir cubrir describir reclamar aceptar rechazar " +
+    "inyectar operar recetar controlar pesar checar chequear inscribir registrar enfermar mejorar empeorar notificar avisar").split(" ");
+  // de estos solo se cambia el pasado: su forma de presente es también un sustantivo o adjetivo ("preguntas", "casas", "partes", "llenas")
+  const PRET_ONLY = new Set(("preguntar comprar visitar entregar ganar llenar completar rentar partir enfermar mejorar ayudar limpiar cocinar " +
+    "cargar cortar casar mudar firmar notar esperar toser pesar quemar cubrir separar operar golpear").split(" "));
+  const GEN = {};
+  for (const inf of REG) {
+    const stem = inf.slice(0, -2), ar = inf.endsWith("ar");
+    if (!PRET_ONLY.has(inf)) GEN[stem + (ar ? "as" : "es")] = stem + (ar ? "a" : "e");
+    GEN[stem + (ar ? "aste" : "iste")] = stem + (ar ? "ó" : "ió");
+  }
+  // cambios de raíz (e→ie, o→ue, e→i) que no son sustantivos
+  Object.assign(GEN, { "tiemblas": "tiembla", "pierdes": "pierde", "vuelves": "vuelve", "empiezas": "empieza", "mueves": "mueve", "juegas": "juega",
+    "sigues": "sigue", "pides": "pide", "repites": "repite", "consigues": "consigue", "eliges": "elige", "despiertas": "despierta",
+    "acuestas": "acuesta", "sueñas": "sueña", "cierras": "cierra", "sirves": "sirve", "caes": "cae", "mientes": "miente" });
+  const DET = new Set(["las", "los", "unas", "unos", "sus", "mis", "tus", "estas", "estos", "esas", "esos", "otras", "otros", "muchas", "muchos",
+    "algunas", "algunos", "varias", "varios", "dos", "tres", "cuatro", "cinco", "pocas", "pocos", "nuestras", "nuestros", "de", "sin", "con", "ambas", "ambos"]);
+  // con estas formas de "tú", "te" es reflexivo aunque no se puedan deducir por la terminación
   const REFLEX = new Set(["sientes", "sentiste", "llamas", "acuerdas", "preocupes", "preocupas", "caíste", "lastimaste", "cuidas", "mudaste",
     "casaste", "quedas", "olvidaste", "olvidas", "olvides", "sientas", "acuestas", "levantas", "mejores", "inscribiste", "registraste"]);
   // pronombre pegado al infinitivo: solo con estos verbos (una regla general rompería "parte", "suerte", "fuerte")
@@ -53,19 +85,48 @@
   const L = "a-záéíóúñü";
   const INF_RE = new RegExp(`(?<![${L}])(${INF.concat(INF_SE).join("|")})te(?![${L}])`, "giu");
   const keep = (orig, rep) => (orig[0] !== orig[0].toLowerCase() ? rep.charAt(0).toUpperCase() + rep.slice(1) : rep);
+  /** Forma de "tú" → "usted". `loose`: también por terminación (solo donde sabemos que es un verbo, p. ej. después de "te"). */
+  function toUsted(w, loose) {
+    const lw = w.toLowerCase();
+    let r = W[lw] || GEN[lw] || null;
+    if (!r && loose) r = /aste$/.test(lw) ? lw.slice(0, -4) + "ó" : /iste$/.test(lw) ? lw.slice(0, -4) + "ió" : /[aeáé]s$/.test(lw) ? lw.slice(0, -1) : null;
+    return r ? keep(w, r) : null;
+  }
+  const isSecond = (lw) => REFLEX.has(lw) || GEN[lw] !== undefined || /(aste|iste)$/.test(lw) || (W[lw] !== undefined && /(s|ste)$/.test(lw) && !/^(tus|has)$/.test(lw)) || (/[aeáé]s$/.test(lw) && lw.length > 4);
+  const ORDERS = new Set(Object.values(START).concat(Object.values(W).filter((x) => /(me|nos|se|lo|le)$/.test(x))));
 
   function usted(t) {
     if (!t) return t;
-    // "te" + verbo: reflexivo → "se", si no → "le"
-    t = t.replace(new RegExp(`(^|[^${L}])(te)\\s+([${L}]+)`, "giu"), (m, pre, te, v) => pre + keep(te, REFLEX.has(v.toLowerCase()) ? "se" : "le") + " " + v);
+    // "te" + verbo en forma de "tú" = reflexivo ("te confundes" → "se confunde"); si no, "le" ("te duele" → "le duele")
+    t = t.replace(new RegExp(`(^|[^${L}])(te)\\s+([${L}]+)`, "giu"), (m, pre, te, v) => {
+      const second = isSecond(v.toLowerCase());
+      return pre + keep(te, second ? "se" : "le") + " " + (second ? (toUsted(v, true) || v) : v);
+    });
     // pronombre pegado al infinitivo o gerundio: "examinarte" → "examinarle", "sentarte" → "sentarse", "ayudándote" → "ayudándole"
     t = t.replace(INF_RE, (m, inf) => inf + (INF_SE.includes(inf.toLowerCase()) ? "se" : "le"));
     t = t.replace(new RegExp(`([${L}]+ndo)te(?![${L}])`, "giu"), "$1le");
-    // palabras sueltas
-    t = t.replace(new RegExp(`(?<![${L}])([${L}]+)(?![${L}])`, "giu"), (w) => { const r = W[w.toLowerCase()]; return r ? keep(w, r) : w; });
+    // verbo junto a "tú/usted": "¿Conduces tú?" / "¿Conduces usted?" → "¿Conduce usted?"
+    t = t.replace(new RegExp(`(?<![${L}])([${L}]+[aeáé]s)(\\s+(?:tú|usted))(?![${L}])`, "giu"), (m, v, u) => (toUsted(v, true) || v) + u);
+    t = t.replace(new RegExp(`(?<![${L}])((?:tú|usted)\\s+)([${L}]+[aeáé]s)(?![${L}])`, "giu"), (m, u, v) => u + (toUsted(v, true) || v));
+    // palabras sueltas (las generadas no cambian después de un artículo, posesivo o número: "sus notas")
+    let prev = "";
+    t = t.replace(new RegExp(`[${L}]+`, "giu"), (w) => {
+      const lw = w.toLowerCase(), p = prev; prev = lw;
+      if (W[lw]) return keep(w, W[lw]);
+      if (GEN[lw] && !DET.has(p)) return keep(w, GEN[lw]);
+      // después de "me" o "nos" va un verbo: "¿Me ayudas?" → "¿Me ayuda?", "nos llamas" → "nos llama"
+      if ((p === "me" || p === "nos") && /[aeáé]s$/.test(lw) && lw.length > 4) return toUsted(w, true) || w;
+      return w;
+    });
     // imperativos al inicio de una oración (al principio, después de . ! ? ¿ ¡ o de una coma)
     t = t.replace(new RegExp(`(^|[.!?¿¡]\\s*|,\\s+)([${L}]+)(?![${L}])`, "giu"), (m, pre, w) => { const r = START[w.toLowerCase()]; return r ? pre + keep(w, r) : m; });
-  return t;
+    // si la oración empieza con una orden, las órdenes después de "y" también
+    t = t.split(/(?<=[.!?])\s+/).map((sent) => {
+      const first = (sent.replace(/^[¿¡\s]+/, "").match(new RegExp(`^[${L}]+`, "iu")) || [""])[0].toLowerCase();
+      if (!ORDERS.has(first)) return sent;
+      return sent.replace(new RegExp(`(\\sy\\s+(?:no\\s+(?:me\\s+|le\\s+)?)?)([${L}]+)(?![${L}])`, "giu"), (m, pre, w) => { const r = START[w.toLowerCase()]; return r ? pre + keep(w, r) : m; });
+    }).join(" ");
+    return t;
   }
   root.Usted = { usted };
 })(typeof window !== "undefined" ? window : globalThis);

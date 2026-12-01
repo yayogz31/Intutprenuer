@@ -1842,7 +1842,7 @@ dependencies = [
 
 [[package]]
 name = "inturp-bridge"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "inturp-core",
  "serde_json",
@@ -1851,8 +1851,9 @@ dependencies = [
 
 [[package]]
 name = "inturp-core"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
+ "anyhow",
  "cpal",
  "ct2rs",
  "hound",
@@ -1867,7 +1868,7 @@ dependencies = [
 
 [[package]]
 name = "inturpreneur"
-version = "0.3.0"
+version = "0.3.1"
 dependencies = [
  "inturp-core",
  "serde",

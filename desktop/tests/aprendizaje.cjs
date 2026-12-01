@@ -18,7 +18,7 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
     window.__TAURI__ = { core: { invoke: call }, event: { listen: () => Promise.resolve(() => {}) } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
   });
-  await page.goto(BASE + "/", { timeout: 60000 });
+  await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));   // reintento: a veces el primer intento no carga
   page.on("dialog", (d) => (d.type() === "prompt" ? d.accept("adjuster") : d.accept()));
   // como el usuario: escribe en "Test without audio" y presiona Enter (eso también habilita End)
   const say = async (t) => { await page.fill("#simInput", t); await page.press("#simInput", "Enter"); await sleep(150); };

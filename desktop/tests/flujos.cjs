@@ -18,7 +18,7 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
     window.__TAURI__ = { core: { invoke: call }, event: { listen: (n, cb) => { if (n !== "core") return Promise.resolve(() => {}); let next = 0; (async () => { for (;;) { try { const r = await (await fetch("/poll?after=" + next)).json(); next = r.next; for (const ev of r.events) cb({ payload: ev }); } catch { await new Promise((z) => setTimeout(z, 300)); } } })(); return Promise.resolve(() => {}); } } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
   });
-  await page.goto(BASE + "/", { timeout: 60000 });
+  await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));   // reintento: a veces el primer intento no carga
   const rows = () => page.$$eval("#transcript .trow", (r) => r.length);
   const status = () => page.$eval("#status", (e) => e.textContent);
   page.on("dialog", (d) => d.accept());

@@ -25,6 +25,13 @@ window.DESAMBIGUACION = [
   { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b", esCtx: "\\b(el alta|(dar|darle|darme|dieron|dio|dado|dada|den) de alta)\\b" },
   { dom: "medico", en: "discharged", es: "dado de alta" },
   { dom: "seguros", en: "adjuster", es: "perito", dir: "es", malEn: "expert" },
+  { dom: "medico", en: "labs", es: "análisis de laboratorio", dir: "en", malEs: "laboratorios" },
+  { dom: "bancario", en: "place a hold on / put a hold on", es: "bloquear, bloquear", dir: "en", enCtx: "\\b(place|put)\\s+a\\s+hold\\s+on\\s+(the|your|this)\\s+(card|account)",
+    malEs: "poner un alto en, poner una retención en, poner una suspensión en, colocar una retención en, poner en espera, retener" },
+  { dom: "medico", en: "run down / runs down / radiate / radiates", es: "se extiende por, se extiende por, se extiende hacia, se extiende hacia", dir: "en",
+    enCtx: "\\b(pain|it)\\b.{0,20}\\b(run|runs|go|goes|radiate|radiates)\\s+(down|to|into)\\b", malEs: "corre por, corre hacia abajo por, baja por, irradia a, irradia" },
+  { dom: "medico", en: "regular", es: "común", dir: "en", enCtx: "\\bregular\\s+(muscle|strain|pain|headache|cold|flu|soreness|cramps?)\\b", malEs: "regular" },
+  { dom: "medico", en: "miss a dose / miss any doses / miss a pill", es: "se salte ninguna dosis, se salte ninguna dosis, se salte ninguna pastilla", dir: "en", malEs: "se olvide de una dosis, se olvide una dosis, se pierda una dosis, se olvide de tomar una dosis, olvide tomar una dosis, olvide una dosis, pierda una dosis, olvide ninguna dosis, olvide una pastilla" },
   { dom: "medico", en: "provider", es: "proveedor de atención médica" },
   { dom: "medico", en: "pills", es: "pastillas" },
   { dom: "medico", en: "shot / shots", es: "inyección, inyecciones", dir: "en", malEs: "disparo, disparos, tiro, tiros" },
@@ -82,6 +89,7 @@ window.TERMINOS_BASE = [
  * Antes van tu vocabulario y los términos ya oídos en la llamada; después, el resto del glosario del tema. */
 window.TERMINOS_TEMA = {
   medico: ["prior authorization", "copay", "deductible", "refill", "pharmacy", "prescription", "milligrams", "twice a day",
+    "electroencephalogram", "EEG", "MRI", "seizure", "labs", "neurologist",
     "metformin", "lisinopril", "atorvastatin", "amlodipine", "losartan", "levothyroxine", "omeprazole", "gabapentin",
     "albuterol", "insulin", "acetaminophen", "ibuprofen", "amoxicillin", "prednisone", "primary care physician"],
   seguros: ["claim number", "adjuster", "deductible", "comprehensive coverage", "collision", "liability", "total loss",

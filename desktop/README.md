@@ -76,6 +76,21 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.1 (tras tu llamada de prueba)
+
+- **Traducción más rápida:** cada oración se traduce una sola vez. Cuando una fila crece o el motor preciso corrige
+  una palabra, solo se traduce la oración nueva o cambiada (antes se volvía a traducir la fila completa, por eso las
+  filas largas tardaban 3–5 s). La traducción aparece oración por oración.
+- **La frase terminada va primero:** la traducción "en vivo" (mientras se habla) se detiene en cuanto hay una frase
+  terminada que traducir, para no hacerla esperar.
+- **"Usted" en más casos:** "¿Conduce usted?", "se confunde, llora", y las órdenes del examen físico
+  ("Mire hacia adelante y siga la pluma… Empuje… no me deje… Ponga…").
+- **Medicina:** "electrons A hologram" → *electroencephalogram*; "laughs" → *labs* (análisis de laboratorio);
+  "el dolor se extiende por su pierna"; "no se salte ninguna dosis"; "distensión muscular común". Términos nuevos:
+  EEG, trastorno convulsivo, lóbulo temporal, anticonvulsivo, examen neurológico, compresa caliente…
+- "¿Y si puedo comer de todo?" ya no sale "What if I can eat everything?" sino *"And I can eat everything?"*.
+- El diagnóstico ahora separa el tiempo de las traducciones finales y de las "en vivo" (línea `translation:`).
+
 ## Glosario y medicamentos
 
 - **Glosario ampliado** con 356 términos (antes 31) (definición en inglés, español y tema): seguros, médico,

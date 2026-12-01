@@ -113,13 +113,16 @@
     const mine = myTerms.map((m) => ({ t: m.en, tr: m.es, d: m.note || (m.acronym ? "Your acronym" : "Your preferred translation"), dom: normDom(m.dom), mine: true }));
     glossary = mine.concat(extra ? (extra.replace ? extra.items : base.concat(extra.items)) : base);
     buildIndex();
-    mtCache.clear(); prefCache = null;
+    mtCache.clear(); prefCache = null; trCache.clear();
   }
   /** Cómo traduce la máquina un término suelto (para luego cambiarlo por tu traducción preferida). */
   const mtCache = new Map();
+  /** Traducción de cada oración de la llamada (solo memoria; se borra con End). Ver fillTranslation. */
+  const trCache = new Map();
   function mtRendering(term, from) {
     const k = from + ":" + term;
-    if (!mtCache.has(k)) mtCache.set(k, translateRaw(term, from, true).then((t) => (t || "").replace(/[.!?¡¿"]/g, "").trim()).catch(() => ""));
+    // modo normal (no "en vivo"): una traducción en vivo se puede interrumpir y aquí el resultado se guarda
+    if (!mtCache.has(k)) mtCache.set(k, translateRaw(term, from, false).then((t) => { const r = (t || "").replace(/[.!?¡¿"]/g, "").trim(); if (!r) mtCache.delete(k); return r; }).catch(() => { mtCache.delete(k); return ""; }));
     return mtCache.get(k);
   }
   /** Traducciones que se deben respetar: tus términos (Vocabulary), las integradas y los términos de varias
@@ -623,7 +626,10 @@
   /** "a mi hermana también le dan" (sin decir qué): el traductor inventa un objeto ("gets hit", "is given").
    *  Solo para el traductor se agrega "eso": "My sister gets that, too" / "Yeah, they give him that". */
   const DAR_SOLO = /(?<![\p{L}])(me|te|le|nos|les)\s+(da|dan|daba|daban|dio|dieron|dará|darán|va a dar|van a dar)(?![\p{L}])(?=\s*(?:(?:también|tambien|a veces|seguido|mucho|siempre|todavía|todavia|cada rato|de vez en cuando|igual)\s*)?(?:[.,!?;…]|$|\s+(?:y|pero|porque|cuando|si|o)(?![\p{L}])))/giu;
-  const darSolo = (t) => t.replace(DAR_SOLO, (m) => m + " eso");
+  /** "¿Y si puedo comer de todo?" casi siempre es "¿Y sí puedo…?" (pide permiso), no "¿Y qué tal si…?":
+   *  el traductor daba "What if I can eat everything?". Solo preguntas cortas, sin coma ni otra pregunta dentro. */
+  const SI_ENF = /¿\s*(y\s+)si(\s+(?:no\s+)?(?:puedo|puede|podemos|pueden|podría|debo|debe)\s+[^,¿?]*\?)/giu;
+  const darSolo = (t) => t.replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`);
   async function translateRaw(text, from, quick) {
     const src = from === "en" ? spokenHundreds(text) : darSolo(text);
     const out = await mtCall(src, from, quick);
@@ -878,18 +884,58 @@
   }
 
   // ───────────────── Transcripción a dos columnas: English | Español ─────────────────
+  // Traducciones por oración (solo en memoria; se borran con End): cuando una fila crece o el motor preciso
+  // corrige una palabra, solo se traduce la oración nueva o cambiada, no toda la fila otra vez.
+  let finalsPending = 0;
+  const ABBR = /^(dr|mr|mrs|ms|sr|sra|st|no|a\.m|p\.m|u\.s|etc|vs|apt)\.$/i;
+  function splitSentences(t) {
+    const out = []; let cur = "";
+    const ch = [...t];
+    for (let i = 0; i < ch.length; i++) {
+      cur += ch[i];
+      if (/[.?!]/.test(ch[i]) && ch[i + 1] === " ") {
+        const next = ch[i + 2] || "";
+        const word = cur.trim().split(/\s+/).pop();
+        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && cur.trim().split(/\s+/).length >= 3) { out.push(cur.trim()); cur = ""; }
+      }
+    }
+    if (cur.trim()) out.push(cur.trim());
+    return out;
+  }
+  function translateSentence(sentence, lang) {
+    // comas y punto final no cambian la traducción: si el motor preciso solo agrega puntuación, no se vuelve a traducir
+    const k = [lang, leadDomain() || "", cfg.usted !== false ? "u" : "t", sentence.replace(/,/g, "").replace(/\s+/g, " ").replace(/[.!]+$/, "").trim()].join("|");
+    if (!trCache.has(k)) {
+      finalsPending++;
+      const p = translate(sentence, lang).then((t) => { if (!t) trCache.delete(k); return t; }, () => { trCache.delete(k); return null; })
+        .finally(() => { finalsPending--; });
+      trCache.set(k, p);
+      if (trCache.size > 600) trCache.delete(trCache.keys().next().value);
+    }
+    return trCache.get(k);
+  }
   function fillTranslation(row, text, lang) {
     const cell = row.querySelector(".cell.xl");
     if (!cfg.translate) { cell.textContent = ""; return; }
     cell.classList.add("pending");
     const seq = (row._trSeq = (row._trSeq || 0) + 1);
-    setTimeout(() => { if (seq === row._trSeq) cell.classList.remove("pending"); }, 10000);
-    translate(text, lang).then((t) => {
-      if (seq !== row._trSeq || !row.isConnected) return;
-      cell.classList.remove("pending");
-      withStableScroll(() => { cell.textContent = t || ""; });
-    });
+    setTimeout(() => { if (seq === row._trSeq) cell.classList.remove("pending"); }, 15000);
+    const parts = splitSentences(text);
+    (async () => {
+      const outs = [];
+      for (let i = 0; i < parts.length; i++) {
+        const t = await translateSentence(parts[i], lang);
+        if (seq !== row._trSeq || !row.isConnected) return;
+        outs.push(t || "");
+        // cada oración aparece en cuanto está lista
+        const shown = outs.filter(Boolean).join(" ");
+        if (i < parts.length - 1) { if (shown) withStableScroll(() => { cell.textContent = shown + " …"; }); continue; }
+        cell.classList.remove("pending");
+        withStableScroll(() => { cell.textContent = shown; });
+      }
+    })();
   }
+
 
   /** Procesa una frase final. lang = "es" | "en" (idioma en que se dijo). audio = Float32Array 16 kHz (opcional). */
   /** Arreglos comunes del motor rápido: "three d" → "3D", "two d" → "2D". */
@@ -905,6 +951,12 @@
     // "mortgage loan" se oye como "mortgage alone" / "more gage loan" (nadie dice "mortgage alone" en una llamada)
     text = text.replace(/\b(?:mortgage|more\s?gage|mort\s?gage)\s+(?:alone|a\s+loan|lone|loans?)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + (/loans$/i.test(m) ? "ortgage loans" : "ortgage loan"))
                .replace(/\bmore\s?gage\b/gi, "mortgage");
+    // términos médicos que el reconocimiento parte o confunde ("electrons A hologram" → "electroencephalogram")
+    text = text.replace(/\belectr(?:ons?|o|ic)\s*(?:-|\s)?\s*(?:(?:a|an|and|in|the)\s+)?(?:holograms?|hologram|cephalograms?|encephalograms?|kephalograms?)\b/gi, (m) => (m[0] === "E" ? "E" : "e") + "lectroencephalogram" + (/s$/i.test(m) ? "s" : ""));
+    const med = /\b(doctor|patient|medication|seizure|blood|test|results?|mri|scan|clinic|hospital|nurse|exam)\b/i.test(text) || (session && leadDomain() === "medico");
+    // "labs" se oye como "laughs": "all of your laughs are fine", "your laughs came back"
+    if (med) text = text.replace(/\b(your|the|my|his|her|their|all|these|those|blood|recent)(\s+(?:of\s+)?(?:your\s+|the\s+)?)laughs\b/gi, "$1$2labs")
+      .replace(/\blaughs\s+(are|were|came back|look|show|showed|results)\b/gi, "labs $1");
     return text.replace(/\baccessors?\b/gi, (m) => (m.endsWith("s") ? "assessors" : "assessor"));
   }
   function tidy(text, lang) {
@@ -1136,6 +1188,8 @@
   let lastInterimTr = 0, interimTrTimer = null, lastInterimDur = 0;
   async function pumpInterimTr() {
     if (interimTrBusy || !interimPending) return;
+    // la traducción de las frases terminadas va primero: la de en vivo espera
+    if (finalsPending > 0) { clearTimeout(interimTrTimer); interimTrTimer = setTimeout(pumpInterimTr, 400); return; }
     // límite de traducciones en vivo: como mínimo 1.2 s entre una y otra y nunca más de la mitad del tiempo del
     // procesador (el traductor no debe frenar el texto inmediato)
     const wait = Math.max(P().interimTrMs, 1200, 2 * lastInterimDur) - (performance.now() - lastInterimTr);
@@ -1396,7 +1450,7 @@
     session = null; t0 = 0; pausedMs = 0;
     $("transcript").innerHTML = `<p class="empty">Call ended. All content was erased.</p>`;
     clearInterim();
-    aiJobs.clear(); hintsKey = "";
+    aiJobs.clear(); hintsKey = ""; trCache.clear();
     $("suggestions").innerHTML = `<p class="empty">Suggestions will appear here based on what is said.</p>`;
     $("terms").innerHTML = `<p class="empty">Glossary terms will appear here when they are heard.</p>`;
     $("termCount").textContent = "0";

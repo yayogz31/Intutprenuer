@@ -872,6 +872,188 @@
     "avisame",
     "tienes"
    ]
+  },
+  {
+   "id": "cl2-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Your electrons A hologram showed abnormal activity on a part of your brain called a temporal lobe.",
+   "debe": [
+    "electroencefalograma",
+    "lobulo temporal"
+   ],
+   "no_debe": [
+    "holograma"
+   ],
+   "_nota": "Llamada de prueba del usuario (sesión 2, 0.3.0). El reconocimiento escribió 'electrons A hologram'."
+  },
+  {
+   "id": "cl2-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "The MRI of your head was normal and all of your laughs are fine.",
+   "debe": [
+    "analisis|resultados"
+   ],
+   "no_debe": [
+    "risas",
+    "laboratorios"
+   ],
+   "_nota": "Llamada de prueba del usuario (sesión 2, 0.3.0). 'labs' se oyó 'laughs'."
+  },
+  {
+   "id": "cl2-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Do you drive?",
+   "debe": [
+    "conduce|maneja"
+   ],
+   "no_debe": [
+    "conduces",
+    "manejas"
+   ]
+  },
+  {
+   "id": "cl2-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Look straight ahead and follow the pen with your eyes. Push your neck against my hand and don't let me push to the side.",
+   "debe": [
+    "mire",
+    "siga",
+    "empuje",
+    "no me deje"
+   ],
+   "no_debe": [
+    "sigue la",
+    "empuja su",
+    "no me dejes",
+    "mira hacia"
+   ]
+  },
+  {
+   "id": "cl2-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Put your shoulder and arms like this. Look up. Excellent.",
+   "debe": [
+    "ponga",
+    "mire"
+   ],
+   "no_debe": [
+    "pon su",
+    "mira hacia"
+   ]
+  },
+  {
+   "id": "cl2-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "Does the pain run down your leg?",
+   "debe": [
+    "pierna",
+    "dolor"
+   ],
+   "no_debe": [
+    "corre"
+   ]
+  },
+  {
+   "id": "cl2-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "I have a note here saying that you get confused, you cry, and you cannot remember the rest of the day after a seizure.",
+   "debe": [
+    "se confunde",
+    "llora",
+    "convulsion"
+   ],
+   "no_debe": [
+    "le confundes",
+    "lloras",
+    "te confundes"
+   ]
+  },
+  {
+   "id": "cl2-08",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Le llamo del consultorio del doctor por su medicamento."
+   ],
+   "texto": "Está bien. ¿Y si puedo comer de todo?",
+   "debe": [
+    "can i eat|i can eat"
+   ],
+   "no_debe": [
+    "what if"
+   ],
+   "_nota": "Llamada de prueba del usuario (sesión 2, 0.3.0). Salía 'What if I can eat everything?'."
+  },
+  {
+   "id": "cl2-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "It's very important that you do not miss a dose.",
+   "debe": [
+    "dosis"
+   ],
+   "no_debe": [
+    "se se"
+   ]
+  },
+  {
+   "id": "cl2-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "It sounds like regular muscle strain.",
+   "debe": [
+    "distension muscular|tension muscular"
+   ],
+   "no_debe": [
+    "regular"
+   ]
+  },
+  {
+   "id": "cl2-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is the nurse from the doctor's office calling about your medication."
+   ],
+   "texto": "You have a congenital seizure disorder.",
+   "debe": [
+    "trastorno convulsivo",
+    "congenito"
+   ]
   }
  ]
 }

@@ -521,6 +521,17 @@ window.GLOSARIO_EXTRA = [
   ["Home health care", "atención médica a domicilio", "m", "Medical care given at home."],
   ["Interpreter services", "servicios de interpretación", "m", "Help from an interpreter for patients who need it."],
   ["Consent form", "formulario de consentimiento", "m", "Document a patient signs to agree to treatment."],
+  ["Electroencephalogram / EEG", "electroencefalograma, EEG", "m", "Test that records the brain's electrical activity (used for seizures)."],
+  ["Seizure disorder / epilepsy", "trastorno convulsivo, epilepsia", "m", "Condition that causes repeated seizures."],
+  ["Temporal lobe", "lóbulo temporal", "m", "Part of the brain on each side, above the ears (memory, hearing, language)."],
+  ["Anti-seizure medication / anticonvulsant", "medicamento anticonvulsivo, anticonvulsivo", "m", "Medicine that prevents seizures."],
+  ["Neurological exam", "examen neurológico", "m", "Check of strength, reflexes, balance, coordination and senses."],
+  ["Lab results / labs", "resultados de laboratorio, análisis de laboratorio", "m", "Results of blood, urine or other tests."],
+  ["Muscle strain", "distensión muscular", "m", "Overstretched or slightly torn muscle."],
+  ["Hot pack / heating pad", "compresa caliente, almohadilla térmica", "m", "Warm pad placed on a sore muscle."],
+  ["Cold pack / ice pack", "compresa fría, bolsa de hielo", "m", "Cold pad to reduce swelling and pain."],
+  ["Congenital", "congénito, congénita", "m", "Present from birth."],
+  ["Back pain / lower back pain", "dolor de espalda, dolor lumbar", "m", "Pain in the back; lower back = lumbar area."],
 
   // ───────── LEGAL ─────────
   ["Court date", "fecha de audiencia, fecha de corte", "l", "Date you must appear before the court."],

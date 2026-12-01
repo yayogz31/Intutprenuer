@@ -22,7 +22,7 @@ const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm
     window.__TAURI__ = { core: { invoke: call }, event: { listen: () => Promise.resolve(() => {}) } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
   });
-  await page.goto(BASE + "/", { timeout: 60000 });
+  await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));   // reintento: a veces el primer intento no carga
   page.on("dialog", (d) => d.dismiss());
   const results = {};
   for (const c of set) {

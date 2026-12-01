@@ -121,7 +121,7 @@
  },
  "ban-07": {
   "ok": true,
-  "traduccion": "Quiero pagar mi préstamo hipotecario temprano.",
+  "traduccion": "Quiero pagar mi préstamo hipotecario antes de tiempo.",
   "fallas": []
  },
  "leg-01": {
@@ -302,6 +302,61 @@
  "ust-05": {
   "ok": true,
   "traduccion": "Avíseme si tiene alguna pregunta.",
+  "fallas": []
+ },
+ "cl2-01": {
+  "ok": true,
+  "traduccion": "Su electroencefalograma mostró actividad anormal en una parte de su cerebro llamada lóbulo temporal.",
+  "fallas": []
+ },
+ "cl2-02": {
+  "ok": true,
+  "traduccion": "La resonancia magnética de su cabeza era normal y todos sus análisis de laboratorio están bien.",
+  "fallas": []
+ },
+ "cl2-03": {
+  "ok": true,
+  "traduccion": "¿Conduce?",
+  "fallas": []
+ },
+ "cl2-04": {
+  "ok": true,
+  "traduccion": "Mire hacia adelante y siga la pluma con los ojos. Empuje su cuello contra mi mano y no me deje empujar hacia un lado.",
+  "fallas": []
+ },
+ "cl2-05": {
+  "ok": true,
+  "traduccion": "Ponga su hombro y brazos así. Mire hacia arriba.",
+  "fallas": []
+ },
+ "cl2-06": {
+  "ok": true,
+  "traduccion": "¿El dolor se extiende por por su pierna?",
+  "fallas": []
+ },
+ "cl2-07": {
+  "ok": true,
+  "traduccion": "Tengo una nota aquí diciendo que se confunde, llora y no puede recordar el resto del día después de una convulsión.",
+  "fallas": []
+ },
+ "cl2-08": {
+  "ok": true,
+  "traduccion": "All right. And I can eat everything?",
+  "fallas": []
+ },
+ "cl2-09": {
+  "ok": true,
+  "traduccion": "Es muy importante que no se salte ninguna dosis.",
+  "fallas": []
+ },
+ "cl2-10": {
+  "ok": true,
+  "traduccion": "Suena como una distensión muscular común.",
+  "fallas": []
+ },
+ "cl2-11": {
+  "ok": true,
+  "traduccion": "Usted tiene un trastorno convulsivo congénito.",
   "fallas": []
  }
 }

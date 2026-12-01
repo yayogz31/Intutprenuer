@@ -24,7 +24,7 @@ const PORT = 9400 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${P
     window.__TAURI__ = { core: { invoke: call }, event: { listen: () => Promise.resolve(() => {}) } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
   });
-  await page.goto(BASE + "/", { timeout: 60000 });
+  await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));   // reintento: a veces el primer intento no carga
   page.on("dialog", (d) => d.dismiss());
   const res = { raw: {}, app: {}, ms: {} };
   for (const c of set) {

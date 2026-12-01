@@ -31,7 +31,7 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
   page.on("pageerror", (e) => errors.push(String(e)));
   page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
   await sleep(400);
-  await page.goto(BASE + "/", { timeout: 60000 });
+  await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));   // reintento: a veces el primer intento no carga
   await page.waitForSelector("#btnStart:not([disabled])");
   await page.click("#btnStart");
   // texto inmediato: aparece mientras se habla
