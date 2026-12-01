@@ -70,7 +70,7 @@ fn main() {
                         Ok(serde_json::Value::Null)
                     }
                     "retranscribe" => Ok(serde_json::json!(eng.retranscribe(a["seg"].as_u64().unwrap_or(0), lang(&a["lang"])))),
-                    "translate" => eng.translate(a["text"].as_str().unwrap_or(""), a["from"].as_str().unwrap_or("en"), a["quick"].as_bool().unwrap_or(false)).map(|t| serde_json::json!(t)),
+                    "translate" => eng.translate(a["text"].as_str().unwrap_or(""), a["from"].as_str().unwrap_or("en"), a["quick"].as_bool().unwrap_or(false), a["call"].as_bool().unwrap_or(false)).map(|t| serde_json::json!(t)),
                     "diagnostics" => Ok(serde_json::json!(eng.diagnostics())),
                     "models_ready" => Ok(serde_json::json!(Engine::needed_models(a["light"].as_bool().unwrap_or(false)).into_iter().all(inturp_core::models::is_present))),
                     "prepare_models" => { eng.prepare_background(a["light"].as_bool().unwrap_or(false)); Ok(serde_json::Value::Null) }

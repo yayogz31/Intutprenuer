@@ -603,7 +603,8 @@
   }
 
   async function mtCall(text, from, quick) {
-    try { return await window.Native.invoke("translate", { text, from, quick: !!quick }); } catch { return null; }
+    // call: frase de la llamada en curso (el núcleo la descarta si ya se presionó End)
+    try { return await window.Native.invoke("translate", { text, from, quick: !!quick, call: !!session }); } catch { return null; }
   }
   /** Números: el traductor nunca puede perder, cambiar ni inventar cifras. Se comparan los dígitos de la frase
    *  original y de la traducción; si no coinciden, se traduce otra vez con cada número protegido por una marca
@@ -886,7 +887,6 @@
   // ───────────────── Transcripción a dos columnas: English | Español ─────────────────
   // Traducciones por oración (solo en memoria; se borran con End): cuando una fila crece o el motor preciso
   // corrige una palabra, solo se traduce la oración nueva o cambiada, no toda la fila otra vez.
-  let finalsPending = 0;
   const ABBR = /^(dr|mr|mrs|ms|sr|sra|st|no|a\.m|p\.m|u\.s|etc|vs|apt)\.$/i;
   function splitSentences(t) {
     const out = []; let cur = "";
@@ -906,35 +906,66 @@
     // comas y punto final no cambian la traducción: si el motor preciso solo agrega puntuación, no se vuelve a traducir
     const k = [lang, leadDomain() || "", cfg.usted !== false ? "u" : "t", sentence.replace(/,/g, "").replace(/\s+/g, " ").replace(/[.!]+$/, "").trim()].join("|");
     if (!trCache.has(k)) {
-      finalsPending++;
-      const p = translate(sentence, lang).then((t) => { if (!t) trCache.delete(k); return t; }, () => { trCache.delete(k); return null; })
-        .finally(() => { finalsPending--; });
+      const p = translate(sentence, lang).then((t) => { if (!t) trCache.delete(k); return t; }, () => { trCache.delete(k); return null; });
       trCache.set(k, p);
       if (trCache.size > 600) trCache.delete(trCache.keys().next().value);
     }
     return trCache.get(k);
   }
+  // Cola de traducción: una oración a la vez y la fila más reciente primero (es la que el intérprete necesita ya);
+  // las filas anteriores se terminan cuando el traductor queda libre. Así, si el equipo va lento, las frases no se
+  // acumulan delante de la actual. End vacía la cola.
+  const trJobs = new Map();   // fila → { text, lang, seq }
+  let trBusy = false, trGen = 0;
+  const translating = () => trBusy || trJobs.size > 0;
   function fillTranslation(row, text, lang) {
     const cell = row.querySelector(".cell.xl");
     if (!cfg.translate) { cell.textContent = ""; return; }
     cell.classList.add("pending");
     const seq = (row._trSeq = (row._trSeq || 0) + 1);
-    setTimeout(() => { if (seq === row._trSeq) cell.classList.remove("pending"); }, 15000);
-    const parts = splitSentences(text);
-    (async () => {
-      const outs = [];
-      for (let i = 0; i < parts.length; i++) {
-        const t = await translateSentence(parts[i], lang);
-        if (seq !== row._trSeq || !row.isConnected) return;
-        outs.push(t || "");
-        // cada oración aparece en cuanto está lista
-        const shown = outs.filter(Boolean).join(" ");
-        if (i < parts.length - 1) { if (shown) withStableScroll(() => { cell.textContent = shown + " …"; }); continue; }
-        cell.classList.remove("pending");
-        withStableScroll(() => { cell.textContent = shown; });
-      }
-    })();
+    setTimeout(() => { if (seq === row._trSeq) cell.classList.remove("pending"); }, 30000);
+    trJobs.set(row, { text, lang, seq });
+    pumpTranslations();
   }
+  const rid = (r) => +r.dataset.rid || 0;
+  async function pumpTranslations() {
+    if (trBusy) return;
+    trBusy = true;
+    const gen = trGen;
+    try {
+      while (gen === trGen) {
+        let row = null, job = null;
+        for (const [r, j] of trJobs) {
+          if (!r.isConnected) { trJobs.delete(r); continue; }
+          if (!row || rid(r) > rid(row)) { row = r; job = j; }
+        }
+        if (!job) break;
+        const cell = row.querySelector(".cell.xl");
+        const parts = splitSentences(job.text);
+        const outs = [];
+        let done = true;
+        for (let i = 0; i < parts.length; i++) {
+          const t = await translateSentence(parts[i], job.lang);
+          if (gen !== trGen) return;
+          if (row._trSeq !== job.seq || !row.isConnected) { done = false; break; }   // el texto cambió: se vuelve a tomar
+          outs.push(t || "");
+          const shown = outs.filter(Boolean).join(" ");
+          if (i < parts.length - 1) {
+            if (shown) withStableScroll(() => { cell.textContent = shown + " …"; });
+            // llegó una fila más nueva: se atiende primero y esta se termina después (lo ya traducido queda guardado)
+            if ([...trJobs.keys()].some((r) => rid(r) > rid(row))) { done = false; break; }
+          } else {
+            cell.classList.remove("pending");
+            withStableScroll(() => { cell.textContent = shown; });
+          }
+        }
+        if (done && trJobs.get(row) === job) trJobs.delete(row);
+      }
+    } finally {
+      if (gen === trGen) trBusy = false;
+    }
+  }
+
 
 
   /** Procesa una frase final. lang = "es" | "en" (idioma en que se dijo). audio = Float32Array 16 kHz (opcional). */
@@ -1189,7 +1220,7 @@
   async function pumpInterimTr() {
     if (interimTrBusy || !interimPending) return;
     // la traducción de las frases terminadas va primero: la de en vivo espera
-    if (finalsPending > 0) { clearTimeout(interimTrTimer); interimTrTimer = setTimeout(pumpInterimTr, 400); return; }
+    if (translating()) { clearTimeout(interimTrTimer); interimTrTimer = setTimeout(pumpInterimTr, 400); return; }
     // límite de traducciones en vivo: como mínimo 1.2 s entre una y otra y nunca más de la mitad del tiempo del
     // procesador (el traductor no debe frenar el texto inmediato)
     const wait = Math.max(P().interimTrMs, 1200, 2 * lastInterimDur) - (performance.now() - lastInterimTr);
@@ -1450,7 +1481,7 @@
     session = null; t0 = 0; pausedMs = 0;
     $("transcript").innerHTML = `<p class="empty">Call ended. All content was erased.</p>`;
     clearInterim();
-    aiJobs.clear(); hintsKey = ""; trCache.clear();
+    aiJobs.clear(); hintsKey = ""; trCache.clear(); trJobs.clear(); trGen++; trBusy = false;
     $("suggestions").innerHTML = `<p class="empty">Suggestions will appear here based on what is said.</p>`;
     $("terms").innerHTML = `<p class="empty">Glossary terms will appear here when they are heard.</p>`;
     $("termCount").textContent = "0";

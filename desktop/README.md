@@ -76,6 +76,17 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.2 (lentitud y "se traba al pausar")
+
+- **Pause y End ya no congelan la ventana:** corren en segundo plano aunque los motores estén ocupados.
+- **La frase más reciente se traduce primero:** si el equipo va lento, las frases ya no se acumulan delante de
+  la actual; las anteriores se completan cuando el traductor queda libre. Al presionar **End**, las traducciones
+  pendientes se cancelan (antes seguían trabajando e incluso volvían a cargar el traductor).
+- **Menos pelea por el procesador:** el traductor usa 2 hilos; junto con el reconocimiento rápido (4) y el motor
+  de la GPU (2) suman los 8 hilos de tu i5 sin pasarse. Con más, todos los motores se frenan a la vez.
+- **El diagnóstico dice si la laptop está con batería o conectada** (y si el ahorro de batería está activo):
+  con batería una laptop puede ir varias veces más lenta, también la tarjeta gráfica.
+
 ## Novedades de 0.3.1 (tras tu llamada de prueba)
 
 - **Traducción más rápida:** cada oración se traduce una sola vez. Cuando una fila crece o el motor preciso corrige

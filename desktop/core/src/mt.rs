@@ -26,11 +26,11 @@ pub struct Mt {
     finals: AtomicUsize,
 }
 
-/// Hilos para traducir: con 8 o más hilos lógicos, 3; si no, 2. El reconocimiento de voz usa los demás
-/// (la traducción nunca debe frenar el texto inmediato).
+/// Hilos para traducir (la traducción nunca debe frenar el texto inmediato).
 fn threads() -> usize {
-    let n = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(4);
-    if n >= 8 { 3 } else { 2 }
+    // 2 hilos: con el reconocimiento rápido (4) y el motor de la GPU (2) se usan los 8 hilos de un i5 sin pasarse.
+    // Con más, los motores se pelean el procesador y todos se vuelven varias veces más lentos.
+    2
 }
 
 fn load(dir: &std::path::Path) -> Result<Tr, String> {

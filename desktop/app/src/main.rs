@@ -23,9 +23,12 @@ async fn start(state: tauri::State<'_, AppState>, opts: StartOptions) -> Res<()>
     tauri::async_runtime::spawn_blocking(move || e.start(opts)).await.map_err(|e| e.to_string())?
 }
 
+// Pause, End y los demás comandos que pueden esperar al motor corren fuera del hilo de la ventana:
+// si el motor está ocupado (equipo lento), la ventana nunca se congela.
 #[tauri::command]
-fn pause(state: tauri::State<'_, AppState>) {
-    state.engine.pause();
+async fn pause(state: tauri::State<'_, AppState>) -> Res<()> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.pause()).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -35,13 +38,15 @@ async fn resume(state: tauri::State<'_, AppState>, source: Source) -> Res<()> {
 }
 
 #[tauri::command]
-fn end(state: tauri::State<'_, AppState>) {
-    state.engine.end();
+async fn end(state: tauri::State<'_, AppState>) -> Res<()> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.end()).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn free_gpu(state: tauri::State<'_, AppState>) {
-    state.engine.free_gpu();
+async fn free_gpu(state: tauri::State<'_, AppState>) -> Res<()> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.free_gpu()).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -50,25 +55,48 @@ fn set_lang(state: tauri::State<'_, AppState>, lang: LangMode) {
 }
 
 #[tauri::command]
-fn set_hints(state: tauri::State<'_, AppState>, terms: Vec<String>) {
-    state.engine.set_hints(terms);
+async fn set_hints(state: tauri::State<'_, AppState>, terms: Vec<String>) -> Res<()> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.set_hints(terms)).await.map_err(|e| e.to_string())
 }
 
 #[tauri::command]
-fn retranscribe(state: tauri::State<'_, AppState>, seg: u64, lang: LangMode) -> bool {
-    state.engine.retranscribe(seg, lang)
+async fn retranscribe(state: tauri::State<'_, AppState>, seg: u64, lang: LangMode) -> Res<bool> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.retranscribe(seg, lang)).await.map_err(|e| e.to_string())
 }
 
 /// Traduce una frase con el traductor local (opus-mt). Corre fuera del hilo de la ventana.
 #[tauri::command]
-async fn translate(state: tauri::State<'_, AppState>, text: String, from: String, quick: Option<bool>) -> Res<String> {
+async fn translate(state: tauri::State<'_, AppState>, text: String, from: String, quick: Option<bool>, call: Option<bool>) -> Res<String> {
     let e = state.engine.clone();
-    tauri::async_runtime::spawn_blocking(move || e.translate(&text, &from, quick.unwrap_or(false))).await.map_err(|e| e.to_string())?
+    tauri::async_runtime::spawn_blocking(move || e.translate(&text, &from, quick.unwrap_or(false), call.unwrap_or(false))).await.map_err(|e| e.to_string())?
 }
 
 #[tauri::command]
 fn diagnostics(state: tauri::State<'_, AppState>) -> String {
-    state.engine.diagnostics()
+    let d = state.engine.diagnostics();
+    // energía y procesador: en batería o con ahorro de energía una laptop puede ir varias veces más lenta
+    let cpu = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(0);
+    match d.find('\n') {
+        Some(i) => format!("{}\n{} · CPU threads: {cpu}{}", &d[..i], power_status(), &d[i..]),
+        None => d,
+    }
+}
+
+/// "Power: plugged in" / "Power: ON BATTERY (64%) · battery saver ON" (solo Windows).
+fn power_status() -> String {
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+        let mut st: SYSTEM_POWER_STATUS = std::mem::zeroed();
+        if GetSystemPowerStatus(&mut st) != 0 {
+            let src = match st.ACLineStatus { 1 => "plugged in".to_string(), 0 => format!("ON BATTERY ({}%)", st.BatteryLifePercent), _ => "unknown".to_string() };
+            let saver = if st.SystemStatusFlag == 1 { " · battery saver ON" } else { "" };
+            return format!("Power: {src}{saver}");
+        }
+    }
+    "Power: unknown".to_string()
 }
 
 /// Descarga los modelos que falten (una sola vez), en segundo plano. Responde al instante;
@@ -313,12 +341,12 @@ fn smoke(wav: &str, out: &str) -> i32 {
         Ok(()) => {
             // la carga del modelo (en la app ocurre al presionar Start) se mide aparte de la traducción
             let t = std::time::Instant::now();
-            let _ = eng.translate("Hello.", "en", false);
-            let _ = eng.translate("Hola.", "es", false);
+            let _ = eng.translate("Hello.", "en", false, true);
+            let _ = eng.translate("Hola.", "es", false, true);
             tr["load_ms"] = serde_json::json!(t.elapsed().as_millis() as u64);
             for (k, text, from) in [("en_es", "The adjuster will call you tomorrow about your claim.", "en"), ("es_en", "Mi seguro no pagó la cuenta del hospital.", "es")] {
                 let t = std::time::Instant::now();
-                match eng.translate(text, from, false) {
+                match eng.translate(text, from, false, true) {
                     Ok(o) => tr[k] = serde_json::json!({ "text": o, "ms": t.elapsed().as_millis() as u64 }),
                     Err(e) => tr["error"] = serde_json::json!(e),
                 }

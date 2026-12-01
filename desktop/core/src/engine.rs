@@ -465,7 +465,12 @@ impl Engine {
     }
 
     /// Traduce una frase con el traductor local. Nunca guarda el texto ni lo escribe en el diagnóstico.
-    pub fn translate(&self, text: &str, from: &str, quick: bool) -> Result<String, String> {
+    /// `in_call`: traducción de una frase de la llamada. Si la llamada ya terminó (End), se descarta sin cargar el
+    /// traductor (las que quedaban en cola no deben seguir trabajando ni volver a ocupar memoria).
+    pub fn translate(&self, text: &str, from: &str, quick: bool, in_call: bool) -> Result<String, String> {
+        if in_call && self.sh.ended.load(Ordering::Relaxed) {
+            return Ok(String::new());
+        }
         let r = self.mt.translate(text, from, quick);
         // fuera de una llamada (p. ej. el buscador del glosario) el traductor se libera tras 60 s sin uso
         if self.sh.ended.load(Ordering::Relaxed) {
@@ -507,7 +512,9 @@ impl Engine {
         }
         self.sh.fast_cv.notify_all();
         self.sh.acc_cv.notify_all();
-        self.mt.unload();
+        // el traductor se libera en segundo plano: si una frase se está traduciendo, End no la espera
+        let mt = self.mt.clone();
+        let _ = std::thread::Builder::new().name("mt-unload".into()).spawn(move || mt.unload());
         self.sh.log(format!("end: call content erased, models unloaded · {}", self.mt.summary()));
         guard::clear();
         (self.sh.emit)(Event::Ended);
