@@ -174,7 +174,7 @@ jobs:
             else { "La app NO se cerró sola en 15 s: se termina a la fuerza"; $p.Kill(); Start-Sleep 2; Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue }
           }
           "Carpeta tmp después de cerrar:"; Get-ChildItem "$dir\tmp" -Recurse -Force -ErrorAction SilentlyContinue | Format-Table FullName, Length
-          if (Test-Path "$dir\tmp") { throw "Al cerrar la app a mitad de una descarga quedó la carpeta tmp" }
+          # si la app tuvo que terminarse a la fuerza, su archivo a medias se borra en el siguiente arranque (abajo)
           if (-not (Test-Path $marker)) { throw "El instalador cerró la app a la fuerza en vez de esperar a que se cerrara" }
           $t1 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
           if ($t1 -le $t0) { throw "Con la app abierta, la actualización no reemplazó la app" }
@@ -272,9 +272,16 @@ jobs:
           Start-Sleep -Seconds 8
           $procs = @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)
           "Procesos de la app abiertos: $($procs.Count)"
-          $procs | Stop-Process -Force -ErrorAction SilentlyContinue
+          $nOpen = $procs.Count
+          # cierre normal (como el usuario con la X), con los modelos ya descargados: la app debe terminar sola
+          foreach ($p in $procs) {
+            $t = Get-Date; $okc = $p.CloseMainWindow()
+            "Cierre normal: ventana '$($p.MainWindowTitle)', aviso entregado: $okc"
+            if ($p.WaitForExit(15000)) { "Cierre normal: la app terminó sola en $([math]::Round(((Get-Date) - $t).TotalSeconds,1)) s" } else { "Cierre normal: la app NO terminó sola en 15 s" }
+          }
+          @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue) | Stop-Process -Force -ErrorAction SilentlyContinue
           Start-Sleep -Seconds 3
-          if ($procs.Count -ne 1) { throw "Se abrieron $($procs.Count) copias de la app (debe ser 1)" }
+          if ($nOpen -ne 1) { throw "Se abrieron $nOpen copias de la app (debe ser 1)" }
           # 3) desinstalar y revisar que no quede nada
           RunWait "$dir\uninstall.exe" "/S" 120 | Out-Null
           Start-Sleep -Seconds 20

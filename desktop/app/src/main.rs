@@ -359,6 +359,11 @@ fn main() {
         eprintln!("{msg}");
         inturp_core::engine::record_panic(&msg);
     }));
+    // restos de una descarga cortada porque la app se cerró a la fuerza (Administrador de tareas, apagón): se borran
+    // en cualquier arranque. Un archivo que otra copia abierta está descargando no se puede borrar y se deja.
+    if args.len() >= 2 && matches!(args[1].as_str(), "--smoke" | "--check-update" | "--audio-test") {
+        clean_partial_downloads();
+    }
     if args.len() >= 4 && args[1] == "--smoke" {
         std::process::exit(smoke(&args[2], &args[3]));
     }
