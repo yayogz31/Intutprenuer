@@ -2,7 +2,7 @@
 :root {
   --bg: #0e1013; --s1: #14171c; --s2: #1a1e25; --s3: #222730; --line: #252a33; --line2: #333a47;
   --tx: #e7e9ee; --tx2: #b9c0cc; --mut: #858d9a; --acc: #6ea8fe; --acc-strong: #3d7bfd; --xl: #a9c8f5;
-  --med: #4fbf8f; --leg: #d9a54a; --ban: #6f93e6; --seg: #a98bd8; --dud: #d77fa6; --gen: #7d8694; --key: #e3b55a;
+  --med: #4fbf8f; --leg: #d9a54a; --ban: #6f93e6; --seg: #a98bd8; --esc: #4fb3c9; --dud: #d77fa6; --gen: #7d8694; --key: #e3b55a;
   --ok: #3fb950; --warn: #d29922; --bad: #e5534b;
   --r: 10px; --r2: 7px; --tsize: 15px;
   --font: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", sans-serif;
@@ -105,7 +105,7 @@ select:focus, input:focus, textarea:focus { border-color: var(--acc); outline: n
 .trow { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1px 16px; border-left: 2px solid transparent; border-radius: 0 6px 6px 0; padding: 7px 12px 8px; flex: 0 0 auto; transition: background .15s; }
 .trow:nth-child(odd) { background: rgba(255,255,255,.012); }
 .trow:hover { background: var(--s2); }
-.trow.medico { border-left-color: var(--med); } .trow.legal { border-left-color: var(--leg); } .trow.bancario { border-left-color: var(--ban); } .trow.seguros { border-left-color: var(--seg); }
+.trow.medico { border-left-color: var(--med); } .trow.legal { border-left-color: var(--leg); } .trow.bancario { border-left-color: var(--ban); } .trow.seguros { border-left-color: var(--seg); } .trow.escolar { border-left-color: var(--esc); }
 .trow .meta { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 2px; }
 .trow .time { color: var(--mut); font-size: 11px; font-variant-numeric: tabular-nums; }
 .trow .cell { font-size: var(--tsize); line-height: 1.5; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
@@ -143,6 +143,7 @@ button.lang:hover { border-color: var(--acc); color: var(--tx); }
 .tag { font-size: 10px; font-weight: 650; letter-spacing: .03em; padding: 0 6px; border-radius: 4px; border: 1px solid var(--line2); color: var(--tx2); white-space: nowrap; line-height: 16px; }
 .tag.medico { color: var(--med); border-color: rgba(79,191,143,.4); } .tag.legal { color: var(--leg); border-color: rgba(217,165,74,.4); }
 .tag.bancario { color: var(--ban); border-color: rgba(111,147,230,.45); } .tag.seguros { color: var(--seg); border-color: rgba(169,139,216,.45); }
+.tag.escolar { color: var(--esc); border-color: rgba(79,179,201,.45); }
 .tag.duda { color: var(--dud); border-color: rgba(215,127,166,.4); } .tag.aviso { color: var(--key); border-color: rgba(227,181,90,.45); }
 .tag.tarjeta { color: var(--acc); border-color: rgba(110,168,254,.4); } .tag.confirm { color: var(--key); border-color: rgba(227,181,90,.45); }
 .tag.verify, .tag.policy { color: #fff; background: var(--bad); border-color: var(--bad); }
@@ -201,7 +202,7 @@ mark.hl-key { background: rgba(227,181,90,.12); color: #f0cd84; padding: 0 2px; 
 /* ───── Terminología y notas ───── */
 .badge { color: var(--tx2); border: 1px solid var(--line2); border-radius: 99px; padding: 0 7px; font-weight: 650; font-size: 11px; line-height: 17px; }
 .term { background: var(--s2); border-left: 2px solid var(--gen); border-radius: 0 6px 6px 0; padding: 5px 10px; flex: 0 0 auto; }
-.term.medico { border-color: var(--med); } .term.legal { border-color: var(--leg); } .term.bancario { border-color: var(--ban); } .term.seguros { border-color: var(--seg); }
+.term.medico { border-color: var(--med); } .term.legal { border-color: var(--leg); } .term.bancario { border-color: var(--ban); } .term.seguros { border-color: var(--seg); } .term.escolar { border-color: var(--esc); }
 .term .w { font-weight: 650; } .term .tr { color: var(--acc); } .term .d { color: var(--mut); font-size: 12.5px; }
 .term .tema { font-size: 11px; color: var(--mut); border: 1px solid var(--line2); border-radius: 999px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
 .term .n { float: right; color: var(--mut); font-size: 11px; }

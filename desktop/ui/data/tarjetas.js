@@ -107,6 +107,18 @@ window.TARJETAS = [
     en: "It seems the call was disconnected. If you can hear me, please call back." },
 
   // Médico
+  { cat: "School", titulo: "School call opening",
+    es: "Le llaman de la escuela de su hijo/a. ¿Es usted el padre, la madre o el tutor legal del estudiante?",
+    en: "This is a call from your child's school. Are you the student's parent or legal guardian?" },
+  { cat: "School", titulo: "Student information",
+    es: "¿Me puede dar el nombre completo del estudiante, su grado y el nombre de su maestro/a?",
+    en: "Could you give me the student's full name, grade, and teacher's name?" },
+  { cat: "School", titulo: "Absence note",
+    es: "Para justificar la falta, por favor envíe una nota o llame a la oficina de asistencia.",
+    en: "To excuse the absence, please send a note or call the attendance office." },
+  { cat: "School", titulo: "Parent-teacher conference",
+    es: "Nos gustaría programar una junta de padres y maestros. ¿Qué día y hora le conviene?",
+    en: "We would like to schedule a parent-teacher conference. What day and time work for you?" },
   { cat: "Medical", titulo: "Pain scale",
     es: "En una escala del 1 al 10, donde 10 es el peor dolor, ¿cuánto dolor tiene?",
     en: "On a scale of 1 to 10, with 10 being the worst pain, how much pain are you in?" },

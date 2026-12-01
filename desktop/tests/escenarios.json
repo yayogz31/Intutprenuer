@@ -199,5 +199,53 @@
     "pause": 1.2
    }
   ]
+ },
+ "escolar_mixto": {
+  "phone": true,
+  "digits": "457291310315",
+  "parts": [
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Good afternoon, this is Lincoln Elementary School calling about your son, Daniel.",
+    "ref": "Good afternoon, this is Lincoln Elementary School calling about your son, Daniel.",
+    "pause": 0.9
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Sí, soy su mamá. ¿Está bien mi hijo?",
+    "ref": "Sí, soy su mamá. ¿Está bien mi hijo?",
+    "pause": 0.9
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "He is fine. His teacher wants to schedule a parent-teacher conference about his grades and his report card.",
+    "ref": "He is fine. His teacher wants to schedule a parent-teacher conference about his grades and his report card.",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "For our records, his student ID number is four five seven,",
+    "ref": "For our records, his student ID number is 457,",
+    "pause": 1.6
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "two nine one.",
+    "ref": "291.",
+    "pause": 1.0
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Está bien. Faltó tres días porque estaba enfermo, ¿necesito mandar una nota?",
+    "ref": "Está bien. Faltó 3 días porque estaba enfermo, ¿necesito mandar una nota?",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Yes, please send a note to excuse the absences. The conference is on March tenth at three fifteen in the afternoon with the principal and the school counselor.",
+    "ref": "Yes, please send a note to excuse the absences. The conference is on March 10th at 3:15 in the afternoon with the principal and the school counselor.",
+    "pause": 0.9
+   }
+  ]
  }
 }

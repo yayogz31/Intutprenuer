@@ -70,6 +70,16 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
     check("columna original muestra el español en español", rows.some((r) => r.lang === "ES" && /reconozco|tarjeta|claro/i.test(r.orig)), rows.map((r) => r.lang + ":" + r.orig).join(" | "));
     check("inglés y español detectados", rows.some((r) => r.lang === "EN") && rows.some((r) => r.lang === "ES"));
   }
+  if (name === "escolar_mixto") {
+    // llamada escolar (0.3.6): tema detectado, términos escolares y el número de estudiante dicho con pausa en una sola fila
+    const meter = await page.$eval("#domainMeter", (m) => [...m.children].filter((x) => x.classList.contains("lead")).map((x) => x.dataset.dom).join(","));
+    check("tema de la llamada: School", meter === "escolar", meter);
+    check("junta de padres y maestros / boleta de calificaciones", /junta de padres y maestros/i.test(allXl) && /boleta de calificaciones/i.test(allXl), allXl.slice(0, 300));
+    check("principal → director, counselor → consejero", /director/i.test(allXl) && /consejer/i.test(allXl), allXl.match(/.{0,40}director.{0,40}/i)?.[0]);
+    const idRow = rows.find((r) => /student ID/i.test(r.orig));
+    check("número de estudiante 457 291 en una sola fila", !!idRow && /457\D{0,3}2-?9-?1/.test(idRow.orig), idRow && idRow.orig);
+    check("columna original muestra el español en español", rows.some((r) => r.lang === "ES" && /falt|mamá|nota/i.test(r.orig)), rows.map((r) => r.lang + ":" + r.orig).join(" | "));
+  }
   fs.writeFileSync(path.join(shots, `e2e_${name}.events.jsonl`), (await page.evaluate(() => (window.__events || []).map((e) => JSON.stringify(e)).join("\n"))) + "\n");
   await page.screenshot({ path: path.join(shots, `e2e_${name}_1440.png`) });
   // anchos de pantalla: sin desbordes horizontales

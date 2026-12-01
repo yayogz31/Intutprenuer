@@ -1419,6 +1419,428 @@
    "debe": [
     "strep throat"
    ]
+  },
+  {
+   "id": "cl4-01",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "His teacher wants to schedule a parent-teacher conference.",
+   "debe": [
+    "junta de padres y maestros"
+   ],
+   "no_debe": [
+    "conferencia"
+   ]
+  },
+  {
+   "id": "cl4-02",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "Your son's grades have dropped this semester.",
+   "debe": [
+    "calificaciones"
+   ],
+   "no_debe": [
+    "grados"
+   ]
+  },
+  {
+   "id": "cl4-03",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "He got a failing grade in math.",
+   "debe": [
+    "calificacion"
+   ],
+   "no_debe": [
+    "grado"
+   ]
+  },
+  {
+   "id": "cl4-04",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "He is in third grade at Lincoln Elementary School.",
+   "debe": [
+    "tercer grado",
+    "primaria"
+   ],
+   "no_debe": [
+    "calificacion"
+   ]
+  },
+  {
+   "id": "cl4-05",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "The principal would like to meet with you tomorrow.",
+   "debe": [
+    "director"
+   ],
+   "no_debe": [
+    "principal"
+   ]
+  },
+  {
+   "id": "cl4-06",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "Your daughter has five unexcused absences this month.",
+   "debe": [
+    "faltas injustificadas|ausencias injustificadas"
+   ],
+   "datos": [
+    "5|cinco"
+   ]
+  },
+  {
+   "id": "cl4-07",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "He has detention after school on Friday.",
+   "debe": [
+    "castigo"
+   ],
+   "no_debe": [
+    "detencion"
+   ]
+  },
+  {
+   "id": "cl4-08",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "The kids play outside during recess.",
+   "debe": [
+    "recreo"
+   ],
+   "no_debe": [
+    "receso"
+   ]
+  },
+  {
+   "id": "cl4-09",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "Please sign the permission slip for the field trip.",
+   "debe": [
+    "hoja de permiso",
+    "excursion"
+   ]
+  },
+  {
+   "id": "cl4-10",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "We will review his IEP with the special education teacher.",
+   "debe": [
+    "IEP",
+    "educacion especial"
+   ]
+  },
+  {
+   "id": "cl4-11",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "The school counselor can help him with bullying.",
+   "debe": [
+    "consejero escolar",
+    "acoso escolar"
+   ]
+  },
+  {
+   "id": "cl4-12",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "Your child qualifies for free and reduced lunch.",
+   "debe": [
+    "almuerzo gratuito"
+   ]
+  },
+  {
+   "id": "cl4-13",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "To enroll, bring his birth certificate, immunization records and proof of address.",
+   "debe": [
+    "acta de nacimiento",
+    "cartilla de vacunacion",
+    "comprobante de domicilio"
+   ]
+  },
+  {
+   "id": "cl4-14",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "His report card will be sent home on March 10th.",
+   "debe": [
+    "boleta de calificaciones"
+   ],
+   "datos": [
+    "10"
+   ]
+  },
+  {
+   "id": "cl4-15",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "This is a call from your son's school about his teacher and his class."
+   ],
+   "texto": "The school bus picks him up at 7:15 a.m.",
+   "debe": [
+    "autobus escolar"
+   ],
+   "datos": [
+    "7:15"
+   ]
+  },
+  {
+   "id": "cl4-16",
+   "tema": "escolar",
+   "lang": "es",
+   "contexto": [
+    "Llamo de la escuela de mi hija, su maestra me mandó una nota."
+   ],
+   "texto": "Mi hija faltó dos días porque estaba enferma, ¿necesito mandar una nota?",
+   "debe": [
+    "absent|missed",
+    "note"
+   ],
+   "datos": [
+    "2|two"
+   ]
+  },
+  {
+   "id": "cl4-17",
+   "tema": "escolar",
+   "lang": "es",
+   "contexto": [
+    "Llamo de la escuela de mi hija, su maestra me mandó una nota."
+   ],
+   "texto": "¿Cuándo es la junta con la maestra?",
+   "debe": [
+    "teacher",
+    "meeting|conference"
+   ]
+  },
+  {
+   "id": "cl4-18",
+   "tema": "escolar",
+   "lang": "es",
+   "contexto": [
+    "Llamo de la escuela de mi hija, su maestra me mandó una nota."
+   ],
+   "texto": "No he recibido la boleta de calificaciones de mi hijo.",
+   "debe": [
+    "report card"
+   ],
+   "no_debe": [
+    "ballot"
+   ]
+  },
+  {
+   "id": "cl4-19",
+   "tema": "escolar",
+   "lang": "es",
+   "contexto": [
+    "Llamo de la escuela de mi hija, su maestra me mandó una nota."
+   ],
+   "texto": "A mi hijo le están haciendo bullying en el recreo.",
+   "debe": [
+    "bull",
+    "recess"
+   ]
+  },
+  {
+   "id": "cl4-20",
+   "tema": "escolar",
+   "lang": "es",
+   "contexto": [
+    "Llamo de la escuela de mi hija, su maestra me mandó una nota."
+   ],
+   "texto": "Mi hijo va en la prepa y necesita más créditos para graduarse.",
+   "debe": [
+    "high school",
+    "credits",
+    "graduate"
+   ]
+  },
+  {
+   "id": "cl4-21",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "The adjuster said the deductible is $500 and the rental car is covered.",
+   "debe": [
+    "perito de seguros",
+    "deducible"
+   ],
+   "datos": [
+    "$500|500"
+   ]
+  },
+  {
+   "id": "cl4-22",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Tuve un accidente con mi carro y llamo por el reclamo."
+   ],
+   "texto": "El perito vino a ver los daños de mi carro ayer.",
+   "debe": [
+    "adjuster",
+    "damage"
+   ]
+  },
+  {
+   "id": "cl4-23",
+   "tema": "bancario",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about a charge on my bank account."
+   ],
+   "texto": "I see an unauthorized charge of $89.99 on your statement.",
+   "debe": [
+    "cargo",
+    "estado de cuenta"
+   ],
+   "datos": [
+    "89.99"
+   ]
+  },
+  {
+   "id": "cl4-24",
+   "tema": "bancario",
+   "lang": "es",
+   "contexto": [
+    "Llamo por un cargo en mi cuenta de banco."
+   ],
+   "texto": "Quiero saber el saldo de mi cuenta y si ya llegó el depósito.",
+   "debe": [
+    "balance",
+    "deposit",
+    "account"
+   ]
+  },
+  {
+   "id": "cl4-25",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "I have a court hearing next week and I need to talk to my attorney."
+   ],
+   "texto": "Your court date is on June 3rd at 9:00 a.m.",
+   "debe": [
+    "audiencia|corte|tribunal"
+   ],
+   "datos": [
+    "3",
+    "9:00"
+   ]
+  },
+  {
+   "id": "cl4-26",
+   "tema": "legal",
+   "lang": "es",
+   "contexto": [
+    "Tengo una audiencia en la corte la próxima semana con mi abogado."
+   ],
+   "texto": "El juez me puso una fianza de dos mil dólares.",
+   "debe": [
+    "judge",
+    "bail"
+   ],
+   "datos": [
+    "2,000|2000|two thousand"
+   ]
+  },
+  {
+   "id": "cl4-27",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your blood test results."
+   ],
+   "texto": "Take one tablet of metformin 500 mg twice a day with food.",
+   "debe": [
+    "dos veces al dia",
+    "con alimentos|con las comidas|con comida"
+   ],
+   "datos": [
+    "500"
+   ]
+  },
+  {
+   "id": "cl4-28",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "Le dieron amoxicilina cada ocho horas por diez días.",
+   "debe": [
+    "amoxicillin",
+    "every 8 hours|every eight hours"
+   ]
+  },
+  {
+   "id": "cl4-29",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your blood test results."
+   ],
+   "texto": "Make sure you close the list on the pill bottle after you take your medication.",
+   "debe": [
+    "tapa"
+   ],
+   "no_debe": [
+    "lista"
+   ]
   }
  ]
 }

@@ -106,6 +106,8 @@ struct Pipeline {
     /// Seguridad de esa estimación (diferencia de log-probabilidad inglés − español).
     guess_margin: f32,
     history: VecDeque<(u64, Arc<Vec<f32>>)>,
+    /// Frases cerradas por el corte de frase larga (no por una pausa): su final puede estar a mitad de palabra.
+    cut_segs: VecDeque<u64>,
     recent: VecDeque<(String, String)>,
     hints: Vec<String>,
     /// Último texto inmediato de cada frase (respaldo si el final sale vacío).
@@ -142,6 +144,7 @@ impl Pipeline {
             guess_secs: 0.0,
             guess_margin: 0.0,
             history: VecDeque::new(),
+            cut_segs: VecDeque::new(),
             recent: VecDeque::new(),
             hints: Vec::new(),
             last_partial: None,
@@ -818,7 +821,9 @@ fn new_turn(t: &str) -> bool {
 }
 
 fn quietest_cut(x: &[f32]) -> usize {
-    let win = SR / 10;
+    // ventana de 200 ms (antes 100 ms): con una ventana corta el corte podía caer en una consonante suave a mitad de
+    // palabra ("fif|teen"); una más larga busca el hueco entre palabras
+    let win = SR / 5;
     let from = x.len().saturating_sub(SR * 3);
     let mut best = (f32::MAX, x.len());
     let mut i = from;
@@ -860,6 +865,12 @@ fn close_phrase(sh: &Arc<Shared>, cut: Option<usize>) {
     p.history.push_back((seg, audio.clone()));
     while p.history.len() > HISTORY {
         p.history.pop_front();
+    }
+    if cut.is_some() {
+        p.cut_segs.push_back(seg);
+        while p.cut_segs.len() > HISTORY {
+            p.cut_segs.pop_front();
+        }
     }
     p.phrase_end_at.push((seg, Instant::now()));
     if p.phrase_end_at.len() > 8 {
@@ -1155,18 +1166,25 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         // frase trae números (un número dictado en partes se corta; la interfaz rechaza la fila si pierde palabras)
         let acc_gpu = sh.acc_name.lock().unwrap().contains("GPU") || std::env::var("INTURP_TEST_ACCURATE").is_ok();
         let has_num = text.chars().any(|c| c.is_ascii_digit());
-        let segs = if (acc_gpu || has_num) && p.group_segs.len() > 1 && p.group_segs.last() == Some(&job.seg) { p.group_segs.clone() } else { Vec::new() };
+        // la fila viene de un corte de frase larga: el corte pudo caer a mitad de palabra ("three fif|teen" salía
+        // "3.50" + "in the afternoon"), así que siempre se vuelve a escuchar junta, también en el procesador
+        let was_cut = p.group_segs.iter().rev().skip(1).any(|s| p.cut_segs.contains(s));
+        let segs = if (acc_gpu || has_num || was_cut) && p.group_segs.len() > 1 && p.group_segs.last() == Some(&job.seg) { p.group_segs.clone() } else { Vec::new() };
         let mut audio = job.audio.clone();
         if !segs.is_empty() {
             let mut all: Vec<f32> = Vec::new();
             let mut ok = true;
+            let mut prev: Option<u64> = None;
             for s in &segs {
                 match p.history.iter().find(|(x, _)| x == s) {
                     Some((_, a)) => {
-                        if !all.is_empty() {
-                            all.extend(std::iter::repeat(0.0).take(SR * 3 / 10)); // pausa corta entre partes
+                        // pausa corta entre partes, salvo después de un corte de frase larga: ahí el audio sigue
+                        // tal cual (meter silencio partiría la palabra cortada en dos)
+                        if !all.is_empty() && !prev.map(|x| p.cut_segs.contains(&x)).unwrap_or(false) {
+                            all.extend(std::iter::repeat(0.0).take(SR * 3 / 10));
                         }
                         all.extend_from_slice(a);
+                        prev = Some(*s);
                     }
                     None => ok = false,
                 }
@@ -1452,8 +1470,10 @@ fn run_accurate(sh: &Arc<Shared>, m: &mut Model, j: &AccJob) -> Result<Event, St
     let mode = sh.pipe.lock().unwrap().mode;
     let mut en = j.en;
     let mut margin = j.margin;
-    // segunda opinión del idioma solo si el modelo rápido dudó
-    if mode == LangMode::Auto && !j.forced && j.margin.abs() < 4.0 && secs >= 1.5 {
+    // segunda opinión del idioma solo si el modelo rápido dudó de verdad: cuesta una pasada extra del modelo (~0.8 s en
+    // la GTX 1650 Ti). Con margen < 4 se hacía en muchas frases en inglés con acento; en las llamadas del usuario el
+    // idioma solo cambió con margen < 2 (0.3.6).
+    if mode == LangMode::Auto && !j.forced && j.margin.abs() < 2.0 && secs >= 1.5 {
         if let Ok(mg) = m.detect_en_es(&j.audio) {
             margin = mg;
             // reglas asimétricas, como en la página: a español con margen > 1.5; a inglés con > 4

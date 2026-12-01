@@ -64,6 +64,15 @@ window.REGLAS = [
   { dom: "general", re: /\b(adios|hasta luego|bye|goodbye)\b/,
     s: [{ es: "Gracias por su llamada, que tenga un excelente día.", en: "Thank you for your call, have a great day." }] },
 
+  // ── Escuela ──
+  { dom: "escolar", re: /\b(falto|falta|faltas|ausente|absent|absences?|attendance|asistencia|tardy|tardies|retardos?)\b/,
+    s: [{ es: "¿Qué días faltó y cuál fue el motivo?", en: "Which days was the student absent, and what was the reason?" }] },
+  { dom: "escolar", re: /\b(calificaciones|grades|boleta|report card|reprobando|failing|promedio|gpa)\b/,
+    s: [{ es: "¿En qué materias tiene dificultades?", en: "Which subjects is the student struggling with?" }] },
+  { dom: "escolar", re: /\b(acoso|bullying|bullied|le pegan|le pegaron|molestan)\b/,
+    s: [{ es: "¿Cuándo empezó y lo ha reportado a la escuela?", en: "When did it start, and has it been reported to the school?" }] },
+  { dom: "escolar", re: /\b(iep|504|educacion especial|special education|evaluacion|evaluation)\b/,
+    s: [{ es: "¿Le gustaría programar una junta para revisar el plan?", en: "Would you like to schedule a meeting to review the plan?" }] },
   // ── Seguros / Auto ──
   { dom: "seguros", prio: 1, re: /\b(accidente|choque|choco|chocaron|me pegaron|crash\w*|accident|hit me|rear.?ended|collision)\b/,
     s: [{ es: "¿Todos se encuentran bien? ¿Hubo personas lesionadas?", en: "Is everyone okay? Was anyone injured?" },
@@ -118,4 +127,5 @@ window.SUGERENCIAS_DEFECTO = {
   legal: [{ es: "¿Tiene algún documento o número de caso relacionado?", en: "Do you have any related document or case number?" }],
   bancario: [{ es: "¿Me confirma los últimos 4 dígitos de la cuenta o tarjeta?", en: "Can you confirm the last 4 digits of the account or card?" }],
   seguros: [{ es: "¿Me puede dar su número de póliza o de reclamo?", en: "Can you give me your policy or claim number?" }],
+  escolar: [{ es: "¿Me puede dar el nombre del estudiante y su grado?", en: "Can you give me the student's name and grade?" }],
 };

@@ -76,6 +76,23 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.6 (tema escolar y corrección más rápida)
+
+- **Nuevo tema: School.** La app detecta llamadas de escuelas (aparece "School" junto a Medical, Legal, Banking e
+  Insurance) y traduce según ese tema (`ui/data/escolar.js`, ~70 términos):
+  parent-teacher conference → *junta de padres y maestros*, report card → *boleta de calificaciones*,
+  grades → *calificaciones* (y "third grade" → *tercer grado*), principal → *director*, counselor → *consejero*,
+  detention → *castigo después de clases* (antes "está detenido", que suena a arresto), recess → *recreo*,
+  IEP, plan 504, educación especial, faltas justificadas, permission slip → *hoja de permiso*, field trip → *excursión*,
+  free and reduced lunch → *almuerzo gratuito o a precio reducido*, inscripción, comprobante de domicilio…
+  Y de español a inglés: boleta → *report card*, faltas → *absences*, prepa → *high school*, materia → *subject*.
+  Hay tarjetas nuevas (pestaña **School**) y sugerencias para faltas, calificaciones, acoso escolar e IEP.
+- **Corrección más rápida:** en tu última llamada, cuando el motor rápido dudaba del idioma, el motor preciso hacía
+  una segunda detección que costaba ~0.8 s por frase (≈2 s en vez de ≈1.2 s). Ahora solo la hace cuando la duda es
+  real (en tus llamadas, el idioma solo cambió en esos casos).
+- **Horas:** "3.15 in the afternoon" / "a las 4.30" se escriben **3:15** / **4:30** (los montos y decimales no se tocan).
+- Audio de prueba nuevo de una llamada escolar (maestra en inglés, mamá en español, número de estudiante con pausa).
+
 ## Novedades de 0.3.5 (tras tu llamada de prueba médica)
 
 - **Traducción más rápida:** el traductor ya no espera al motor preciso de la tarjeta gráfica (no compiten por el

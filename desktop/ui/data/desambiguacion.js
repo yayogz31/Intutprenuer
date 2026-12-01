@@ -48,6 +48,22 @@ window.DESAMBIGUACION = [
   { dom: "seguros", en: "insurance", es: "seguro", esCtx: "\\b(el|mi|su|tu|del|al|un|nuestro|este|ese|de)\\s+seguro\\b" },
   { dom: "seguros", en: "total loss", es: "pérdida total" },
   { dom: "seguros", en: "insurance company / insurance companies", es: "compañía de seguros, compañías de seguros", malEs: "compañía de seguro, empresa seguro, empresa de seguro" },
+  // ── Escuela (0.3.6) ──
+  { dom: "escolar", en: "grades", es: "calificaciones", dir: "en", enCtx: "\\b(his|her|your|their|my|good|bad|failing|low|better|the)\\s+grades\\b", malEs: "grados, notas" },
+  { dom: "escolar", en: "grade", es: "calificación", dir: "en", enCtx: "\\b(good|bad|failing|passing|low|final|letter|better)\\s+grade\\b", malEs: "grado, nota" },
+  { dom: "escolar", en: "principal", es: "director", dir: "en", enCtx: "\\b(the|school|assistant|vice|our|your)\\s+principal\\b(?!\\s+(and|balance|amount|payment|of))|\\bprincipal'?s\\s+office\\b", malEs: "principal, director principal" },
+  { dom: "escolar", en: "conference / conferences", es: "junta, juntas", dir: "en", enCtx: "\\b(parent|teacher|a|the)\\s+conferences?\\b", malEs: "conferencia, conferencias" },
+  // "has detention" no es "está detenido" (arresto): es un castigo de la escuela
+  { dom: "escolar", en: "has detention / have detention / got detention", es: "tiene castigo, tiene castigo, le pusieron castigo", dir: "en",
+    malEs: "está detenido, está detenida, estás detenido, tiene detención, tiene una detención, tienen detención, están detenidos, fue detenido, fue detenida, lo detuvieron, la detuvieron" },
+  { dom: "escolar", en: "detention", es: "castigo después de clases", dir: "en", malEs: "detención" },
+  { dom: "escolar", en: "recess", es: "recreo", dir: "en", malEs: "receso" },
+  { dom: "escolar", en: "counselor", es: "consejero", dir: "en", malEs: "asesor, asesora, abogado" },
+  { dom: "escolar", en: "report card", es: "boleta", dir: "es", malEn: "ballot, ticket, slip" },
+  { dom: "escolar", en: "absences", es: "faltas", dir: "es", malEn: "fouls, faults, lacks, missing" },
+  { dom: "escolar", en: "classroom", es: "salón", dir: "es", esCtx: "\\b(el|su|mi|del|al)\\s+salon\\b", malEn: "living room, hall, lounge" },
+  { dom: "escolar", en: "subject / subjects", es: "materia, materias", dir: "es", malEn: "matter, matters, material" },
+  { dom: "escolar", en: "high school", es: "prepa", dir: "es", malEn: "prep, prepa" },
   // ── Banco ──
   { dom: "bancario", en: "account / accounts", es: "cuenta, cuentas", malEn: "bill, bills" },
   { dom: "bancario", en: "charge / charges", es: "cargo, cargos", malEs: "carga, cargas", malEn: "position, positions, post" },

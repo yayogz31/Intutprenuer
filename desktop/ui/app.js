@@ -6,9 +6,9 @@
 (() => {
   "use strict";
   const $ = (id) => document.getElementById(id);
-  const DOMS = ["medico", "legal", "bancario", "seguros"];
-  const DOM_LABEL = { medico: "Medical", legal: "Legal", bancario: "Banking", seguros: "Insurance", duda: "Question", general: "General", aviso: "Disclosure", tarjeta: "Card", confirm: "Read back", verify: "Verify", policy: "Not allowed", interp: "To interpreter" };
-  const TAB_FOR_DOM = { medico: "Medical", legal: "Legal", bancario: "Banking", seguros: "Insurance" };
+  const DOMS = ["medico", "legal", "bancario", "seguros", "escolar"];
+  const DOM_LABEL = { medico: "Medical", legal: "Legal", bancario: "Banking", seguros: "Insurance", escolar: "School", duda: "Question", general: "General", aviso: "Disclosure", tarjeta: "Card", confirm: "Read back", verify: "Verify", policy: "Not allowed", interp: "To interpreter" };
+  const TAB_FOR_DOM = { medico: "Medical", legal: "Legal", bancario: "Banking", seguros: "Insurance", escolar: "School" };
 
   // ───────────────── Utilidades ─────────────────
   const strip = (s) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
@@ -85,6 +85,7 @@
     if (/^(leg|jur|law|court)/.test(d)) return "legal";
     if (/^(ban|fin|bank|money|credit)/.test(d)) return "bancario";
     if (/^(seg|ins|auto|car|veh|tran)/.test(d)) return "seguros";
+    if (/^(esc|sch|edu|colegio)/.test(d)) return "escolar";
     return "general";
   }
   // "My terms": palabras propias con su traducción preferida (tienen prioridad y se aplican a la traducción automática)
@@ -352,7 +353,7 @@
       if (/\d{2,}|\$|%|[:/]/.test(raw) || /dolar|dollar|peso|usd|ciento|percent/i.test(raw)) nums.push(raw);
       spans.push({ a: m2.index, b: m2.index + m2[0].length, kind: "num" });
     }
-    const score = { medico: 0, legal: 0, bancario: 0, seguros: 0 };
+    const score = { medico: 0, legal: 0, bancario: 0, seguros: 0, escolar: 0 };
     for (const d of DOMS) { if (kwRe[d]) score[d] += (n.match(kwRe[d]) || []).length; }
     for (const e of terms) if (score[e.dom] !== undefined) score[e.dom] += 2;
     const max = Math.max(...Object.values(score));
@@ -426,7 +427,7 @@
   // ───────────────── Estado de la sesión (solo memoria) ─────────────────
   let session = null;
   const freshSession = () => ({
-    acc: { medico: 0, legal: 0, bancario: 0, seguros: 0 },
+    acc: { medico: 0, legal: 0, bancario: 0, seguros: 0, escolar: 0 },
     termsSeen: new Map(),   // entrada → contador
     recent: [],             // últimas frases (contexto para sugerencias)
     keys: [], keySeq: 0, rowSeq: 0, partSeq: 0, expect: null,   // información clave (solo memoria)
@@ -780,7 +781,7 @@
       if (job.keepLang || (fastLang === job.lang && !job.forced)) return;
       if (row._lang === job.lang && row._parts.length === 1) { flipRowLang(row, true); job.lang = det; job.forced = true; }
     }
-    text = contextFixes(applyFixes(text), det || job.lang);
+    text = fixHours(contextFixes(applyFixes(text), det || job.lang));
     // el modelo preciso a veces repite al inicio el final de la parte anterior ("19" + "19 At his age")
     const pi = row._parts.indexOf(part);
     const before = pi > 0 ? row._parts[pi - 1].text : (row.previousElementSibling && row.previousElementSibling._text) || "";
@@ -821,7 +822,7 @@
     if (!row || !session || !row.isConnected || !row._parts) return;
     row.classList.remove("refining", "langcheck");
     if (!text || lang !== row._lang) return;
-    text = contextFixes(applyFixes(text), lang);
+    text = fixHours(contextFixes(applyFixes(text), lang));
     text = dropOverlap((row.previousElementSibling && row.previousElementSibling._text) || "", text, row._text);
     if (words(text).join(" ") === words(row._text).join(" ")) return;
     const vw = row._parts.flatMap((p) => p.vwords || []);
@@ -1035,12 +1036,24 @@
     if (vax) text = text.replace(/\b[BDT]\.?\s?T\.?\s?A\.?\s?P\b|\bD\.?\s?TAP\b/gi, "DTaP").replace(/\bT\.?\s?DAP\b/gi, "Tdap")
       .replace(/\bM\.\s?M\.\s?R\.?(?=\W|$)/g, "MMR").replace(/\bI\.\s?P\.\s?V\.?(?=\W|$)/g, "IPV");
     if (med || /\b(throat|tonsils?|swab|fever)\b/i.test(text)) text = text.replace(/\b(rapid\s+)?(strap|strapped|strip)(\s+(?:test|throat|culture|infection|bacteria))\b/gi, (m, r, w, rest) => (r || "") + (w[0] === "S" ? "Strep" : "strep") + rest);
+    // "lid" (tapa) se oye como "list": solo donde "list" no tiene sentido ("close the list", "the list of the bottle")
+    text = text.replace(/\b(eye)\s?lists?\b/gi, (m, e) => e + "lid" + (/s$/i.test(m) ? "s" : ""))
+      .replace(/\b(put|close|open|twist|screw|take off|took off|remove|removed|tighten|loosen|pop|lift|snap|press down on|push down on|keep|kept)(\s+(?:the|a|its|this|that|your|his|her)\s+)list\b(?!\s+of\s+(?:all|your|the\s+(?:medications|names|items|things|documents)|medications|names|documents|items|questions|people))/gi, "$1$2lid")
+      .replace(/\b(the|a|its|this|that)\s+list(\s+(?:of|on|off|from)\s+(?:the|a|this|that|your|my|his|her)\s+(?:bottle|container|jar|cup|box|can|pot|pan|toilet|trash can|cooler|pill bottle))\b/gi, "$1 lid$2")
+      .replace(/\b(child[-\s]?proof|childproof|safety|plastic|metal|bottle|jar|pot|toilet)\s+list\b/gi, "$1 lid")
+      .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
     // "Say, ah." → "Say ah." (así se reconoce la frase hecha al traducir: "Diga «ah»")
     text = text.replace(/\b(say),?\s+(a+h+)\b/gi, "$1 $2");
     return text.replace(/\baccessors?\b/gi, (m) => (m.endsWith("s") ? "assessors" : "assessor"));
   }
+  /** Horas escritas con punto ("3.15 in the afternoon", "a las 9.30") → "3:15", "9:30". Solo con una pista de hora
+   *  al lado, para no tocar montos ni decimales ("3.15 dollars", "100.3 degrees"). */
+  const HORA_EN = /\b((?:at|by|around|until|from|before|after)\s+)?([1-9]|1[0-2])\.([0-5]\d)(?=\s*(?:a\.?\s?m\.?|p\.?\s?m\.?|in the (?:morning|afternoon|evening)|at night|o'?clock)\b)/gi;
+  const HORA_AT = /\b(at|by|around|until)\s+([1-9]|1[0-2])\.([0-5]\d)\b(?!\s*(?:%|percent|dollars?|degrees?|mg|miles?|pounds?))/gi;
+  const HORA_ES = /\b(a las|a la|desde las|hasta las|antes de las|después de las|despues de las)\s+([1-9]|1[0-2])\.([0-5]\d)\b/gi;
+  const fixHours = (t) => t.replace(HORA_EN, (m, pre, h, mi) => (pre || "") + h + ":" + mi).replace(HORA_AT, (m, pre, h, mi) => `${pre} ${h}:${mi}`).replace(HORA_ES, (m, pre, h, mi) => `${pre} ${h}:${mi}`);
   function tidy(text, lang) {
-    text = contextFixes(applyFixes(text), lang);
+    text = fixHours(contextFixes(applyFixes(text), lang));
     if (lang === "en") text = text.replace(/\b(two|three|four)[\s-]+d\b/gi, (m, w) => ({ two: "2", three: "3", four: "4" })[w.toLowerCase()] + "D");
     else text = text.replace(/\b(dos|tres)[\s-]+de\b(?=\s*(?:$|[.,]|impres|anima|modelo|película|pelicula))/gi, (m, w) => (w.toLowerCase() === "dos" ? "2D" : "3D"));
     return text;
@@ -1284,7 +1297,7 @@
     clearTimeout(interimT);
     interimT = setTimeout(() => {
       if (!session) return;
-      text = contextFixes(applyFixes(text), lang);
+      text = fixHours(contextFixes(applyFixes(text), lang));
       const a = analyze(text);
       const box = $("interim"); box.classList.add("on");
       const o = box.querySelector(`.cell[data-l="${lang}"]`), x = box.querySelector(`.cell[data-l="${lang === "es" ? "en" : "es"}"]`);
@@ -2013,5 +2026,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, splitSentences, fixPronouns, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, splitSentences, fixPronouns, fixHours, wipe: () => { stop(true); wipe(); } };
 })();

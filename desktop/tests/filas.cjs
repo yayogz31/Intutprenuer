@@ -76,6 +76,17 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   check("\"give her\" → \"give him\" cuando se habla de un niño", pr[0] === "And you're gonna give him some fever medicine?", pr[0]);
   check("Si el español nombra a una mujer, no se toca", pr[1] === "My wife says she is tired.", pr[1]);
 
+  // 6) "lid" que el reconocimiento escribe "list" (reporte del usuario, 0.3.6) y horas con punto
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Make sure you close the list on the pill bottle tightly.", "en", { group: 1 });
+  await sleep(2700);
+  await say("Here is a list of your medications.", "en", { group: 2 });
+  r = await rows();
+  check("\"close the list\" → \"close the lid\"", /close the lid on the pill bottle/.test(r[0] && r[0].text), r[0] && r[0].text);
+  check("\"a list of your medications\" no se toca", /a list of your medications/.test(r[1] && r[1].text), r[1] && r[1].text);
+  const hr = await page.evaluate(() => [window.__inturp.fixHours("The conference is at 3.15 in the afternoon."), window.__inturp.fixHours("It costs 3.15 dollars.")]);
+  check("\"3.15 in the afternoon\" → \"3:15\"; \"3.15 dollars\" no cambia", hr[0] === "The conference is at 3:15 in the afternoon." && hr[1] === "It costs 3.15 dollars.", hr);
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;

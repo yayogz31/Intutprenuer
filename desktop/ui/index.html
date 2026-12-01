@@ -67,6 +67,7 @@
             <span data-dom="legal" hidden>Legal <b>0%</b></span>
             <span data-dom="bancario" hidden>Banking <b>0%</b></span>
             <span data-dom="seguros" hidden>Insurance <b>0%</b></span>
+            <span data-dom="escolar" hidden>School <b>0%</b></span>
           </div>
           <div id="colsMode" class="seg" title="Column layout">
             <button type="button" data-cols="orig" title="Left: what was said · Right: translation">Original → Translation</button>
@@ -256,7 +257,7 @@
         <label>Preferred Spanish translation <input id="termEs" type="text" placeholder="perito de seguros"></label>
         <label>Note / definition (optional) <input id="termNote" type="text" placeholder="Insurance professional who assesses the damage"></label>
         <label>Domain
-          <select id="termDom"><option value="general">General</option><option value="medico">Medical</option><option value="legal">Legal</option><option value="bancario">Banking</option><option value="seguros">Insurance</option></select>
+          <select id="termDom"><option value="general">General</option><option value="medico">Medical</option><option value="legal">Legal</option><option value="bancario">Banking</option><option value="seguros">Insurance</option><option value="escolar">School</option></select>
         </label>
         <p id="termInfo" class="hint"></p>
         <div class="row end"><button id="btnSaveTerm" type="button" class="btn primary">Save term</button></div>
@@ -271,7 +272,7 @@
         <label>In Spanish <input id="acroEs" type="text" placeholder="Departamento de Vehículos Motorizados (DMV)"></label>
         <label>Meaning (optional) <input id="acroMeaning" type="text" placeholder="Office for driver licenses and vehicle registration"></label>
         <label>Domain
-          <select id="acroDom"><option value="general">General</option><option value="medico">Medical</option><option value="legal">Legal</option><option value="bancario">Banking</option><option value="seguros">Insurance</option></select>
+          <select id="acroDom"><option value="general">General</option><option value="medico">Medical</option><option value="legal">Legal</option><option value="bancario">Banking</option><option value="seguros">Insurance</option><option value="escolar">School</option></select>
         </label>
         <p id="acroInfo" class="hint"></p>
         <div class="row end"><button id="btnSaveAcro" type="button" class="btn primary">Save acronym</button></div>
@@ -301,6 +302,7 @@
   <script src="data/vacunas.js"></script>
   <script src="data/usted.js"></script>
   <script src="data/desambiguacion.js"></script>
+  <script src="data/escolar.js"></script>
   <script src="data/tarjetas.js"></script>
   <script src="data/reglas.js"></script>
   <script src="keyinfo.js"></script>
