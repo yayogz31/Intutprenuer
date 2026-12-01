@@ -108,6 +108,7 @@ Claves de `localStorage`: `inturp.cfg`, `inturp.fixes`, `inturp.myterms`, `intur
   - **Decidido en la sesión 2 (app 0.3.0):** opus-mt en el núcleo con CTranslate2 (crate `ct2rs`, backend `ruy`, int8): `opus-mt-tc-big-en-es` (CC-BY-4.0) y `opus-mt-es-en` (Apache-2.0). Se descargan una vez (~320 MB) y se cargan con Start / se liberan con End. Bergamot se quitó de la app (la página lo sigue usando).
   - Comparación en `desktop/tests/traduccion/` (103 frases): opus-mt supera a Bergamot y a los LLM pequeños (Qwen 2.5 1.5B, Gemma 3 1B, SalamandraTA 2B). NLLB no se usa: licencia CC-BY-NC.
   - En Windows toda la app se compila con la biblioteca de C estática (`desktop/.cargo/config.toml`, `/MT` en el workflow): CTranslate2 solo compila así.
+  - En Windows, todo lo que se compila con CMake (whisper.cpp y CTranslate2) usa `desktop/ci/msvc-release.cmake` vía `CMAKE_TOOLCHAIN_FILE` para tener `/O2`: el crate `cmake` de Rust quita las opciones `/O` con el generador de Visual Studio y el traductor quedaba ~4 veces más lento. El workflow mide la velocidad del traductor (`--mt-bench`) y falla si pasa de 2 s.
 - **Actualizaciones.** Toda la app es una sola instalación y nunca hay "versiones" paralelas.
   - **Al abrir la app**, revisa una vez si hay una actualización en GitHub Releases. Esto solo descarga información; no envía datos del usuario.
     - Si hay una, muestra un aviso discreto: **"Update available — Update now / Later"**.

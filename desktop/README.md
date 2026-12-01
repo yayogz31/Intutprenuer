@@ -76,6 +76,13 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.4 (el traductor ya va rápido en Windows)
+
+- **Causa de fondo de la lentitud:** en Windows el traductor quedaba compilado **sin optimizar**. Iba ~3–5 veces
+  más lento que en Linux y, al ocupar tanto el procesador, frenaba también el reconocimiento de voz.
+- Medido en Windows (GitHub): una frase pasó de **2.2 s a 0.49 s**; con 2 hilos, de 2.3–3.7 s a 0.66–0.94 s.
+- La prueba de cada versión en Windows ahora falla si el traductor vuelve a ir lento.
+
 ## Novedades de 0.3.3 (el traductor ya no frena el reconocimiento de voz)
 
 - Tu diagnóstico mostró que, mientras el traductor trabajaba, **todo** se volvía unas 5 veces más lento

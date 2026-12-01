@@ -259,6 +259,10 @@ jobs:
           $pb = Start-Process -FilePath "$dir\Inturpreneur.exe" -ArgumentList "--mt-bench" -Wait -PassThru -RedirectStandardOutput $bo -RedirectStandardError $be
           Remove-Item Env:\CT2_VERBOSE
           "--- velocidad del traductor ---"; Get-Content $bo; Get-Content $be | Select-String -Pattern "CPU|ISA|backend|MKL|Ruy|thread" | Select-Object -First 15
+          # el traductor debe ir optimizado (/O2): sin optimizar, 2 hilos tardaban 2.3–3.7 s por frase; optimizado, <1 s
+          $m2 = (Get-Content $bo | Select-String "mt-bench: 2 threads").Line
+          $first = if ($m2 -match "\[(\d+)") { [int]$Matches[1] } else { 99999 }
+          if ($first -gt 2000) { throw "El traductor es demasiado lento en Windows ($first ms con 2 hilos): ¿quedó compilado sin /O2?" }
           # 2b) audio real del sistema: abre la captura unos segundos; nunca debe cerrar la app
           $at = Join-Path $env:RUNNER_TEMP "audio.json"
           $pa = RunWait "$dir\Inturpreneur.exe" @("--audio-test", "3", "`"$at`"") 90
