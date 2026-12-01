@@ -430,11 +430,9 @@
   "fallas": []
  },
  "cl3-15": {
-  "ok": false,
-  "traduccion": "Ya recibió la vacuna MMR, pero no la vacuna anual contra la gripe.",
-  "fallas": [
-   "falta \"triple viral\""
-  ]
+  "ok": true,
+  "traduccion": "Ya recibió la vacuna triple viral (MMR), pero no la vacuna anual contra la gripe.",
+  "fallas": []
  },
  "cl3-16": {
   "ok": true,

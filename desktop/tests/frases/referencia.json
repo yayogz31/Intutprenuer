@@ -358,5 +358,125 @@
   "ok": true,
   "traduccion": "Usted tiene un trastorno convulsivo congénito.",
   "fallas": []
+ },
+ "cl3-01": {
+  "ok": true,
+  "traduccion": "Ahora, voy a palparle el cuello con mis manos.",
+  "fallas": []
+ },
+ "cl3-02": {
+  "ok": true,
+  "traduccion": "Enviaremos una muestra a un laboratorio para que puedan hacer un cultivo.",
+  "fallas": []
+ },
+ "cl3-03": {
+  "ok": true,
+  "traduccion": "Pero tendremos que hacer una prueba rápida de estreptococo para determinar eso.",
+  "fallas": []
+ },
+ "cl3-04": {
+  "ok": true,
+  "traduccion": "No, voy a tomarle una muestra de la garganta dos veces.",
+  "fallas": []
+ },
+ "cl3-05": {
+  "ok": true,
+  "traduccion": "¿Podría abrirme la boca, por favor? Diga «ah». Muy buen trabajo.",
+  "fallas": []
+ },
+ "cl3-06": {
+  "ok": true,
+  "traduccion": "Puedo ver esos puntos que mencionó. Sus amígdalas también están hinchadas.",
+  "fallas": []
+ },
+ "cl3-07": {
+  "ok": true,
+  "traduccion": "Claro que sí, pero primero quiero saber qué está causando sus síntomas.",
+  "fallas": []
+ },
+ "cl3-08": {
+  "ok": true,
+  "traduccion": "La segunda muestra se utilizará para hacer una prueba rápida. ¿Le parece bien?",
+  "fallas": []
+ },
+ "cl3-09": {
+  "ok": true,
+  "traduccion": "A su edad, debería haber recibido estas vacunas. ¿Le suenan?",
+  "fallas": []
+ },
+ "cl3-10": {
+  "ok": true,
+  "traduccion": "Ahora, voy a hacer un examen físico a su hijo si le parece bien.",
+  "fallas": []
+ },
+ "cl3-11": {
+  "ok": true,
+  "traduccion": "A su edad, debería haber recibido las vacunas DTaP, IPV, MMR y varicela.",
+  "fallas": []
+ },
+ "cl3-12": {
+  "ok": true,
+  "traduccion": "De acuerdo. Gracias, Sr. Suárez.",
+  "fallas": []
+ },
+ "cl3-13": {
+  "ok": true,
+  "traduccion": "Su temperatura es de 100.3 grados. Tiene fiebre baja.",
+  "fallas": []
+ },
+ "cl3-14": {
+  "ok": true,
+  "traduccion": "Puedo tener esos resultados para usted aquí en unos 15 minutos.",
+  "fallas": []
+ },
+ "cl3-15": {
+  "ok": true,
+  "traduccion": "Ya recibió la vacuna triple viral (MMR), pero no la vacuna anual contra la gripe.",
+  "fallas": []
+ },
+ "cl3-16": {
+  "ok": true,
+  "traduccion": "La faringitis estreptocócica se trata con antibióticos.",
+  "fallas": []
+ },
+ "cl3-17": {
+  "ok": true,
+  "traduccion": "Las tos ferina se puede prevenir con la vacuna Tdap.",
+  "fallas": []
+ },
+ "cl3-18": {
+  "ok": true,
+  "traduccion": "Sus ganglios linfáticos están hinchados y sus amígdalas están rojas.",
+  "fallas": []
+ },
+ "cl3-19": {
+  "ok": true,
+  "traduccion": "And what you think is causing these symptoms",
+  "fallas": []
+ },
+ "cl3-20": {
+  "ok": true,
+  "traduccion": "Yes, yes, those exact ones. He's already got those.",
+  "fallas": []
+ },
+ "cl3-21": {
+  "ok": true,
+  "traduccion": "And you're gonna give him some fever medicine?",
+  "fallas": []
+ },
+ "cl3-22": {
+  "ok": true,
+  "traduccion": "He's nauseous, but he doesn't throw up anything.",
+  "fallas": []
+ },
+ "cl3-23": {
+  "ok": true,
+  "traduccion": "They gave her the chickenpox vaccine and the MMR vaccine.",
+  "fallas": []
+ },
+ "cl3-24": {
+  "ok": true,
+  "traduccion": "The doctor said he has strep throat.",
+  "fallas": []
  }
 }
