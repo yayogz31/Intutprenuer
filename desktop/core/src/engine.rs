@@ -572,6 +572,10 @@ impl Engine {
                 (me.sh.emit)(Event::Setup { state: "running", message: String::new() });
                 let mut err = None;
                 for id in Engine::needed_models(light) {
+                    if me.sh.cancel_dl.load(Ordering::Relaxed) {
+                        err = Some("cancelled".to_string());
+                        break;
+                    }
                     if !models::is_present(id) {
                         if let Err(e) = me.download(id) {
                             err = Some(e);
@@ -594,6 +598,7 @@ impl Engine {
             .expect("hilo");
     }
 
+    /// Detiene las descargas para siempre en esta ejecución (solo se usa al cerrar la app).
     pub fn cancel_downloads(&self) {
         self.sh.cancel_dl.store(true, Ordering::Relaxed);
     }
@@ -668,7 +673,11 @@ fn lat_summary() -> String {
 }
 
 fn download_with_progress(sh: &Arc<Shared>, id: ModelId) -> Result<(), String> {
-    sh.cancel_dl.store(false, Ordering::Relaxed);
+    // la orden de detenerse (al cerrar la app) nunca se reinicia aquí: si la ventana se cierra justo entre dos
+    // descargas, la siguiente no debe empezar (su archivo a medias quedaría abierto y no se podría borrar)
+    if sh.cancel_dl.load(Ordering::Relaxed) {
+        return Err("cancelled".into());
+    }
     let label = models::spec(id).label.to_string();
     sh.log(format!("download: {label}"));
     let emit = sh.emit.clone();
