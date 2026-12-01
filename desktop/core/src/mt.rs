@@ -60,8 +60,17 @@ impl Mt {
 
     /// Libera la memoria de los modelos (End).
     pub fn unload(&self) {
-        *self.en_es.lock().unwrap() = None;
-        *self.es_en.lock().unwrap() = None;
+        self.unload_if(&|| true);
+    }
+
+    /// Libera los modelos solo si `cond()` sigue siendo cierto cuando ya no hay ninguna traducción en curso.
+    pub fn unload_if(&self, cond: &dyn Fn() -> bool) {
+        let mut a = self.en_es.lock().unwrap();
+        let mut b = self.es_en.lock().unwrap();
+        if cond() {
+            *a = None;
+            *b = None;
+        }
     }
 
     pub fn loaded(&self) -> bool {
@@ -71,6 +80,12 @@ impl Mt {
     /// Traduce una frase. `from` = "en" | "es". Cada sentido traduce una frase a la vez.
     /// `quick`: traducción en vivo de una frase a medias (se interrumpe si llega una frase final).
     pub fn translate(&self, text: &str, from: &str, quick: bool) -> Result<String, String> {
+        self.translate_if(text, from, quick, &|| true)
+    }
+
+    /// Igual que `translate`, pero al llegar su turno (después de esperar a las frases anteriores) solo traduce si
+    /// `still_wanted()`; si no (p. ej. se presionó End mientras esperaba), no hace nada y no carga el modelo.
+    pub fn translate_if(&self, text: &str, from: &str, quick: bool, still_wanted: &dyn Fn() -> bool) -> Result<String, String> {
         let text = text.trim();
         if text.is_empty() {
             return Ok(String::new());
@@ -89,6 +104,9 @@ impl Mt {
             return Ok(String::new());
         }
         let mut g = slot.lock().unwrap();
+        if !still_wanted() {
+            return Ok(String::new());
+        }
         if g.is_none() {
             if !Mt::ready() {
                 return Err("translation models not downloaded".into());

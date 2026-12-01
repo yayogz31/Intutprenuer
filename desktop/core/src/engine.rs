@@ -231,6 +231,8 @@ pub struct Engine {
     mt: Arc<crate::mt::Mt>,
     /// Traducciones hechas fuera de una llamada (para liberar el traductor cuando deja de usarse).
     mt_uses: Arc<AtomicU64>,
+    /// Cuántas veces se presionó End (para descartar traducciones que quedaron en cola de una llamada anterior).
+    end_epoch: Arc<AtomicU64>,
     capture: Mutex<Option<Capture>>,
     devices: Mutex<audio::DeviceChoice>,
     paused_at: Mutex<Option<Instant>>,
@@ -275,7 +277,7 @@ impl Engine {
         std::thread::Builder::new().name("asr-fast".into()).spawn(move || fast_worker(s1)).expect("hilo");
         let s2 = sh.clone();
         std::thread::Builder::new().name("asr-accurate".into()).spawn(move || acc_worker(s2)).expect("hilo");
-        let eng = Arc::new(Engine { sh, mt: Arc::new(crate::mt::Mt::default()), mt_uses: Arc::new(AtomicU64::new(0)), capture: Mutex::new(None), devices: Mutex::new(audio::DeviceChoice::default()), paused_at: Mutex::new(None), test_wav, realtime });
+        let eng = Arc::new(Engine { sh, mt: Arc::new(crate::mt::Mt::default()), mt_uses: Arc::new(AtomicU64::new(0)), end_epoch: Arc::new(AtomicU64::new(0)), capture: Mutex::new(None), devices: Mutex::new(audio::DeviceChoice::default()), paused_at: Mutex::new(None), test_wav, realtime });
         // libera la GPU tras unos minutos en Pausa
         let weak = Arc::downgrade(&eng);
         std::thread::Builder::new()
@@ -461,17 +463,20 @@ impl Engine {
                 Ok(()) => sh.log(format!("translator loaded in {} ms", t.elapsed().as_millis())),
                 Err(e) => sh.log(format!("translator: {e}")),
             }
+            // se presionó End mientras cargaba: no se queda ocupando memoria
+            mt.unload_if(&|| sh.ended.load(Ordering::SeqCst));
         });
     }
 
     /// Traduce una frase con el traductor local. Nunca guarda el texto ni lo escribe en el diagnóstico.
-    /// `in_call`: traducción de una frase de la llamada. Si la llamada ya terminó (End), se descarta sin cargar el
-    /// traductor (las que quedaban en cola no deben seguir trabajando ni volver a ocupar memoria).
+    /// `in_call`: traducción de una frase de la llamada. Si se presiona End mientras espera su turno, se descarta sin
+    /// cargar el traductor (las que quedaban en cola no deben seguir trabajando ni volver a ocupar memoria).
+    /// Las que se piden después de End (buscador del glosario, "Test without audio") se traducen normal.
     pub fn translate(&self, text: &str, from: &str, quick: bool, in_call: bool) -> Result<String, String> {
-        if in_call && self.sh.ended.load(Ordering::Relaxed) {
-            return Ok(String::new());
-        }
-        let r = self.mt.translate(text, from, quick);
+        let epoch = self.end_epoch.load(Ordering::SeqCst);
+        let ee = self.end_epoch.clone();
+        let wanted = move || !in_call || ee.load(Ordering::SeqCst) == epoch;
+        let r = self.mt.translate_if(text, from, quick, &wanted);
         // fuera de una llamada (p. ej. el buscador del glosario) el traductor se libera tras 60 s sin uso
         if self.sh.ended.load(Ordering::Relaxed) {
             let n = self.mt_uses.fetch_add(1, Ordering::SeqCst) + 1;
@@ -512,9 +517,13 @@ impl Engine {
         }
         self.sh.fast_cv.notify_all();
         self.sh.acc_cv.notify_all();
+        self.end_epoch.fetch_add(1, Ordering::SeqCst);
         // el traductor se libera en segundo plano: si una frase se está traduciendo, End no la espera
-        let mt = self.mt.clone();
-        let _ = std::thread::Builder::new().name("mt-unload".into()).spawn(move || mt.unload());
+        let (mt, sh) = (self.mt.clone(), self.sh.clone());
+        let _ = std::thread::Builder::new().name("mt-unload".into()).spawn(move || {
+            // si mientras tanto empezó otra llamada, el traductor se queda cargado para ella
+            mt.unload_if(&|| sh.ended.load(Ordering::SeqCst));
+        });
         self.sh.log(format!("end: call content erased, models unloaded · {}", self.mt.summary()));
         guard::clear();
         (self.sh.emit)(Event::Ended);
