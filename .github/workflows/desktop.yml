@@ -164,7 +164,13 @@ jobs:
           Start-Sleep -Seconds 3
           # el instalador debe volver a abrir la app (/INTURPOPEN); se cierra como lo haría el usuario
           if (@(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue).Count -lt 1) { throw "Al terminar la actualización, el instalador no volvió a abrir la app" }
-          foreach ($p in @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)) { [void]$p.CloseMainWindow(); if (-not $p.WaitForExit(15000)) { $p.Kill(); Start-Sleep 2; Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue } }
+          "Carpeta tmp antes de cerrar la app reabierta (descarga en curso):"; Get-ChildItem "$dir\tmp" -Recurse -Force -ErrorAction SilentlyContinue | Format-Table FullName, Length
+          foreach ($p in @(Get-Process -Name Inturpreneur -ErrorAction SilentlyContinue)) {
+            $t = Get-Date; [void]$p.CloseMainWindow()
+            if ($p.WaitForExit(15000)) { "La app se cerró sola en $([math]::Round(((Get-Date) - $t).TotalSeconds,1)) s" }
+            else { "La app NO se cerró sola en 15 s: se termina a la fuerza"; $p.Kill(); Start-Sleep 2; Remove-Item "$dir\last-stage.txt" -ErrorAction SilentlyContinue }
+          }
+          "Carpeta tmp después de cerrar:"; Get-ChildItem "$dir\tmp" -Recurse -Force -ErrorAction SilentlyContinue | Format-Table FullName, Length
           if (-not (Test-Path $marker)) { throw "El instalador cerró la app a la fuerza en vez de esperar a que se cerrara" }
           $t1 = (Get-Item "$dir\Inturpreneur.exe").LastWriteTimeUtc
           if ($t1 -le $t0) { throw "Con la app abierta, la actualización no reemplazó la app" }
@@ -180,7 +186,7 @@ jobs:
           $newTemp = $tempAfter | Where-Object { $tempBefore -notcontains $_ }
           if ($newTemp) { "Quedó en %TEMP% tras actualizar: $($newTemp -join ', ')" } else { "Sin restos de la actualización en %TEMP%." }
           $extra = Get-ChildItem $dir -Force | Where-Object { $_.Name -notin @("Inturpreneur.exe", "uninstall.exe", "vulkan-1.dll", "config.json", "models", "EBWebView") }
-          if ($extra) { throw "Archivos de más en la carpeta de la app tras actualizar: $($extra.Name -join ', ')" }
+          if ($extra) { Get-ChildItem $extra.FullName -Recurse -Force -ErrorAction SilentlyContinue | Format-Table FullName, Length; throw "Archivos de más en la carpeta de la app tras actualizar: $($extra.Name -join ', ')" }
           RunWait "$dir\uninstall.exe" "/S" 120 | Out-Null
           Start-Sleep -Seconds 10
           if (Test-Path $dir) { Get-ChildItem $dir -Recurse -Force; throw "Quedaron archivos tras desinstalar" }
