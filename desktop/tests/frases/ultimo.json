@@ -618,5 +618,10 @@
   "ok": true,
   "traduccion": "He was given amoxicillin every eight hours for ten days.",
   "fallas": []
+ },
+ "cl4-29": {
+  "ok": true,
+  "traduccion": "Asegúrese de cerrar la tapa del frasco de pastillas después de tomar su medicación.",
+  "fallas": []
  }
 }

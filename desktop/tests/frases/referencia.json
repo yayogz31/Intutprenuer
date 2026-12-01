@@ -478,5 +478,150 @@
   "ok": true,
   "traduccion": "The doctor said he has strep throat.",
   "fallas": []
+ },
+ "cl4-01": {
+  "ok": true,
+  "traduccion": "Su maestro quiere programar una junta de padres y maestros.",
+  "fallas": []
+ },
+ "cl4-02": {
+  "ok": true,
+  "traduccion": "Las calificaciones de su hijo han bajado este semestre.",
+  "fallas": []
+ },
+ "cl4-03": {
+  "ok": true,
+  "traduccion": "Obtuvo una calificación deficiente en matemáticas.",
+  "fallas": []
+ },
+ "cl4-04": {
+  "ok": true,
+  "traduccion": "Él está en tercer grado en la Escuela Primaria Lincoln.",
+  "fallas": []
+ },
+ "cl4-05": {
+  "ok": true,
+  "traduccion": "El director quiere reunirse con usted mañana.",
+  "fallas": []
+ },
+ "cl4-06": {
+  "ok": true,
+  "traduccion": "Su hija tiene cinco ausencias injustificadas este mes.",
+  "fallas": []
+ },
+ "cl4-07": {
+  "ok": true,
+  "traduccion": "El viernes tiene castigo después de la escuela.",
+  "fallas": []
+ },
+ "cl4-08": {
+  "ok": true,
+  "traduccion": "Los niños juegan afuera durante el recreo.",
+  "fallas": []
+ },
+ "cl4-09": {
+  "ok": true,
+  "traduccion": "Por favor, firme la hoja de permiso para la excursión escolar.",
+  "fallas": []
+ },
+ "cl4-10": {
+  "ok": true,
+  "traduccion": "Revisaremos su IEP con el maestro de educación especial.",
+  "fallas": []
+ },
+ "cl4-11": {
+  "ok": true,
+  "traduccion": "El consejero escolar puede ayudarlo con el acoso escolar.",
+  "fallas": []
+ },
+ "cl4-12": {
+  "ok": true,
+  "traduccion": "Su hijo califica para almuerzo gratuito o a precio reducido.",
+  "fallas": []
+ },
+ "cl4-13": {
+  "ok": true,
+  "traduccion": "Para inscribirse, traiga su acta de nacimiento, cartilla de vacunación y comprobante de domicilio.",
+  "fallas": []
+ },
+ "cl4-14": {
+  "ok": true,
+  "traduccion": "Su boleta de calificaciones será enviado a casa el 10 de marzo.",
+  "fallas": []
+ },
+ "cl4-15": {
+  "ok": true,
+  "traduccion": "El autobús escolar lo recoge a las 7:15 a.m.",
+  "fallas": []
+ },
+ "cl4-16": {
+  "ok": true,
+  "traduccion": "My daughter missed two days because she was sick. Do I need to send a note?",
+  "fallas": []
+ },
+ "cl4-17": {
+  "ok": true,
+  "traduccion": "When is the meeting with the teacher?",
+  "fallas": []
+ },
+ "cl4-18": {
+  "ok": true,
+  "traduccion": "I didn't get the report card from my son.",
+  "fallas": []
+ },
+ "cl4-19": {
+  "ok": true,
+  "traduccion": "My son is being bullied at recess.",
+  "fallas": []
+ },
+ "cl4-20": {
+  "ok": true,
+  "traduccion": "My son goes to high school and needs more credits to graduate.",
+  "fallas": []
+ },
+ "cl4-21": {
+  "ok": true,
+  "traduccion": "El perito de seguros dijo que el deducible es de $500 y que el auto de alquiler está cubierto.",
+  "fallas": []
+ },
+ "cl4-22": {
+  "ok": true,
+  "traduccion": "The adjuster came to see the damage to my car yesterday.",
+  "fallas": []
+ },
+ "cl4-23": {
+  "ok": true,
+  "traduccion": "Veo un cargo no autorizado de $89.99 en su estado de cuenta.",
+  "fallas": []
+ },
+ "cl4-24": {
+  "ok": true,
+  "traduccion": "I want to know the balance of my account and if the deposit has arrived.",
+  "fallas": []
+ },
+ "cl4-25": {
+  "ok": true,
+  "traduccion": "Su fecha de audiencia es el 3 de junio a las 9:00 a.m.",
+  "fallas": []
+ },
+ "cl4-26": {
+  "ok": true,
+  "traduccion": "The judge gave me a $2000 bail.",
+  "fallas": []
+ },
+ "cl4-27": {
+  "ok": true,
+  "traduccion": "Tome un comprimido de metformina 500 mg dos veces al día con alimentos.",
+  "fallas": []
+ },
+ "cl4-28": {
+  "ok": true,
+  "traduccion": "He was given amoxicillin every eight hours for ten days.",
+  "fallas": []
+ },
+ "cl4-29": {
+  "ok": true,
+  "traduccion": "Asegúrese de cerrar la tapa del frasco de pastillas después de tomar su medicación.",
+  "fallas": []
  }
 }
