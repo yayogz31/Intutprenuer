@@ -311,6 +311,11 @@ fn smoke(wav: &str, out: &str) -> i32 {
     match eng.download(models::ModelId::Translation) {
         Err(e) => tr["error"] = serde_json::json!(e),
         Ok(()) => {
+            // la carga del modelo (en la app ocurre al presionar Start) se mide aparte de la traducción
+            let t = std::time::Instant::now();
+            let _ = eng.translate("Hello.", "en", false);
+            let _ = eng.translate("Hola.", "es", false);
+            tr["load_ms"] = serde_json::json!(t.elapsed().as_millis() as u64);
             for (k, text, from) in [("en_es", "The adjuster will call you tomorrow about your claim.", "en"), ("es_en", "Mi seguro no pagó la cuenta del hospital.", "es")] {
                 let t = std::time::Instant::now();
                 match eng.translate(text, from, false) {

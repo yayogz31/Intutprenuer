@@ -216,6 +216,7 @@ jobs:
           "Código de salida: $($p.ExitCode) · frases: $($r.finals) · segundos: $([math]::Round($r.seconds,1))"
           "RAM del núcleo: $($r.rss_call_mb) MB en llamada (con el traductor cargado) → $($r.rss_after_end_mb) MB tras End"
           # traductor local (opus-mt con CTranslate2): debe traducir bien y rápido en el procesador de Windows
+          "Traductor: carga (al presionar Start) $($r.translation.load_ms) ms"
           "Traducción EN→ES: $($r.translation.en_es.text) ($($r.translation.en_es.ms) ms)"
           "Traducción ES→EN: $($r.translation.es_en.text) ($($r.translation.es_en.ms) ms)"
           if ($r.translation.error) { throw "El traductor local no funciona en Windows: $($r.translation.error)" }
