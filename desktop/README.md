@@ -76,6 +76,18 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.8 (tras tu prueba con 0.3.7)
+
+- **Traducción con habla continua:** el traductor le cede el paso al motor rápido como máximo 0.8 s por frase
+  (antes hasta 3 s). En tu prueba con audio continuo esperaba ~0.7 s de más en cada frase.
+- **Traducciones de tu prueba:** pins and needles → *hormigueo* (no "alfileres y agujas"), burning → *ardor*,
+  shooting pain → *dolor punzante* (antes se perdía), shock-like pain → *dolor como una descarga eléctrica*,
+  hammer drills → *taladros percutores*, working through the pain → *trabajando a pesar del dolor*,
+  the culprit behind → *la causa de*, Does it burn when you pee? → *¿Le arde al orinar?*, UTI → *infección urinaria*,
+  STI → *ITS*, "mis piernas se sienten entumecidas" (concordancia), *Permítame* (no "Permítanme").
+- **Reconocimiento:** "backmeme" → *back pain*; "escalo fríos" → *escalofríos*; las preguntas en español sin "¿"
+  ("Siente dolor en el abdomen?") se escriben con "¿".
+
 ## Novedades de 0.3.7 (tras tu prueba con 0.3.6)
 
 - **Sin falsa alarma de audio:** Windows a veces avisa "A buffer underrun or overrun occurred" (un salto breve).

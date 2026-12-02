@@ -566,6 +566,8 @@
     if (from === "en") {
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
+      // concordancia: "mis piernas se sienten entumecidos" → "entumecidas" (sustantivos femeninos del cuerpo)
+      out = out.replace(/\b((?:las|mis|sus|ambas)\s+(?:piernas|manos|rodillas|caderas|muñecas|pantorrillas|rodillas|uñas|encías))(\s+(?:se\s+)?(?:sienten|están|estan|quedan|se ponen|parecen)\s+(?:muy\s+|tan\s+|un poco\s+)?)([a-záéíóúñ]+)os\b/giu, (m, n, mid, adj) => n + mid + adj + "as");
       // pregunta sin "¿" de apertura: se agrega al inicio de esa oración
       // ("Sr. Suárez?" no es inicio de oración: no se pone "¿" después de una abreviatura)
       out = out.replace(/(^|(?<!\b(?:Sr|Sra|Srta|Dr|Dra|Lic|Ing|Ud|Uds|St|No))[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
@@ -1045,6 +1047,8 @@
       .replace(/\b(the|a|its|this|that)\s+list(\s+(?:of|on|off|from)\s+(?:the|a|this|that|your|my|his|her)\s+(?:bottle|container|jar|cup|box|can|pot|pan|toilet|trash can|cooler|pill bottle))\b/gi, "$1 lid$2")
       .replace(/\b(child[-\s]?proof|childproof|safety|plastic|metal|bottle|jar|pot|toilet)\s+list\b/gi, "$1 lid")
       .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
+    // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
+    text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");
     // "Say, ah." → "Say ah." (así se reconoce la frase hecha al traducir: "Diga «ah»")
     text = text.replace(/\b(say),?\s+(a+h+)\b/gi, "$1 $2");
     return text.replace(/\baccessors?\b/gi, (m) => (m.endsWith("s") ? "assessors" : "assessor"));
@@ -1055,10 +1059,12 @@
   const HORA_AT = /\b(at|by|around|until)\s+([1-9]|1[0-2])\.([0-5]\d)\b(?!\s*(?:%|percent|dollars?|degrees?|mg|miles?|pounds?))/gi;
   const HORA_ES = /\b(a las|a la|desde las|hasta las|antes de las|después de las|despues de las)\s+([1-9]|1[0-2])\.([0-5]\d)\b/gi;
   const fixHours = (t) => t.replace(HORA_EN, (m, pre, h, mi) => (pre || "") + h + ":" + mi).replace(HORA_AT, (m, pre, h, mi) => `${pre} ${h}:${mi}`).replace(HORA_ES, (m, pre, h, mi) => `${pre} ${h}:${mi}`);
+  /** Pregunta en español sin "¿" de apertura ("Siente dolor en el abdomen?"): se agrega al inicio de esa oración. */
+  const esPregunta = (t) => t.replace(/(^|[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
   function tidy(text, lang) {
     text = fixHours(contextFixes(applyFixes(text), lang));
     if (lang === "en") text = text.replace(/\b(two|three|four)[\s-]+d\b/gi, (m, w) => ({ two: "2", three: "3", four: "4" })[w.toLowerCase()] + "D");
-    else text = text.replace(/\b(dos|tres)[\s-]+de\b(?=\s*(?:$|[.,]|impres|anima|modelo|película|pelicula))/gi, (m, w) => (w.toLowerCase() === "dos" ? "2D" : "3D"));
+    else text = esPregunta(text.replace(/\bescalo\s+fr[ií]os\b/gi, (m) => (m[0] === "E" ? "E" : "e") + "scalofríos")).replace(/\b(dos|tres)[\s-]+de\b(?=\s*(?:$|[.,]|impres|anima|modelo|película|pelicula))/gi, (m, w) => (w.toLowerCase() === "dos" ? "2D" : "3D"));
     return text;
   }
   const TO_INTERP = /\b(interpreter|interprete|tell (her|him|them|the patient)|ask (her|him|them|the patient)|digale|preguntele|dile|preguntale)\b/;

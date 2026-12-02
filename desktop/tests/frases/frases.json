@@ -2019,6 +2019,197 @@
    "no_debe": [
     "abrirme"
    ]
+  },
+  {
+   "id": "cl6-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "When did the backmeme start?",
+   "debe": [
+    "dolor de espalda"
+   ],
+   "no_debe": [
+    "backmeme"
+   ]
+  },
+  {
+   "id": "cl6-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "Let me ask you a few more questions to pin down the culprit behind your back pain.",
+   "debe": [
+    "causa",
+    "permitame"
+   ],
+   "no_debe": [
+    "culpable",
+    "permitanme"
+   ]
+  },
+  {
+   "id": "cl6-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "I only deal with pouring concrete and removing the formwork, not with hammer drills.",
+   "debe": [
+    "taladros percutores"
+   ],
+   "no_debe": [
+    "martillo"
+   ]
+  },
+  {
+   "id": "cl6-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "My boss told me to continue working through the pain.",
+   "debe": [
+    "a pesar del dolor"
+   ],
+   "no_debe": [
+    "a traves del dolor"
+   ]
+  },
+  {
+   "id": "cl6-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "Do you have any other symptoms besides pain? Like numbness, weakness, or pins and needles?",
+   "debe": [
+    "hormigueo"
+   ],
+   "no_debe": [
+    "alfileres"
+   ]
+  },
+  {
+   "id": "cl6-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "Yes, sometimes my legs feel numb or so weak I can hardly walk.",
+   "debe": [
+    "entumecidas"
+   ],
+   "no_debe": [
+    "entumecidos"
+   ]
+  },
+  {
+   "id": "cl6-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "But it's like burning? Or like an electric shock?",
+   "debe": [
+    "ardor"
+   ],
+   "no_debe": [
+    "quemando"
+   ]
+  },
+  {
+   "id": "cl6-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "This shock-like pain here, do you feel it at rest or when you exert yourself?",
+   "debe": [
+    "descarga"
+   ],
+   "no_debe": [
+    "choque"
+   ]
+  },
+  {
+   "id": "cl6-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "These are the symbols for different kinds of pain, like stiffness. Shooting pain, and so on.",
+   "debe": [
+    "punzante"
+   ]
+  },
+  {
+   "id": "cl6-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "Does it burn when you pee?",
+   "debe": [
+    "arde al orinar"
+   ],
+   "no_debe": [
+    "se quema"
+   ]
+  },
+  {
+   "id": "cl6-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "Were the symptoms similar when you had the UTI before?",
+   "debe": [
+    "infeccion urinaria"
+   ],
+   "no_debe": [
+    "UTI"
+   ]
+  },
+  {
+   "id": "cl6-12",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I have a severe pain in my lower back."
+   ],
+   "texto": "Have you had an STI in the past?",
+   "debe": [
+    "ITS"
+   ]
+  },
+  {
+   "id": "cl6-13",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Me duele la espalda desde hace dos días."
+   ],
+   "texto": "Tiene fiebre o escalo fríos?",
+   "debe": [
+    "chills"
+   ],
+   "no_debe": [
+    "cold"
+   ]
   }
  ]
 }

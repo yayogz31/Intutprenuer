@@ -126,7 +126,10 @@ impl Mt {
             return Ok(String::new()); // en vivo no compite con el reconocimiento
         }
         let tw = Instant::now();
-        let max_wait = Duration::from_secs(3);
+        // espera máxima al motor rápido por frase: 0.8 s (antes 3 s). Con habla continua el motor rápido casi nunca
+        // está libre y el traductor esperaba ~0.7 s por frase (diagnóstico del usuario, 0.3.7); desde 0.3.4 el
+        // traductor ya va optimizado y los dos pueden trabajar a la vez (4 + 2 de 8 hilos)
+        let max_wait = Duration::from_millis(800);
         while asr() && tw.elapsed() < max_wait {
             std::thread::sleep(Duration::from_millis(10));
         }

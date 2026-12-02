@@ -28,6 +28,8 @@
     "podrías": "podría", "quisieras": "quisiera", "deberías": "debería", "tendrías": "tendría", "gustaría": "gustaría",
     "tendrás": "tendrá", "estarás": "estará", "recibirás": "recibirá", "necesitarás": "necesitará", "podrás": "podrá", "serás": "será", "irás": "irá",
     "puedas": "pueda", "tengas": "tenga", "estés": "esté", "necesites": "necesite", "sepas": "sepa", "quieras": "quiera", "vayas": "vaya",
+    "dijeras": "dijera", "hicieras": "hiciera", "pudieras": "pudiera", "tuvieras": "tuviera", "fueras": "fuera", "obtienes": "obtiene",
+    "permítanme": "permítame",
     "seas": "sea", "sientas": "sienta", "llames": "llame", "tomes": "tome", "olvides": "olvide", "preocupes": "preocupe", "hagas": "haga",
     "das": "da", "vienes": "viene", "oyes": "oye", "traes": "trae", "pones": "pone", "sabrás": "sabrá",
     "des": "dé", "dejes": "deje", "empujes": "empuje", "muevas": "mueva", "condujiste": "condujo", "pongas": "ponga", "comas": "coma", "bebas": "beba", "manejes": "maneje", "traigas": "traiga", "vengas": "venga",
