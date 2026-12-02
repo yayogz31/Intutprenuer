@@ -76,6 +76,20 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.7 (tras tu prueba con 0.3.6)
+
+- **Sin falsa alarma de audio:** Windows a veces avisa "A buffer underrun or overrun occurred" (un salto breve).
+  La 0.3.6 lo tomaba como falla, reabría la bocina 3 veces y mostraba un error aunque el audio seguía funcionando.
+  Ahora solo se anota en el diagnóstico ("audio device notice (ignored, audio keeps working)") y no pasa nada más.
+- **Él / ella más estable:** "su frente se siente caliente al tocarla" → *his forehead… touching him* cuando se habla
+  de un niño (antes, las filas cortas como "Six." hacían que la app "olvidara" de quién se hablaba).
+- **Traducciones de tu prueba:** So-so → *Más o menos*, hanging in there → *aguantando*, full house → *hay mucha gente*,
+  I'll be seeing you today → *le voy a atender hoy*, open your mouth for me → *abrir la boca*,
+  "Hello, I'm Dr. Jones" → *Hola, soy…* (no "Yo soy"), I sure can → *Claro que sí* (no "Yo claro que sí"),
+  "hace una mueca de dolor cuando come" → *he winces in pain when he eats*, "runs down my leg" → *se extiende por*.
+- **Signos:** "Sr. ¿Suárez?" ya no pasa (el "¿" no va después de una abreviatura); una pregunta corta como
+  "You ready?" ya no se pierde al traducir.
+
 ## Novedades de 0.3.6 (tema escolar y corrección más rápida)
 
 - **Nuevo tema: School.** La app detecta llamadas de escuelas (aparece "School" junto a Medical, Legal, Banking e

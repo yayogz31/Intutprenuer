@@ -604,6 +604,7 @@ fn audio_test(secs: u64, out: &str) -> i32 {
         let line = match ev {
             DeviceEvent::Retrying { detail, attempt } => format!("{detail} (reopening, try {attempt})"),
             DeviceEvent::Restarted(n) => format!("{n}: reopened"),
+            DeviceEvent::Glitch(d) => format!("{d} (ignored)"),
             DeviceEvent::Stopped { detail, all } => format!("{detail}{}", if all { " (no devices left)" } else { "" }),
         };
         if let Ok(mut v) = e2.lock() {

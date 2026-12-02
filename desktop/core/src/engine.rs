@@ -406,6 +406,7 @@ impl Engine {
                 // un dispositivo que falla se vuelve a abrir solo; mientras, los demás siguen
                 audio::DeviceEvent::Retrying { detail, attempt } => sh2.log(format!("audio device error: {detail} — reopening (try {attempt}), the others keep working")),
                 audio::DeviceEvent::Restarted(name) => sh2.log(format!("audio device reopened: {name}")),
+                audio::DeviceEvent::Glitch(detail) => sh2.log(format!("audio device notice (ignored, audio keeps working): {detail}")),
                 // ya no se pudo recuperar (p. ej. una salida HDMI sin monitor); solo se avisa si fallan todos
                 audio::DeviceEvent::Stopped { detail, all } => {
                     sh2.log(format!("audio device stopped: {detail}{}", if all { " (no devices left)" } else { " — the others keep working" }));

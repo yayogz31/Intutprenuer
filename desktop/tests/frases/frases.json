@@ -1841,6 +1841,184 @@
    "no_debe": [
     "lista"
    ]
+  },
+  {
+   "id": "cl5-01",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Since when has he been having this sore throat?",
+     "en"
+    ],
+    [
+     "Has he had any other symptoms besides the sore throat?",
+     "en"
+    ],
+    [
+     "Have you taken his temperature at home?",
+     "en"
+    ]
+   ],
+   "texto": "No, pero su frente se siente caliente al tocarla.",
+   "debe": [
+    "his forehead",
+    "him"
+   ],
+   "no_debe": [
+    "her"
+   ]
+  },
+  {
+   "id": "cl5-02",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "Sí, hace una mueca de dolor cuando come.",
+   "debe": [
+    "winces",
+    "when he eats"
+   ],
+   "no_debe": [
+    "grin"
+   ]
+  },
+  {
+   "id": "cl5-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I sure can. But first, I want to know what's causing his symptoms.",
+   "debe": [
+    "claro que si"
+   ],
+   "no_debe": [
+    "yo claro",
+    "estoy seguro"
+   ]
+  },
+  {
+   "id": "cl5-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I will go to the lab now. Do you have any questions or concerns, Mr. Suarez?",
+   "debe": [
+    "Sr. Suarez?"
+   ],
+   "no_debe": [
+    "Sr. ¿Suarez"
+   ]
+  },
+  {
+   "id": "cl5-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "So-so, hanging in there. I've been waiting here a while.",
+   "debe": [
+    "mas o menos",
+    "aguantando"
+   ],
+   "no_debe": [
+    "colgando",
+    "so-so"
+   ]
+  },
+  {
+   "id": "cl5-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "My apologies, Mr. Ventura. We have a full house today and I was running late seeing other patients.",
+   "debe": [
+    "mucha gente"
+   ],
+   "no_debe": [
+    "casa llena"
+   ]
+  },
+  {
+   "id": "cl5-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Hello, Mr. Ventura. I'm Dr. Sarah Connor, and I'll be seeing you today.",
+   "debe": [
+    "le voy a atender"
+   ],
+   "no_debe": [
+    "le vere"
+   ]
+  },
+  {
+   "id": "cl5-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Hello, I'm Dr. Jones.",
+   "debe": [
+    "hola, soy"
+   ],
+   "no_debe": [
+    "yo soy"
+   ]
+  },
+  {
+   "id": "cl5-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I have a severe pain in my lower back that runs down my leg.",
+   "debe": [
+    "se extiende"
+   ],
+   "no_debe": [
+    "corre"
+   ]
+  },
+  {
+   "id": "cl5-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "In this medical dialogue, the doctor meets with the patient. You ready? Let's interpret.",
+   "debe": [
+    "listo|lista|preparado"
+   ]
+  },
+  {
+   "id": "cl5-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Could you open your mouth for me, please?",
+   "debe": [
+    "abrir la boca"
+   ],
+   "no_debe": [
+    "abrirme"
+   ]
   }
  ]
 }

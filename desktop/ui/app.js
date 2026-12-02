@@ -567,7 +567,10 @@
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
       // pregunta sin "¿" de apertura: se agrega al inicio de esa oración
-      out = out.replace(/(^|[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
+      // ("Sr. Suárez?" no es inicio de oración: no se pone "¿" después de una abreviatura)
+      out = out.replace(/(^|(?<!\b(?:Sr|Sra|Srta|Dr|Dra|Lic|Ing|Ud|Uds|St|No))[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
+      // "Yo soy la Dra. Jones" → "Soy la Dra. Jones"; "Hola, Yo soy" → "Hola, soy"; "Yo claro que sí" → "Claro que sí"
+      out = out.replace(/(^|[.!?¡¿]\s*|,\s*)Yo\s+(soy|estoy|tengo|voy|puedo|quiero|necesito|claro que)(?![\p{L}])/gu, (m, pre, v) => pre + (/,\s*$/.test(pre) ? v : v.charAt(0).toUpperCase() + v.slice(1)));
     }
     return out;
   }
@@ -939,7 +942,7 @@
         const next = ch[i + 2] || "";
         const word = cur.trim().split(/\s+/).pop();
         // oraciones cortas como "Okay." o "Say ah." también van aparte: pegadas a la siguiente, el traductor las omitía
-        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= 3 || SHORT_SENT.test(cur.trim()))) { out.push(cur.trim()); cur = ""; }
+        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= 3 || SHORT_SENT.test(cur.trim()) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
       }
     }
     if (cur.trim()) out.push(cur.trim());
@@ -1174,13 +1177,13 @@
     if (!session) return;
     const g = session.gender, t = lang === "es" ? strip(text) : text.toLowerCase();
     const re = lang === "es" ? G_ES : G_EN;
-    g.m *= 0.85; g.f *= 0.85;   // lo reciente pesa más
+    g.m *= 0.93; g.f *= 0.93;   // lo reciente pesa más (despacio: las filas cortas, como un "Six.", no borran lo anterior)
     g.m += (t.match(re.m) || []).length; g.f += (t.match(re.f) || []).length;
   }
   function fixPronouns(out, src) {
     if (!session || !out) return out;
     const { m, f } = session.gender;
-    const want = m >= 2 && m >= 2 * f ? "m" : f >= 2 && f >= 2 * m ? "f" : null;
+    const want = m >= 1.5 && m >= 2 * f ? "m" : f >= 1.5 && f >= 2 * m ? "f" : null;
     if (!want) return out;
     // la frase en español nombra a alguien del otro género: no se toca
     const s = strip(src);

@@ -381,7 +381,7 @@
  },
  "cl3-05": {
   "ok": true,
-  "traduccion": "¿Podría abrirme la boca, por favor? Diga «ah». Muy buen trabajo.",
+  "traduccion": "¿Podría abrir la boca, por favor? Diga «ah». Muy buen trabajo.",
   "fallas": []
  },
  "cl3-06": {
@@ -622,6 +622,61 @@
  "cl4-29": {
   "ok": true,
   "traduccion": "Asegúrese de cerrar la tapa del frasco de pastillas después de tomar su medicación.",
+  "fallas": []
+ },
+ "cl5-01": {
+  "ok": true,
+  "traduccion": "No, but his forehead feels hot touching him.",
+  "fallas": []
+ },
+ "cl5-02": {
+  "ok": true,
+  "traduccion": "Yes, he winces in pain when he eats.",
+  "fallas": []
+ },
+ "cl5-03": {
+  "ok": true,
+  "traduccion": "Claro que sí. Pero primero, quiero saber qué está causando sus síntomas.",
+  "fallas": []
+ },
+ "cl5-04": {
+  "ok": true,
+  "traduccion": "Ahora iré al laboratorio. ¿Tiene alguna pregunta o inquietud, Sr. Suárez?",
+  "fallas": []
+ },
+ "cl5-05": {
+  "ok": true,
+  "traduccion": "Más o menos, aguantando. He estado esperando aquí un tiempo.",
+  "fallas": []
+ },
+ "cl5-06": {
+  "ok": true,
+  "traduccion": "Mis disculpas, Sr. Ventura. Hoy hay mucha gente y me estaba retrasando para ver a otros pacientes.",
+  "fallas": []
+ },
+ "cl5-07": {
+  "ok": true,
+  "traduccion": "Hola, Sr. Ventura. Soy la Dra. Sarah Connor, y le voy a atender hoy.",
+  "fallas": []
+ },
+ "cl5-08": {
+  "ok": true,
+  "traduccion": "Hola, soy la Dra. Jones.",
+  "fallas": []
+ },
+ "cl5-09": {
+  "ok": true,
+  "traduccion": "Tengo un dolor severo en la parte baja de la espalda que se extiende por mi pierna.",
+  "fallas": []
+ },
+ "cl5-10": {
+  "ok": true,
+  "traduccion": "En este diálogo médico, el médico se reúne con el paciente. ¿Está listo? Vamos a interpretar.",
+  "fallas": []
+ },
+ "cl5-11": {
+  "ok": true,
+  "traduccion": "¿Podría abrir la boca, por favor?",
   "fallas": []
  }
 }

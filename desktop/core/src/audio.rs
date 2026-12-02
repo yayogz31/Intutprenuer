@@ -199,6 +199,14 @@ pub enum DeviceEvent {
     Restarted(String),
     /// Ya no se pudo recuperar. `all`: no queda ningún dispositivo funcionando.
     Stopped { detail: String, all: bool },
+    /// Aviso sin consecuencias (p. ej. "buffer underrun": un salto breve). El audio sigue; solo se anota una vez.
+    Glitch(String),
+}
+/// "A buffer underrun or overrun occurred": Windows avisa de un salto breve, pero el flujo sigue funcionando
+/// (diagnóstico del usuario, 0.3.6: se reabría 3 veces, mostraba "error" y el audio nunca se había detenido).
+fn is_glitch(e: &str) -> bool {
+    let e = e.to_lowercase();
+    e.contains("underrun") || e.contains("overrun")
 }
 /// Intentos para volver a abrir un dispositivo que falló (p. ej. "buffer underrun" de unos audífonos Bluetooth al empezar).
 const MAX_REOPEN: u32 = 3;
@@ -265,6 +273,7 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
             let lag = (SR as u64 * 60) / 1000;
             let mut dead = vec![false; slots.len()];
             let mut tries = vec![0u32; slots.len()];
+            let mut glitched = vec![false; slots.len()];
             let mut failed_at: Vec<Option<Instant>> = vec![None; slots.len()];
             // flujos vueltos a abrir: se crean y se cierran en este mismo hilo
             let mut reopened: Vec<cpal::Stream> = Vec::new();
@@ -309,6 +318,17 @@ pub fn start(source: Source, choice: &DeviceChoice, sink: Box<dyn FnMut(&[f32]) 
                         continue;
                     }
                     let err = slots[i].1.lock().ok().and_then(|s| s.clone());
+                    if let Some(e) = err.as_deref().filter(|e| is_glitch(e)) {
+                        // salto breve: el flujo sigue vivo; no se reabre ni se avisa al usuario
+                        if !glitched[i] {
+                            glitched[i] = true;
+                            on_event(DeviceEvent::Glitch(format!("{}: {e}", slots[i].0)));
+                        }
+                        if let Ok(mut s) = slots[i].1.lock() {
+                            *s = None;
+                        }
+                        continue;
+                    }
                     if let Some(e) = err {
                         let name = slots[i].0.clone();
                         if tries[i] >= MAX_REOPEN {
