@@ -197,17 +197,20 @@
       if (c.src !== "topic" || !ctxOk(c, src) || !looseRe(c.v).test(src)) continue;
       // "insurance" no toca lo que ya resolvió "insurance company" (se procesan de más largo a más corto)
       if (applied.some((a) => looseRe(c.v).test(a.v))) continue;
-      if (looseRe(c.want).test(out)) { applied.push({ ...c, ok: true }); continue; }   // ya está bien (y cubre los términos más cortos)
       const wrong = (c.mal || []).slice();
       const mt = await mtRendering(c.v, from);
       if (mt && mt.length > 1 && strip(mt) !== strip(c.want)) wrong.push(mt);
       wrong.push(c.v);   // término sin traducir
+      // ya está bien (y cubre los términos más cortos), salvo que además quede una forma equivocada ("the prescription the recipe")
+      const hasWrong = wrong.some((w) => new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "iu").test(out) && !looseRe(w).test(c.want));
+      if (looseRe(c.want).test(out) && !hasWrong) { applied.push({ ...c, ok: true }); continue; }
       for (const w of wrong) {
-        const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "iu");
-        const m = out.match(re);
-        if (m) {
-          const want = m[0][0] === m[0][0].toUpperCase() && m[0][0] !== m[0][0].toLowerCase() ? c.want.charAt(0).toUpperCase() + c.want.slice(1) : c.want;
-          out = out.replace(re, want); applied.push(c); break;
+        const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "giu");
+        if (re.test(out)) {
+          re.lastIndex = 0;
+          // todas las veces que aparece ("la receta la receta" → "the prescription the prescription")
+          out = out.replace(re, (m) => (m[0] === m[0].toUpperCase() && m[0] !== m[0].toLowerCase() ? c.want.charAt(0).toUpperCase() + c.want.slice(1) : c.want));
+          applied.push(c); break;
         }
       }
     }
@@ -216,7 +219,11 @@
     return from === "en" ? fixArticles(out, changed) : fixEnArticles(out, changed);
   }
   /** Conserva la mayúscula inicial de lo que se reemplaza ("Estás listo" → "Ya está todo listo"). */
-  const keepCase = (m, want) => (m[0] !== m[0].toLowerCase() && !/^[A-Z]{2,}/.test(want) ? want.charAt(0).toUpperCase() + want.slice(1) : want);
+  // una sigla ("UTI") a mitad de oración no hace mayúscula la traducción ("una infección urinaria", no "una Infección")
+  const keepCase = (m, want, off, str) => {
+    if (/^[A-Z]{2,}s?$/.test(m) && typeof off === "number" && !/(^|[.!?¿¡]\s*)$/.test(String(str).slice(0, off))) return want;
+    return m[0] !== m[0].toLowerCase() && !/^[A-Z]{2,}/.test(want) ? want.charAt(0).toUpperCase() + want.slice(1) : want;
+  };
   async function enforceMyTerms(src, out, from) {
     const cands = prefCandidates(from);
     if (!cands.length || !out) return out;
@@ -233,12 +240,12 @@
       let fixed = false;
       for (const w of [mt].concat(c.mal || []).filter((x) => x && x.length > 1)) {
         const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "iu");
-        if (re.test(out)) { out = out.replace(re, (m) => keepCase(m, want)); fixed = true; break; }
+        if (re.test(out)) { out = out.replace(re, (m, off, str) => keepCase(m, want, off, str)); fixed = true; break; }
       }
       if (fixed) continue;
       // los traductores suelen dejar acrónimos y nombres sin traducir: si el término aparece tal cual, se cambia
       const same = new RegExp(`(?<![\\p{L}])${reEsc(srcTerm).replace(/\s+/g, "[\\s.]*")}(?![\\p{L}])`, "iu");
-      if (same.test(out)) out = out.replace(same, (m) => keepCase(m, want));
+      if (same.test(out)) out = out.replace(same, (m, off, str) => keepCase(m, want, off, str));
     }
     // concordancia solo para los términos de esta frase (no para palabras sueltas como "alta" en "un poco alta")
     return from === "en" ? fixArticles(out, hit) : fixEnArticles(out, hit);
@@ -566,6 +573,7 @@
     if (from === "en") {
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
+      out = out.replace(/\b([Ss])e le arde\b/g, (m, s) => (s === "S" ? "Le" : "le") + " arde");
       // concordancia: "mis piernas se sienten entumecidos" → "entumecidas" (sustantivos femeninos del cuerpo)
       out = out.replace(/\b((?:las|mis|sus|ambas)\s+(?:piernas|manos|rodillas|caderas|muñecas|pantorrillas|rodillas|uñas|encías))(\s+(?:se\s+)?(?:sienten|están|estan|quedan|se ponen|parecen)\s+(?:muy\s+|tan\s+|un poco\s+)?)([a-záéíóúñ]+)os\b/giu, (m, n, mid, adj) => n + mid + adj + "as");
       // pregunta sin "¿" de apertura: se agrega al inicio de esa oración
@@ -936,6 +944,9 @@
   const ABBR = /^(dr|mr|mrs|ms|sr|sra|st|no|a\.m|p\.m|u\.s|etc|vs|apt)\.$/i;
   const SHORT_SENT = /^(okay|ok|alright|all right|yes|yeah|no|nope|sure|great|good|perfect|thanks|thank you|hmm+|oh|well|say a+h+)[.!]$/i;   // solo inglés: en español, "Está bien." pegado a la siguiente pregunta ayuda al traductor
   function splitSentences(t) {
+    // el reconocimiento a veces no pone el punto antes de "So …" / "And then …" ("…or to lower So see how…"): el
+    // traductor juntaba las dos oraciones y perdía una. Se separan solo con esas palabras, en mayúscula, tras una letra.
+    t = String(t).replace(/(\p{Ll})\s+(?=(?:So|And then|But then|Okay|Alright|All right)\s)/gu, "$1. ");
     const out = []; let cur = "";
     const ch = [...t];
     for (let i = 0; i < ch.length; i++) {
@@ -944,7 +955,7 @@
         const next = ch[i + 2] || "";
         const word = cur.trim().split(/\s+/).pop();
         // oraciones cortas como "Okay." o "Say ah." también van aparte: pegadas a la siguiente, el traductor las omitía
-        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= 3 || SHORT_SENT.test(cur.trim()) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
+        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= 2 || SHORT_SENT.test(cur.trim()) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
       }
     }
     if (cur.trim()) out.push(cur.trim());
@@ -1049,6 +1060,7 @@
       .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");
+    text = text.replace(/\b(table|tea)\s+spoons?\b/gi, (m) => m.replace(/\s+/, ""));
     // "Say, ah." → "Say ah." (así se reconoce la frase hecha al traducir: "Diga «ah»")
     text = text.replace(/\b(say),?\s+(a+h+)\b/gi, "$1 $2");
     return text.replace(/\baccessors?\b/gi, (m) => (m.endsWith("s") ? "assessors" : "assessor"));

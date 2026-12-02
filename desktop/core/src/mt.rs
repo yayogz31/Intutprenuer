@@ -126,10 +126,10 @@ impl Mt {
             return Ok(String::new()); // en vivo no compite con el reconocimiento
         }
         let tw = Instant::now();
-        // espera máxima al motor rápido por frase: 0.8 s (antes 3 s). Con habla continua el motor rápido casi nunca
+        // espera máxima al motor rápido por frase, en total (antes y durante la traducción): 0.5 s (antes 3 s). Con habla continua el motor rápido casi nunca
         // está libre y el traductor esperaba ~0.7 s por frase (diagnóstico del usuario, 0.3.7); desde 0.3.4 el
         // traductor ya va optimizado y los dos pueden trabajar a la vez (4 + 2 de 8 hilos)
-        let max_wait = Duration::from_millis(800);
+        let max_wait = Duration::from_millis(500);
         while asr() && tw.elapsed() < max_wait {
             std::thread::sleep(Duration::from_millis(10));
         }
@@ -161,7 +161,7 @@ impl Mt {
                 // se pausa entre palabras mientras el reconocimiento trabaja (hasta 3 s por frase en total)
                 let mut yield_asr = |_s: ct2rs::GenerationStepResult| -> anyhow::Result<()> {
                     let t = Instant::now();
-                    while asr() && paused + t.elapsed() < max_wait {
+                    while asr() && (t0 - tw) + paused + t.elapsed() < max_wait {
                         std::thread::sleep(Duration::from_millis(10));
                     }
                     paused += t.elapsed();
@@ -217,7 +217,45 @@ pub fn split_sentences(t: &str) -> Vec<String> {
 }
 
 /// "$ 249.99" → "$249.99"; espacios antes de signos.
+/// El modelo inglés → español no tiene la letra "ü" y escribe "⁇" (desconocido): "ung ⁇ ento", "biling ⁇ e".
+/// Entre dos letras es la "ü" (ungüento, bilingüe, pingüino, vergüenza); suelto (sin letra al lado), se quita.
+fn fix_unknown(s: &str) -> String {
+    let c: Vec<char> = s.chars().collect();
+    let mut out = String::with_capacity(s.len());
+    let mut i = 0;
+    while i < c.len() {
+        if c[i] == '⁇' {
+            let prev_letter = out.trim_end_matches(' ').chars().last().map(|x| x.is_alphabetic()).unwrap_or(false);
+            let mut j = i + 1;
+            while j < c.len() && c[j] == ' ' {
+                j += 1;
+            }
+            let next_letter = c.get(j).map(|x| x.is_alphabetic()).unwrap_or(false);
+            if prev_letter && next_letter {
+                while out.ends_with(' ') {
+                    out.pop();
+                }
+                out.push('ü');
+                i = j;
+                continue;
+            }
+            while out.ends_with(' ') {
+                out.pop();
+            }
+            if j < c.len() && !out.is_empty() {
+                out.push(' ');
+            }
+            i = j;
+            continue;
+        }
+        out.push(c[i]);
+        i += 1;
+    }
+    out
+}
+
 fn tidy(s: &str) -> String {
+    let s = &fix_unknown(s);
     let mut out = String::with_capacity(s.len());
     let chars: Vec<char> = s.chars().collect();
     let mut i = 0;
@@ -250,5 +288,7 @@ mod tests {
     #[test]
     fn limpia() {
         assert_eq!(tidy("Su copago es de $ 25 ."), "Su copago es de $25.");
+        assert_eq!(tidy("¿Cómo dirías el ung ⁇ ento?"), "¿Cómo dirías el ungüento?");
+        assert_eq!(tidy("Es biling ⁇ e."), "Es bilingüe.");
     }
 }

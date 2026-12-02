@@ -723,7 +723,7 @@ window.KEYWORDS = {
     "recluso", "inmate", "notario", "notary", "juicio", "trial", "evidencia", "evidence", "jurado", "jury",
     "fiscal", "prosecutor", "visa", "residencia", "green card", "deportacion", "deportation", "warrant",
     "apelacion", "appeal", "custodia", "custody", "demanda", "lawsuit", "audiencia", "hearing", "cargos", "charges",
-    "oficial", "officer", "celda", "cell", "sentencia", "sentence"
+    "oficial", "officer", "celda", "cell", "sentencia"
   ],
   bancario: [
     "banco", "bank", "tarjeta", "card", "pago", "payment", "pagar", "dinero", "money",

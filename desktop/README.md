@@ -76,6 +76,21 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.9 (tras tu prueba con 0.3.8)
+
+- **Traducción más rápida:** la espera del traductor al motor rápido tiene un límite total de 0.5 s por frase
+  (en tu prueba esperaba ~0.5 s en promedio y a veces más).
+- **"ungüento", "bilingüe", "pingüino":** el traductor inglés → español no tiene la letra "ü" y escribía "ung ⁇ ento";
+  ahora se escribe bien.
+- **Traducciones de tu prueba:** ¿Le arde al orinar? (no "¿Se le arde…?"), teaspoon → *cucharadita*,
+  tablespoon → *cucharada*, acetaminophen → *acetaminofén*, routes of administration → *vías de administración*,
+  quiz you → *hacerle preguntas* (no "interrogar"), Notice I didn't say → *Fíjese que no dije*, topical → *tópico*,
+  "el medicamento" → *the medication* (no "the medicinal product"), "la receta la receta" → *the prescription* las dos
+  veces, "una infección urinaria" en minúscula a mitad de oración, *diría* (usted).
+- **Oraciones que se perdían al traducir:** una oración corta ("Medication forms.") o una que empieza con "So…"
+  sin punto antes ya se traducen aparte y no se pierden.
+- **Temas:** "sentence" (oración) ya no marca la fila como **Legal**.
+
 ## Novedades de 0.3.8 (tras tu prueba con 0.3.7)
 
 - **Traducción con habla continua:** el traductor le cede el paso al motor rápido como máximo 0.8 s por frase
@@ -255,7 +270,8 @@ Desde **Configuración de Windows → Aplicaciones → Inturpreneur → Desinsta
 Pruebas en Linux (CPU):
 
 ```bash
-cargo build --release -p inturp-core --example run_wav -p inturp-bridge
+cargo build --release -p inturp-core --example run_wav
+cargo build --release -p inturp-bridge
 INTURP_HOME=<carpeta con models/> ./target/release/examples/run_wav tests/audio/en_seguros.wav auto > salida.jsonl
 node tests/evaluar.mjs en_seguros salida.jsonl
 node tests/e2e.cjs en_seguros

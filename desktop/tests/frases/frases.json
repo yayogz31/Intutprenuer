@@ -2210,6 +2210,195 @@
    "no_debe": [
     "cold"
    ]
+  },
+  {
+   "id": "cl7-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "Does it burn when you pee?",
+   "debe": [
+    "le arde al orinar"
+   ],
+   "no_debe": [
+    "se le arde",
+    "se quema"
+   ]
+  },
+  {
+   "id": "cl7-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "That often represents a UTI.",
+   "debe": [
+    "una infeccion urinaria"
+   ]
+  },
+  {
+   "id": "cl7-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "First, let's go over some topical forms. How would you say the ointment?",
+   "debe": [
+    "ungüento"
+   ],
+   "no_debe": [
+    "⁇"
+   ]
+  },
+  {
+   "id": "cl7-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "How about the teaspoon? It sounds similar to tablespoon.",
+   "debe": [
+    "cucharadita",
+    "cucharada"
+   ],
+   "no_debe": [
+    "cucharilla"
+   ]
+  },
+  {
+   "id": "cl7-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "You can give him a teaspoon of acetaminophen every four to six hours.",
+   "debe": [
+    "acetaminofen"
+   ],
+   "no_debe": [
+    "paracetamol"
+   ]
+  },
+  {
+   "id": "cl7-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "All right, so routes of administration. How about by mouth?",
+   "debe": [
+    "vias de administracion"
+   ],
+   "no_debe": [
+    "rutas"
+   ]
+  },
+  {
+   "id": "cl7-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "Eventually I'll quiz you by giving you some examples in English.",
+   "debe": [
+    "preguntas"
+   ],
+   "no_debe": [
+    "interrog"
+   ]
+  },
+  {
+   "id": "cl7-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "Quick pronunciation tip. Notice I didn't say costado.",
+   "debe": [
+    "fijese"
+   ],
+   "no_debe": [
+    "note que"
+   ]
+  },
+  {
+   "id": "cl7-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "And ideally you would say it out loud each time.",
+   "debe": [
+    "dijera|diria"
+   ],
+   "no_debe": [
+    "dirias"
+   ]
+  },
+  {
+   "id": "cl7-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "Or to lower the fever So see how we're building out that whole sentence? It's like a full instruction.",
+   "debe": [
+    "oracion|frase",
+    "instruccion"
+   ]
+  },
+  {
+   "id": "cl7-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor reviewed your medication instructions."
+   ],
+   "texto": "First, let's go over some forms of medications. Medication forms. All right.",
+   "debe": [
+    "formas de medicamentos|formas de medicación|formas de medicacion"
+   ]
+  },
+  {
+   "id": "cl7-12",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "El doctor me dio la receta para la infección."
+   ],
+   "texto": "la receta la receta",
+   "debe": [
+    "prescription prescription|prescription. prescription|prescription the prescription"
+   ],
+   "no_debe": [
+    "recipe"
+   ]
+  },
+  {
+   "id": "cl7-13",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "El doctor me dio la receta para la infección."
+   ],
+   "texto": "el medicamento el medicamento",
+   "debe": [
+    "medication"
+   ],
+   "no_debe": [
+    "medicinal product"
+   ]
   }
  ]
 }
