@@ -87,6 +87,22 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   const hr = await page.evaluate(() => [window.__inturp.fixHours("The conference is at 3.15 in the afternoon."), window.__inturp.fixHours("It costs 3.15 dollars.")]);
   check("\"3.15 in the afternoon\" → \"3:15\"; \"3.15 dollars\" no cambia", hr[0] === "The conference is at 3:15 in the afternoon." && hr[1] === "It costs 3.15 dollars.", hr);
 
+  // 7) número repetido por Whisper ("5 5 Oh, I'm sorry", reporte del usuario: el narrador lo dice UNA vez) y
+  //    "six" en minúscula después de una pregunta (otro turno)
+  const cr = await page.evaluate(() => [
+    window.__inturp.collapseRepeatNum("5 5 Oh, I'm sorry to hear that.", "5 Oh, I'm sorry to hear that."),
+    window.__inturp.collapseRepeatNum("3 3", "3"),
+    window.__inturp.collapseRepeatNum("My zip code is 3 3 1 0 1.", "My zip code is 33101."),
+  ]);
+  check("\"5 5 Oh, I'm sorry\" → \"5 Oh, I'm sorry\"; \"3 3\" → \"3\"", cr[0] === "5 Oh, I'm sorry to hear that." && cr[1] === "3", cr);
+  check("Dígitos dictados \"3 3 1 0 1\" no se tocan", cr[2] === "My zip code is 3 3 1 0 1.", cr[2]);
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Has he had any other symptoms besides the sore throat?", "en", { group: 1 });
+  await sleep(1500);
+  await say("six", "en", { group: 2 });
+  r = await rows();
+  check("\"six\" después de una pregunta va en su propia fila", r.length === 2 && !/throat\? six/i.test(r[0].text), r);
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;

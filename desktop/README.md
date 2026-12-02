@@ -76,6 +76,14 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.10 (números repetidos)
+
+- **"3 3", "5 5 Oh, I'm sorry…":** verificaste que el narrador dice el número una sola vez. Era el motor preciso:
+  al volver a escuchar un número corto dicho solo, Whisper a veces lo repite. Ahora, si la corrección trae un número
+  repetido al inicio de una oración que antes no estaba repetido, se deja uno. Los números dictados por dígitos
+  ("3 3 1 0 1") nunca se tocan.
+- **"…sore throat? six":** después de una pregunta, una palabra suelta en minúscula ya no se pega a esa fila.
+
 ## Novedades de 0.3.9 (tras tu prueba con 0.3.8)
 
 - **Traducción más rápida:** la espera del traductor al motor rápido tiene un límite total de 0.5 s por frase

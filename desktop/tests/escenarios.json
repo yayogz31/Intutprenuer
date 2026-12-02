@@ -247,5 +247,83 @@
     "pause": 0.9
    }
   ]
+ },
+ "numeros_narrador": {
+  "phone": false,
+  "digits": "345678",
+  "parts": [
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Three.",
+    "ref": "3.",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Since when has he been having this sore throat?",
+    "ref": "Since when has he been having this sore throat?",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Four.",
+    "ref": "4.",
+    "pause": 1.4
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Creo que empezó hace tres o cuatro días.",
+    "ref": "Creo que empezó hace tres o cuatro días.",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Five.",
+    "ref": "5.",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Has he had any other symptoms besides the sore throat?",
+    "ref": "Has he had any other symptoms besides the sore throat?",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Six.",
+    "ref": "6.",
+    "pause": 1.4
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "¿Cómo que, doctor?",
+    "ref": "¿Cómo que, doctor?",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Seven.",
+    "ref": "7.",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Like a fever, cough, or a runny nose?",
+    "ref": "Like a fever, cough, or a runny nose?",
+    "pause": 1.4
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Eight.",
+    "ref": "8.",
+    "pause": 1.4
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Creo que sí tiene un poquito de fiebre.",
+    "ref": "Creo que sí tiene un poquito de fiebre.",
+    "pause": 1.2
+   }
+  ]
  }
 }

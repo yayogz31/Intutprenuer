@@ -782,6 +782,16 @@
     }
     return text;
   }
+  /** Whisper repite a veces un número corto dicho solo ("Five." → "5 5 Oh, I'm sorry", "3 3"): el narrador lo dijo
+   *  UNA vez (verificado por el usuario). Si el texto nuevo tiene un número repetido seguido de otra palabra o del
+   *  final, y el texto anterior no lo tenía repetido, se deja uno. Nunca se toca un número dictado por dígitos
+   *  ("3 3 1 0 1": después viene otro dígito) ni una repetición que ya estaba en el texto anterior. */
+  function collapseRepeatNum(text, prev) {
+    return String(text).replace(/(^|[.!?]\s+)(\d+)([.,]?)\s+\2([.,]?)(?=\s+\D|\s*$)/g, (m, pre, n, p1, p2, off) => {
+      const twice = new RegExp(`(^|\\D)${n}[.,]?\\s+${n}(?!\\d)`).test(String(prev || ""));
+      return twice ? m : pre + n + (p2 || p1);
+    });
+  }
   function lev(a, b) {
     const m = a.length, n = b.length; if (Math.abs(m - n) > 2) return 3;
     const d = Array.from({ length: m + 1 }, (_, i) => [i]);
@@ -803,7 +813,7 @@
     // el modelo preciso a veces repite al inicio el final de la parte anterior ("19" + "19 At his age")
     const pi = row._parts.indexOf(part);
     const before = pi > 0 ? row._parts[pi - 1].text : (row.previousElementSibling && row.previousElementSibling._text) || "";
-    text = dropOverlap(before, text, part.text);
+    text = collapseRepeatNum(dropOverlap(before, text, part.text), part.text);
     if (text.trim() === part.text.trim()) return;
     // solo acentos, comas o mayúsculas ("credito" → "crédito"): siempre seguro
     const sameWords = words(text).join(" ") === words(part.text).join(" ");
@@ -841,7 +851,7 @@
     row.classList.remove("refining", "langcheck");
     if (!text || lang !== row._lang) return;
     text = fixHours(contextFixes(applyFixes(text), lang));
-    text = dropOverlap((row.previousElementSibling && row.previousElementSibling._text) || "", text, row._text);
+    text = collapseRepeatNum(dropOverlap((row.previousElementSibling && row.previousElementSibling._text) || "", text, row._text), row._text);
     if (words(text).join(" ") === words(row._text).join(" ")) return;
     const vw = row._parts.flatMap((p) => p.vwords || []);
     if (!safeRefinement({ text: row._text, vwords: vw.length ? vw : null }, text)) return;
@@ -1122,7 +1132,8 @@
     // aunque la pausa haya sido larga ("…the DTaP, IPV," + "MMR and chickenpox vaccines.")
     const openEnd = !!last && /(,|;|:|\b(and|or|but|the|a|an|of|to|with|for|your|his|her|y|o|pero|de|del|el|la|los|las|que|con|para|su|sus|mi))\s*$/i.test((last._text || "").trim());
     const lowerStart = /^[a-záéíóúñ]/.test(text) && lang === "en";
-    const contin = !!last && (openEnd || lowerStart) && now - last._t < CONT_MS;
+    // (después de una pregunta, lo que sigue en minúscula es otro turno: "…sore throat?" + "six" no se une)
+    const contin = !!last && (openEnd || (lowerStart && !(prevPart && prevPart.question))) && now - last._t < CONT_MS;
     const merge = !opts.replace && last && last._parts && !last.classList.contains("unclear") && last._lang === lang
       && (sameGroup || contin) && last._parts.length < 8 && !(prevPart && prevPart.question && !contin) && (!newTurn || contin);
     // el punto se quita solo si lo que sigue continúa la oración (un número dictado en partes o minúscula);
@@ -2052,5 +2063,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, splitSentences, fixPronouns, fixHours, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, splitSentences, fixPronouns, fixHours, wipe: () => { stop(true); wipe(); } };
 })();

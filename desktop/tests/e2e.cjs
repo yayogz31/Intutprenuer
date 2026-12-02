@@ -50,6 +50,7 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
   await page.waitForFunction(() => [...document.querySelectorAll("#transcript .trow:not(.interim)")].every((r) => { const x = r.querySelector(".cell.xl"); return !x || (x.textContent.trim() && !x.classList.contains("pending")); }), null, { timeout: 20000 }).catch(() => {});
   console.log(`  (cola de traducción vacía ${Date.now() - tq} ms después de terminar las correcciones)`);
   const rows = await page.$$eval("#transcript .trow:not(.interim)", (rs) => rs.map((r) => ({ lang: r.querySelector(".lang") && r.querySelector(".lang").textContent, orig: (r.querySelector(".cell.orig") || r.querySelector(".unclear-text") || {}).textContent, xl: (r.querySelector(".cell.xl") || {}).textContent, refined: !!r.querySelector(".cell.orig.refined") })));
+  if (process.env.INTURP_ROWS) rows.forEach((r) => console.log(`ROW ${r.lang}: ${r.orig}`));
   results.rows = rows;
   check("filas en la transcripción", rows.length > 0, rows.length);
   check("todas las filas traducidas", rows.length && rows.every((r) => r.xl && r.xl.trim().length > 0), rows.map((r) => r.xl).join(" | "));
