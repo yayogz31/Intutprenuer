@@ -433,6 +433,7 @@
 
   // ───────────────── Estado de la sesión (solo memoria) ─────────────────
   let session = null;
+  let callSeq = 1;   // cambia con cada End (ver translate)
   const freshSession = () => ({
     acc: { medico: 0, legal: 0, bancario: 0, seguros: 0, escolar: 0 },
     termsSeen: new Map(),   // entrada → contador
@@ -566,9 +567,9 @@
   /** Traducción con tus términos preferidos: antes de traducir, cada término se cambia por una marca (ZX1, ZX2…)
    *  que el traductor deja intacta; después la marca se reemplaza por tu traducción. Si se perdiera una marca,
    *  se traduce normal y se corrige con el método anterior. */
-  // call: la traducción nació durante la llamada (se recuerda aunque termine a la mitad: después de End el núcleo la
-  // descarta y no vuelve a cargar el traductor)
-  async function translate(text, from, quick, call = !!session) {
+  // call: número de la llamada en que nació la traducción (0 = fuera de una llamada). Si esa llamada ya terminó (End),
+  // los pedazos que falten no se piden al núcleo: así no vuelve a cargar el traductor y la memoria baja al instante.
+  async function translate(text, from, quick, call = session ? callSeq : 0) {
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
     let out = await applyTopic(text, out0, from, call);
@@ -622,8 +623,10 @@
   }
 
   async function mtCall(text, from, quick, call) {
-    // call: frase de la llamada (el núcleo la descarta si ya se presionó End)
-    try { return await window.Native.invoke("translate", { text, from, quick: !!quick, call: call === undefined ? !!session : !!call }); } catch { return null; }
+    if (call === undefined) call = session ? callSeq : 0;
+    if (call && call !== callSeq) return null;   // su llamada ya terminó
+    // call: frase de la llamada (el núcleo la descarta si se presiona End mientras espera)
+    try { return await window.Native.invoke("translate", { text, from, quick: !!quick, call: !!call }); } catch { return null; }
   }
   /** Números: el traductor nunca puede perder, cambiar ni inventar cifras. Se comparan los dígitos de la frase
    *  original y de la traducción; si no coinciden, se traduce otra vez con cada número protegido por una marca
@@ -1602,7 +1605,7 @@
   function wipe() {
     $("ctxStrip").innerHTML = ""; $("prio").hidden = true;
     pinned = true; unseenRows = 0; updateJump();
-    session = null; t0 = 0; pausedMs = 0;
+    session = null; t0 = 0; pausedMs = 0; callSeq++;
     $("transcript").innerHTML = `<p class="empty">Call ended. All content was erased.</p>`;
     clearInterim();
     aiJobs.clear(); hintsKey = ""; trCache.clear(); trJobs.clear(); trGen++; trBusy = false;

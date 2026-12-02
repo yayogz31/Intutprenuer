@@ -482,11 +482,6 @@ impl Engine {
     /// cargar el traductor (las que quedaban en cola no deben seguir trabajando ni volver a ocupar memoria).
     /// Las que se piden después de End (buscador del glosario, "Test without audio") se traducen normal.
     pub fn translate(&self, text: &str, from: &str, quick: bool, in_call: bool) -> Result<String, String> {
-        // pedazo de una traducción de la llamada que llega después de End: se descarta sin cargar el traductor
-        // (antes lo volvía a cargar durante 60 s y la memoria no bajaba)
-        if in_call && self.sh.ended.load(Ordering::SeqCst) {
-            return Ok(String::new());
-        }
         let epoch = self.end_epoch.load(Ordering::SeqCst);
         let ee = self.end_epoch.clone();
         let wanted = move || !in_call || ee.load(Ordering::SeqCst) == epoch;
