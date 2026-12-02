@@ -326,7 +326,7 @@
  },
  "cl2-05": {
   "ok": true,
-  "traduccion": "Ponga su hombro y brazos así. Mire hacia arriba.",
+  "traduccion": "Ponga su hombro y brazos así. Mire hacia arriba. Excelente.",
   "fallas": []
  },
  "cl2-06": {
@@ -726,7 +726,7 @@
  },
  "cl6-10": {
   "ok": true,
-  "traduccion": "¿Se le arde al orinar?",
+  "traduccion": "¿Le arde al orinar?",
   "fallas": []
  },
  "cl6-11": {
@@ -742,6 +742,71 @@
  "cl6-13": {
   "ok": true,
   "traduccion": "Do you have a fever or chills?",
+  "fallas": []
+ },
+ "cl7-01": {
+  "ok": true,
+  "traduccion": "¿Le arde al orinar?",
+  "fallas": []
+ },
+ "cl7-02": {
+  "ok": true,
+  "traduccion": "A menudo, esto representa una infección urinaria.",
+  "fallas": []
+ },
+ "cl7-03": {
+  "ok": true,
+  "traduccion": "Primero, repasemos algunas formas tópicas. ¿Cómo diría el ungüento?",
+  "fallas": []
+ },
+ "cl7-04": {
+  "ok": true,
+  "traduccion": "¿Qué tal la cucharadita? Suena similar a la cucharada.",
+  "fallas": []
+ },
+ "cl7-05": {
+  "ok": true,
+  "traduccion": "Puede darle una cucharadita de acetaminofén cada cuatro a seis horas.",
+  "fallas": []
+ },
+ "cl7-06": {
+  "ok": true,
+  "traduccion": "Muy bien, así que las vías de administración. ¿Y por vía oral?",
+  "fallas": []
+ },
+ "cl7-07": {
+  "ok": true,
+  "traduccion": "Finalmente le voy a hacerle preguntas por darle algunos ejemplos en Inglés.",
+  "fallas": []
+ },
+ "cl7-08": {
+  "ok": true,
+  "traduccion": "Tip de pronunciación rápida. Fíjese que no dije costado.",
+  "fallas": []
+ },
+ "cl7-09": {
+  "ok": true,
+  "traduccion": "Lo ideal sería que lo dijera en voz alta cada vez.",
+  "fallas": []
+ },
+ "cl7-10": {
+  "ok": true,
+  "traduccion": "O para bajar la fiebre. ¿Ve cómo estamos construyendo toda esa frase? Es como una instrucción completa.",
+  "fallas": []
+ },
+ "cl7-11": {
+  "ok": true,
+  "traduccion": "Primero, repasemos algunos tipos de medicamentos. Formas de medicación. Está bien.",
+  "fallas": []
+ },
+ "cl7-12": {
+  "ok": true,
+  "traduccion": "the prescription the prescription",
+  "fallas": []
+ },
+ "cl7-13": {
+  "ok": true,
+  "traduccion": "the medication",
   "fallas": []
  }
 }

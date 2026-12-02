@@ -340,11 +340,9 @@
   "fallas": []
  },
  "cl2-08": {
-  "ok": false,
-  "traduccion": "It's okay. What if I can eat everything?",
-  "fallas": [
-   "no debe \"what if\""
-  ]
+  "ok": true,
+  "traduccion": "All right. And I can eat everything?",
+  "fallas": []
  },
  "cl2-09": {
   "ok": true,
