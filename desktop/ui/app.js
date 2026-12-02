@@ -120,10 +120,10 @@
   const mtCache = new Map();
   /** Traducción de cada oración de la llamada (solo memoria; se borra con End). Ver fillTranslation. */
   const trCache = new Map();
-  function mtRendering(term, from) {
+  function mtRendering(term, from, call) {
     const k = from + ":" + term;
     // modo normal (no "en vivo"): una traducción en vivo se puede interrumpir y aquí el resultado se guarda
-    if (!mtCache.has(k)) mtCache.set(k, translateRaw(term, from, false).then((t) => { const r = (t || "").replace(/[.!?¡¿"]/g, "").trim(); if (!r) mtCache.delete(k); return r; }).catch(() => { mtCache.delete(k); return ""; }));
+    if (!mtCache.has(k)) mtCache.set(k, translateRaw(term, from, false, call).then((t) => { const r = (t || "").replace(/[.!?¡¿"]/g, "").trim(); if (!r) mtCache.delete(k); return r; }).catch(() => { mtCache.delete(k); return ""; }));
     return mtCache.get(k);
   }
   /** Traducciones que se deben respetar: tus términos (Vocabulary), las integradas y los términos de varias
@@ -191,14 +191,14 @@
   const ctxOk = (c, text) => !c.ctx || c.ctx.test(strip(text));
   /** Desambiguación según el tema, después de traducir: la frase se traduce completa y luego se cambia solo la
    *  palabra con el significado equivocado ("política" → "póliza"), con su artículo. */
-  async function applyTopic(src, out, from) {
+  async function applyTopic(src, out, from, call) {
     const applied = [];
     for (const c of prefCandidates(from)) {
       if (c.src !== "topic" || !ctxOk(c, src) || !looseRe(c.v).test(src)) continue;
       // "insurance" no toca lo que ya resolvió "insurance company" (se procesan de más largo a más corto)
       if (applied.some((a) => looseRe(c.v).test(a.v))) continue;
       const wrong = (c.mal || []).slice();
-      const mt = await mtRendering(c.v, from);
+      const mt = await mtRendering(c.v, from, call);
       if (mt && mt.length > 1 && strip(mt) !== strip(c.want)) wrong.push(mt);
       wrong.push(c.v);   // término sin traducir
       // ya está bien (y cubre los términos más cortos), salvo que además quede una forma equivocada ("the prescription the recipe")
@@ -224,7 +224,7 @@
     if (/^[A-Z]{2,}s?$/.test(m) && typeof off === "number" && !/(^|[.!?¿¡]\s*)$/.test(String(str).slice(0, off))) return want;
     return m[0] !== m[0].toLowerCase() && !/^[A-Z]{2,}/.test(want) ? want.charAt(0).toUpperCase() + want.slice(1) : want;
   };
-  async function enforceMyTerms(src, out, from) {
+  async function enforceMyTerms(src, out, from, call) {
     const cands = prefCandidates(from);
     if (!cands.length || !out) return out;
     const n = strip(src);
@@ -236,7 +236,7 @@
       done.add(strip(c.want)); used.push(c.v); hit.push(c);
       const srcTerm = c.v, want = c.want;
       if (strip(out).includes(strip(want))) continue;
-      const mt = await mtRendering(srcTerm, from);
+      const mt = await mtRendering(srcTerm, from, call);
       let fixed = false;
       for (const w of [mt].concat(c.mal || []).filter((x) => x && x.length > 1)) {
         const re = new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "iu");
@@ -566,10 +566,12 @@
   /** Traducción con tus términos preferidos: antes de traducir, cada término se cambia por una marca (ZX1, ZX2…)
    *  que el traductor deja intacta; después la marca se reemplaza por tu traducción. Si se perdiera una marca,
    *  se traduce normal y se corrige con el método anterior. */
-  async function translate(text, from, quick) {
-    const out0 = await translateBase(text, from, quick);
+  // call: la traducción nació durante la llamada (se recuerda aunque termine a la mitad: después de End el núcleo la
+  // descarta y no vuelve a cargar el traductor)
+  async function translate(text, from, quick, call = !!session) {
+    const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
-    let out = await applyTopic(text, out0, from);
+    let out = await applyTopic(text, out0, from, call);
     if (from === "en") {
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
@@ -584,7 +586,7 @@
     }
     return out;
   }
-  async function translateBase(text, from, quick) {
+  async function translateBase(text, from, quick, call) {
     if (!cfg.translate || !text) return null;
     // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
     const terms = []; let scan = text;
@@ -595,10 +597,10 @@
     }
     // inglés dentro de una frase en español ("el adjuster dijo"): ya está en el idioma de destino y se conserva
     const mixed = from === "es" ? mixedWords(text, from) : [];
-    let out = await translateRaw(text, from, quick);
+    let out = await translateRaw(text, from, quick, call);
     if (!out) return out;
     // 1) la frase se traduce completa y solo se cambia la palabra (así se conserva la gramática del traductor)
-    out = await enforceMyTerms(text, out, from);
+    out = await enforceMyTerms(text, out, from, call);
     const has = (w) => looseRe(w).test(out);
     const missing = terms.filter((c) => !has(c.want));
     const lost = mixed.filter((w) => !has(w));
@@ -610,18 +612,18 @@
       const tok = "ZX" + (holders.length + 1);
       src = src.replace(new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu"), tok); holders.push({ tok, want: w });
     }
-    let out2 = await translateRaw(src, from, quick);
+    let out2 = await translateRaw(src, from, quick, call);
     if (!out2 || !holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out2))) return out;
     for (const h of holders) out2 = out2.replace(new RegExp(`\\b${h.tok}\\b`, "gi"), h.want);
     out2 = from === "es" ? fixEnArticles(out2, holders) : fixArticles(out2, holders);
     // esta traducción es nueva: se vuelven a aplicar los cambios de palabra del paso 1 ("ajustador" → "perito de seguros")
-    out2 = await enforceMyTerms(text, out2.charAt(0).toUpperCase() + out2.slice(1), from);
+    out2 = await enforceMyTerms(text, out2.charAt(0).toUpperCase() + out2.slice(1), from, call);
     return out2;
   }
 
-  async function mtCall(text, from, quick) {
-    // call: frase de la llamada en curso (el núcleo la descarta si ya se presionó End)
-    try { return await window.Native.invoke("translate", { text, from, quick: !!quick, call: !!session }); } catch { return null; }
+  async function mtCall(text, from, quick, call) {
+    // call: frase de la llamada (el núcleo la descarta si ya se presionó End)
+    try { return await window.Native.invoke("translate", { text, from, quick: !!quick, call: call === undefined ? !!session : !!call }); } catch { return null; }
   }
   /** Números: el traductor nunca puede perder, cambiar ni inventar cifras. Se comparan los dígitos de la frase
    *  original y de la traducción; si no coinciden, se traduce otra vez con cada número protegido por una marca
@@ -662,13 +664,13 @@
     // "qué cree que este causando" → "esté" (subjuntivo después de "cree que")
     return t.replace(/(qué\s+(?:cree|creen|piensa|piensan)\s+que\s+)este(\s+[\p{L}]+ndo)/giu, "$1esté$2");
   }
-  async function translateRaw(text, from, quick) {
+  async function translateRaw(text, from, quick, call) {
     const src = from === "en" ? spokenHundreds(text) : darSolo(text);
-    const out = await mtCall(src, from, quick);
+    const out = await mtCall(src, from, quick, call);
     if (!out || sameNumbers(src, out)) return out;
     const nums = [];
     const masked = src.replace(NUM_TOKEN, (m) => { nums.push(m); return "NUM" + nums.length; });
-    const out2 = await mtCall(masked, from, quick);
+    const out2 = await mtCall(masked, from, quick, call);
     if (out2 && nums.every((_, i) => new RegExp(`\\bNUM${i + 1}\\b`).test(out2))) {
       return out2.replace(/\bNUM(\d+)\b/g, (m, k) => nums[+k - 1] || m).replace(/\$\s+(?=\d)/g, "$");
     }
@@ -943,7 +945,7 @@
   // corrige una palabra, solo se traduce la oración nueva o cambiada, no toda la fila otra vez.
   const ABBR = /^(dr|mr|mrs|ms|sr|sra|st|no|a\.m|p\.m|u\.s|etc|vs|apt)\.$/i;
   const SHORT_SENT = /^(okay|ok|alright|all right|yes|yeah|no|nope|sure|great|good|perfect|thanks|thank you|hmm+|oh|well|say a+h+)[.!]$/i;   // solo inglés: en español, "Está bien." pegado a la siguiente pregunta ayuda al traductor
-  function splitSentences(t) {
+  function splitSentences(t, lang) {
     // el reconocimiento a veces no pone el punto antes de "So …" / "And then …" ("…or to lower So see how…"): el
     // traductor juntaba las dos oraciones y perdía una. Se separan solo con esas palabras, en mayúscula, tras una letra.
     t = String(t).replace(/(\p{Ll})\s+(?=(?:So|And then|But then|Okay|Alright|All right)\s)/gu, "$1. ");
@@ -955,7 +957,7 @@
         const next = ch[i + 2] || "";
         const word = cur.trim().split(/\s+/).pop();
         // oraciones cortas como "Okay." o "Say ah." también van aparte: pegadas a la siguiente, el traductor las omitía
-        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= 2 || SHORT_SENT.test(cur.trim()) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
+        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= (lang === "es" ? 3 : 2) || SHORT_SENT.test(cur.trim()) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
       }
     }
     if (cur.trim()) out.push(cur.trim());
@@ -1000,7 +1002,7 @@
         }
         if (!job) break;
         const cell = row.querySelector(".cell.xl");
-        const parts = splitSentences(job.text);
+        const parts = splitSentences(job.text, job.lang);
         const outs = [];
         let done = true;
         for (let i = 0; i < parts.length; i++) {

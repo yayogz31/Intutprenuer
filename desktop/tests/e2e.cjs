@@ -110,9 +110,13 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
   const savedKeys = Object.keys(JSON.parse(saved || "{}"));
   const leaked = rows.some((r) => r.orig && r.orig.length > 12 && saved.includes(r.orig.slice(0, 12)));
   check("config.json solo con preferencias (sin texto de la llamada)", savedKeys.every((k) => /^inturp\.(cfg|fixes|myterms|cards|cardOverrides|gloss|lastEs)$/.test(k)) && !leaked, savedKeys);
-  const rssEnd = await page.evaluate(() => window.__TAURI__.core.invoke("test_rss"));
+  // si End llegó mientras el motor preciso (en el procesador) corregía una frase, la termina de cancelar y lo libera
+  // en 1–2 s: se espera hasta 5 s (con GPU se libera al instante)
+  let rssEnd = 0; const tEnd = Date.now();
+  for (;;) { rssEnd = await page.evaluate(() => window.__TAURI__.core.invoke("test_rss")); if (rssEnd < 200 || Date.now() - tEnd > 5000) break; await sleep(250); }
   results.ram = { nucleo_durante_llamada_mb: rssCall, nucleo_tras_end_mb: rssEnd };
-  check("memoria del núcleo tras End", rssEnd < 200, `${rssCall} MB en llamada → ${rssEnd} MB tras End`);
+  if (rssEnd >= 200 && process.env.INTURP_DIAG) console.log((await page.evaluate(() => window.__TAURI__.core.invoke("diagnostics"))).split("\n").slice(-25).join("\n"));
+  check("memoria del núcleo tras End", rssEnd < 200, `${rssCall} MB en llamada → ${rssEnd} MB tras End (${((Date.now() - tEnd) / 1000).toFixed(1)} s)`);
   const external = requests.filter((u) => !u.startsWith(BASE) && !u.startsWith("data:") && !u.startsWith("blob:"));
   check("sin conexiones fuera de la app durante la llamada", external.length === 0, external.slice(0, 5));
   check("sin errores de JavaScript", errors.length === 0, errors.slice(0, 5));

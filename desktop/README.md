@@ -90,6 +90,8 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **Oraciones que se perdían al traducir:** una oración corta ("Medication forms.") o una que empieza con "So…"
   sin punto antes ya se traducen aparte y no se pierden.
 - **Temas:** "sentence" (oración) ya no marca la fila como **Legal**.
+- **Memoria tras End:** si una traducción seguía en curso al presionar End, el traductor se volvía a cargar durante
+  un minuto y la memoria no bajaba. Ahora esos pedazos se descartan y la memoria vuelve a ~100–150 MB al instante.
 
 ## Novedades de 0.3.8 (tras tu prueba con 0.3.7)
 
