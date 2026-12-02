@@ -76,6 +76,21 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.11 (protección contra congelamientos)
+
+Tu laptop se congeló mientras se instalaba la actualización a 0.3.10 (tardó 28 min en lugar de ~2; tuviste que
+apagarla con el botón). Windows no registró la causa. Para que no vuelva a pasar, y para saber qué fue si pasa:
+
+- **La app ya no compite con Windows:** corre con prioridad "por debajo de lo normal"; si el equipo se satura
+  (navegadores, Blender, Unity…), Windows atiende primero a la pantalla y a las demás apps.
+- **La tarjeta gráfica descansa:** pausa breve entre frase y frase y trabajos más cortos (máx. 15 s de audio), para que
+  Windows, Chrome y Opera también puedan usarla. Si una frase tarda demasiado (más de 8 s) porque otra app la está
+  usando a fondo, la llamada sigue con el procesador y te avisa.
+- **Memoria:** si la app pasara de 2.5 GB (lo normal en llamada es ~1 GB), apaga el motor preciso en esa llamada.
+- **Si vuelve a pasar, sabremos dónde:** la app anota (solo en qué paso estaba, nunca texto de la llamada) si estaba
+  instalando una actualización o usando la tarjeta gráfica. Al abrirla de nuevo te avisa y lo pone en el diagnóstico
+  ("previous session closed unexpectedly while: …"). Si fue con la tarjeta gráfica, pasa sola al procesador.
+
 ## Novedades de 0.3.10 (números repetidos)
 
 - **"3 3", "5 5 Oh, I'm sorry…":** verificaste que el narrador dice el número una sola vez. Era el motor preciso:

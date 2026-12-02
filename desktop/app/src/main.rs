@@ -85,6 +85,16 @@ fn diagnostics(state: tauri::State<'_, AppState>) -> String {
 }
 
 /// "Power: plugged in" / "Power: ON BATTERY (64%) · battery saver ON" (solo Windows).
+/// Prioridad "por debajo de lo normal": si el equipo se satura (navegadores, Blender, Unity…), Windows atiende
+/// primero a la pantalla y a las demás apps; la app nunca debe acaparar la laptop (CLAUDE.md §4, diagnóstico 0.3.10).
+fn lower_priority() {
+    #[cfg(windows)]
+    unsafe {
+        use windows_sys::Win32::System::Threading::{GetCurrentProcess, SetPriorityClass, BELOW_NORMAL_PRIORITY_CLASS};
+        let _ = SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+    }
+}
+
 fn power_status() -> String {
     #[cfg(windows)]
     unsafe {
@@ -199,6 +209,9 @@ fn install_update(app: tauri::AppHandle, state: tauri::State<'_, AppState>, info
         match r {
             Ok(path) => {
                 let _ = app.emit("update", serde_json::json!({ "state": "installing" }));
+                // marca de etapa: si el equipo se congela durante la actualización, la versión nueva lo dice al abrir
+                inturp_core::guard::mark("installing an update");
+                UPDATING.store(true, std::sync::atomic::Ordering::SeqCst);
                 if launch_installer(&path) {
                     // la app se cierra enseguida; el instalador espera a que termine de cerrarse (installer-hooks.nsh)
                     if let Some(st) = app.try_state::<AppState>() {
@@ -460,8 +473,9 @@ fn main() {
         return;
     }
     let _ = std::fs::create_dir_all(paths::home());
+    lower_priority();
     // ¿la sesión anterior se cerró de golpe? (marca de etapa; nunca contiene datos de la llamada)
-    let last_stage = inturp_core::guard::take_previous().filter(|s| s != "idle");
+    let mut last_stage = inturp_core::guard::take_previous().filter(|s| s != "idle");
     if let Some(st) = &last_stage {
         if st.contains("graphics card") {
             // modo seguro: no volver a usar la GPU hasta que el usuario lo pida en Settings
@@ -470,6 +484,11 @@ fn main() {
     }
     clean_webview_cache();
     clean_update_leftovers();
+    // una actualización normal tarda ~2 min; si tardó más de 5, el equipo se reinició o se congeló a la mitad
+    if last_stage.as_deref() == Some("installing an update") {
+        let secs = UPDATE_SECS.load(std::sync::atomic::Ordering::SeqCst);
+        last_stage = if secs < 300 { None } else { Some(format!("installing an update; it took {} min, the computer was restarted or stopped responding", secs / 60)) };
+    }
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
@@ -483,6 +502,9 @@ fn main() {
             }), std::env::var_os("INTURP_TEST_WAV").map(Into::into), true);
             if let Some(n) = UPDATE_NOTE.lock().unwrap().take() {
                 engine.note(n);
+            }
+            if let Some(st) = &last_stage {
+                engine.note(format!("previous session closed unexpectedly while: {st}"));
             }
             app.manage(AppState { engine });
             inturp_core::engine::enable_gpu_probe();
@@ -574,7 +596,9 @@ fn main() {
                 }
                 clean_partial_downloads();
                 clean_webview_cache();
-                inturp_core::guard::clear();
+                if !UPDATING.load(std::sync::atomic::Ordering::SeqCst) {
+                    inturp_core::guard::clear();
+                }
                 // se termina aquí mismo: la salida normal de Windows puede atorarse en el driver de video
                 // (el proceso queda vivo sin ventana y el instalador no puede reemplazar la app)
                 hard_exit(0);
@@ -679,6 +703,10 @@ fn clean_partial_downloads() {
 
 /// Lo que tardó la última actualización (para el diagnóstico), leído antes de borrar sus restos.
 static UPDATE_NOTE: std::sync::Mutex<Option<String>> = std::sync::Mutex::new(None);
+/// Segundos que tardó la última actualización (desde "Update now" hasta abrir la versión nueva).
+static UPDATE_SECS: std::sync::atomic::AtomicU64 = std::sync::atomic::AtomicU64::new(u64::MAX);
+/// La app se está cerrando para actualizarse: la marca "installing an update" se conserva.
+static UPDATING: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
 
 fn clean_update_leftovers() {
     if let Ok(t) = std::fs::read_to_string(paths::tmp_dir().join("update").join("started.txt")) {
@@ -686,6 +714,7 @@ fn clean_update_leftovers() {
         let (start, from) = (it.next().and_then(|x| x.parse::<u64>().ok()).unwrap_or(0), it.next().unwrap_or("?").to_string());
         let now = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
         *UPDATE_NOTE.lock().unwrap() = Some(format!("updated from {from} to {} in {} s (installer + restart)", env!("CARGO_PKG_VERSION"), now.saturating_sub(start)));
+        UPDATE_SECS.store(now.saturating_sub(start), std::sync::atomic::Ordering::SeqCst);
     }
     let _ = std::fs::remove_dir_all(paths::tmp_dir().join("update"));
     clean_partial_downloads();

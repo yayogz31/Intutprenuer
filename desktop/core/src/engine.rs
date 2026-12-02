@@ -503,6 +503,7 @@ impl Engine {
     /// Termina la llamada: detiene el audio, BORRA texto y audio de la memoria y descarga los modelos
     /// (la VRAM y la RAM quedan libres).
     pub fn end(&self) {
+        guard::mark("idle");
         self.sh.log(lat_summary());
         self.sh.running.store(false, Ordering::Relaxed);
         self.sh.ended.store(true, Ordering::Relaxed);
@@ -1190,7 +1191,8 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
                     None => ok = false,
                 }
             }
-            if ok && all.len() <= SR * 28 {
+            // en la tarjeta gráfica, trabajos cortos (máx. 15 s de audio): uno muy largo la acapara y congela la pantalla
+            if ok && all.len() <= SR * 15 {
                 audio = Arc::new(all);
             }
         }
@@ -1287,8 +1289,18 @@ fn acc_worker(sh: Arc<Shared>) {
                 let gen = sh.gen.load(Ordering::SeqCst);
                 sh.abort.store(false, Ordering::Relaxed);
                 let m = model.as_mut().unwrap();
+                let on_gpu = m.gpu;
+                // marca de etapa: si Windows se congela mientras la tarjeta gráfica trabaja, al abrir la app se sabe
+                // y se pasa sola al procesador (modo seguro). Solo dice QUÉ se hacía, nunca texto ni audio.
+                if on_gpu {
+                    guard::mark("transcribing on the graphics card");
+                }
+                let tj = Instant::now();
                 let r = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| run_accurate(&sh, m, &j)))
                     .unwrap_or_else(|_| Err("internal error".into()));
+                if on_gpu {
+                    guard::mark(if sh.running.load(Ordering::Relaxed) { "call in progress" } else { "idle" });
+                }
                 if gen == sh.gen.load(Ordering::SeqCst) {
                     match r {
                         Ok(ev) => (sh.emit)(ev),
@@ -1308,6 +1320,30 @@ fn acc_worker(sh: Arc<Shared>) {
                     BUSY_CPU.fetch_sub(1, Ordering::SeqCst);
                 }
                 BUSY.fetch_sub(1, Ordering::SeqCst);
+                if on_gpu && model.is_some() {
+                    let took = tj.elapsed();
+                    if took > Duration::from_secs(8) {
+                        // la tarjeta gráfica tardó demasiado (otra app la está usando a fondo): se deja libre y la
+                        // llamada sigue con el procesador
+                        sh.log(format!("graphics card too slow ({} ms for one phrase): switched to the processor", took.as_millis()));
+                        sh.notice("warn", "GPU_BUSY", "The graphics card is very busy (other apps are using it). Switched to the processor so your computer stays responsive.");
+                        gpu_failed = true;
+                        model = None;
+                    } else {
+                        // pausa breve entre frases: Windows, el navegador y otras apps también usan la tarjeta gráfica
+                        std::thread::sleep(Duration::from_millis(120));
+                    }
+                }
+                // memoria del proceso muy alta (lo normal en llamada es ~1 GB): se apaga el motor preciso en esta
+                // llamada para no poner en riesgo el equipo
+                if let Some(mb) = crate::mem::rss_mb() {
+                    if mb > 2500 && model.is_some() {
+                        sh.log(format!("memory high ({mb} MB): accuracy engine turned off for this call"));
+                        sh.notice("warn", "MEMORY_HIGH", "Memory use got too high, so the accuracy engine was turned off for this call. The live text keeps working.");
+                        model = None;
+                        sh.accq.lock().unwrap().want_loaded = false;
+                    }
+                }
             }
         }
     }
