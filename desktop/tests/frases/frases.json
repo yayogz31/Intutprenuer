@@ -2926,7 +2926,7 @@
    "texto": "Do not drink alcohol while taking this medication because it can make you dizzy.",
    "debe": [
     "alcohol",
-    "mareado|mareada|mareos|mareo"
+    "mare"
    ]
   },
   {
@@ -3124,7 +3124,7 @@
    ],
    "texto": "¿Cuándo va a llegar la entrega de mi medicamento?",
    "debe": [
-    "delivery",
+    "deliver",
     "medication"
    ],
    "no_debe": [

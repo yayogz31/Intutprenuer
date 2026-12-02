@@ -888,5 +888,50 @@
   "ok": true,
   "traduccion": "License plate number C19-380. B as in Victor and D as in finger.",
   "fallas": []
+ },
+ "cl10-01": {
+  "ok": true,
+  "traduccion": "Hello, my name is Carmen Rios.",
+  "fallas": []
+ },
+ "cl10-02": {
+  "ok": true,
+  "traduccion": "Hola, buenos días. Le habla Laura, del Programa de Bienestar en una línea grabada.",
+  "fallas": []
+ },
+ "cl10-03": {
+  "ok": true,
+  "traduccion": "Está bien, ¿me puede dar su fecha de nacimiento, Carmen?",
+  "fallas": []
+ },
+ "cl10-04": {
+  "ok": true,
+  "traduccion": "Puedo trasladarle a la farmacia, si no le importa estar en espera un momento.",
+  "fallas": []
+ },
+ "cl10-05": {
+  "ok": true,
+  "traduccion": "¿Tiene algunos resurtidos, alguna pastilla más o ya no le queda nada?",
+  "fallas": []
+ },
+ "cl10-06": {
+  "ok": true,
+  "traduccion": "Voy a presentar un informe por si se salta una dosis.",
+  "fallas": []
+ },
+ "cl10-07": {
+  "ok": true,
+  "traduccion": "¿Y entonces su médico que le receta es el Dr. Smith?",
+  "fallas": []
+ },
+ "cl10-08": {
+  "ok": true,
+  "traduccion": "De acuerdo. Le voy a transferir a la farmacia especializada.",
+  "fallas": []
+ },
+ "cl10-09": {
+  "ok": true,
+  "traduccion": "Excelente. Gracias. ¿Cómo podemos ayudarle hoy?",
+  "fallas": []
  }
 }

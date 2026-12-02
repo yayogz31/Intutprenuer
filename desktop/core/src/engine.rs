@@ -204,6 +204,8 @@ struct Shared {
     fast_loaded: AtomicBool,
     /// La llamada terminó (End): los modelos se descargan.
     ended: AtomicBool,
+    /// Terminó (End) una llamada que sí se había iniciado (Start): lo que quede en camino de esa llamada se descarta.
+    call_over: AtomicBool,
     acc_name: Mutex<String>,
     fast_name: Mutex<String>,
     diag: Mutex<VecDeque<String>>,
@@ -264,6 +266,7 @@ impl Engine {
             gpu_released: AtomicBool::new(false),
             fast_loaded: AtomicBool::new(false),
             ended: AtomicBool::new(true),
+            call_over: AtomicBool::new(false),
             acc_name: Mutex::new(String::new()),
             fast_name: Mutex::new(String::new()),
             diag: Mutex::new(VecDeque::new()),
@@ -364,6 +367,7 @@ impl Engine {
         *self.devices.lock().unwrap() = o.devices.clone();
         self.sh.gpu_released.store(false, Ordering::Relaxed);
         self.sh.ended.store(false, Ordering::Relaxed);
+        self.sh.call_over.store(false, Ordering::SeqCst);
         {
             let mut p = self.sh.pipe.lock().unwrap();
             let hints = std::mem::take(&mut p.hints);
@@ -482,6 +486,10 @@ impl Engine {
     /// cargar el traductor (las que quedaban en cola no deben seguir trabajando ni volver a ocupar memoria).
     /// Las que se piden después de End (buscador del glosario, "Test without audio") se traducen normal.
     pub fn translate(&self, text: &str, from: &str, quick: bool, in_call: bool) -> Result<String, String> {
+        // pedazo de una traducción de la llamada que ya terminó (llegó un instante después de End): se descarta
+        if in_call && self.sh.call_over.load(Ordering::SeqCst) {
+            return Ok(String::new());
+        }
         let epoch = self.end_epoch.load(Ordering::SeqCst);
         let ee = self.end_epoch.clone();
         let wanted = move || !in_call || ee.load(Ordering::SeqCst) == epoch;
@@ -504,6 +512,10 @@ impl Engine {
     /// (la VRAM y la RAM quedan libres).
     pub fn end(&self) {
         guard::mark("idle");
+        // solo si de verdad hubo una llamada (Start): una petición de esa llamada que llegue tarde no recarga el traductor
+        if !self.sh.ended.load(Ordering::SeqCst) {
+            self.sh.call_over.store(true, Ordering::SeqCst);
+        }
         self.sh.log(lat_summary());
         self.sh.running.store(false, Ordering::Relaxed);
         self.sh.ended.store(true, Ordering::Relaxed);

@@ -87,6 +87,12 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   get you over to → *le voy a transferir a*, Great → *Excelente*.
 - **Detalles:** "de el" → *del*; "Está bien, ¿me puede…?" (el "¿" donde empieza la pregunta); *trasladarle* (usted);
   "transfer" ya no marca la fila como Banking.
+- **Más pruebas de farmacia (28 frases nuevas y un audio de una llamada de farmacia):** una receta se *surte* /
+  *resurte* (no "llenar"), "resurtidos" → *refills* (salía "resurrected"), ready for pickup → *lista para recoger*,
+  on backorder → *agotado temporalmente*, will ship → *se enviará*, "la receta se venció" → *the prescription
+  expired*, y los montos se escriben como se dijeron (*$10*, no "10 dólares").
+- **Memoria tras End:** una traducción que llegaba al núcleo un instante después de End podía volver a cargar el
+  traductor; ahora se descarta.
 
 ## Novedades de 0.3.12 (tras tu llamada de seguros y el tutorial de Unity)
 

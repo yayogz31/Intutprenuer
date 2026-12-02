@@ -610,6 +610,12 @@
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
       out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2");
       out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada");
+      // farmacia: una receta se "surte", no se "llena" ("fill it" → "surtirla"; "refill" → "resurtir")
+      if (/\b(re)?fill(s|ed|ing)?\b/i.test(text)) out = out.replace(/\bvolver a (?:llenar|rellenar)(lo|la|los|las)?\b/g, "resurtir$1")
+        .replace(/\b(?:re)?llenar(lo|la|los|las)?\b/g, "surtir$1").replace(/\brellen(o|a|ar)\b/g, (m, x) => (x === "ar" ? "resurtir" : "resurtid" + x));
+      out = out.replace(/\b((?:la|su|esta|esa)\s+(?:medicación|receta|pastilla|medicina|crema|vacuna|inyección|insulina)(?:\s+[\p{L}]+)?\s+(?:está|estará|quedó))\s+agotado\b/giu, "$1 agotada");
+      // montos como se dijeron: "$10" (no "10 dólares") cuando el original decía "$10"
+      out = out.replace(/(\d[\d,]*(?:\.\d{2})?) d[oó]lares\b/g, (m, n) => (text.includes("$" + n) ? "$" + n : m));
       // teléfono: "This is Amanda calling from…" → "Le habla Amanda, de…" (no "Esta es Amanda llamando desde")
       out = out.replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamando (?:desde|de) /gu, "Le habla $1, de ")
         .replace(/(^|[.!?¿¡]\s*)Grandioso([.!,])/g, "$1Excelente$2")

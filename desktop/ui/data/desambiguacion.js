@@ -21,7 +21,7 @@ window.DESAMBIGUACION = [
   // ── Médico ──
   { dom: "medico", en: "appointment / appointments", es: "cita, citas", malEs: "nombramiento, nombramientos", malEn: "quote, quotes, date" },
   { dom: "medico", en: "prescription / prescriptions", es: "receta, recetas", malEs: "prescripción, prescripciones", malEn: "recipe, recipes" },
-  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos", malEs: "recarga, recargas, recambio, recambios, relleno, rellenos, repuesto, repuestos" },
+  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos", malEs: "recarga, recargas, recambio, recambios, relleno, rellenos, repuesto, repuestos", malEn: "resurrected, resurrection, resurfaced, restocked" },
   { dom: "*", en: "birthday", es: "fecha de nacimiento", dir: "en", enCtx: "\\b(your|his|her|their|the patient'?s|the member'?s)\\s+birthday\\b(?!\\s+(party|present|gift|cake))", malEs: "cumpleaños" },
   { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b", esCtx: "\\b(el alta|(dar|darle|darme|dieron|dio|dado|dada|den) de alta)\\b" },
   { dom: "medico", en: "discharged", es: "dado de alta" },
@@ -164,6 +164,12 @@ window.FRASES_HECHAS = [
   { en: "STI / STIs", es: "ITS, ITS", dir: "en", mal: "ETS / ETS" },
   { en: "go down a whole rabbit hole / go down a rabbit hole", es: "irse por las ramas, irse por las ramas", dir: "en", mal: "ir por un agujero de conejo, ir por todo un agujero de conejo / ir por un agujero de conejo, bajar por un agujero de conejo" },
   // llamada de farmacia del usuario (0.3.13)
+  { en: "for pickup / ready to pick up", es: "para recoger, lista para recoger", dir: "en", mal: "para su recogida, para recogida, para la recogida / listo para recoger" },
+  { en: "on backorder / backordered / back order", es: "agotado temporalmente, agotado temporalmente, pedido pendiente", dir: "en",
+    mal: "en espera, en pedido atrasado, en orden atrasada, en orden pendiente / pedido atrasado, ordenado de nuevo / orden atrasada, orden de espera" },
+  { en: "it will ship / will ship / it ships", es: "se enviará, se enviará, se envía", dir: "en", mal: "se lanzará, se embarcará / se lanzará, se embarcará / se lanza" },
+  { en: "I have no refills left / no refills left", es: "ya no me quedan resurtidos, no me quedan resurtidos", dir: "es" },
+  { en: "the prescription expired / the prescription already expired / it already expired", es: "la receta se venció, la receta ya se venció, ya se venció", dir: "es" },
   { en: "may I please have your birthday / may I have your birthday / may I please have your date of birth / may I have your date of birth",
     es: "me puede dar su fecha de nacimiento, me puede dar su fecha de nacimiento, me puede dar su fecha de nacimiento, me puede dar su fecha de nacimiento", dir: "en",
     mal: "puedo tener su cumpleaños, por favor, puedo tener su cumpleaños / puedo tener su cumpleaños / puedo tener su fecha de nacimiento, por favor, puedo tener su fecha de nacimiento / puedo tener su fecha de nacimiento" },
