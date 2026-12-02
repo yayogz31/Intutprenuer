@@ -325,5 +325,71 @@
     "pause": 1.2
    }
   ]
+ },
+ "farmacia_mixto": {
+  "phone": true,
+  "digits": "48151623197232023",
+  "parts": [
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Thank you for calling the pharmacy, this is Mark. How can I help you?",
+    "ref": "Thank you for calling the pharmacy, this is Mark. How can I help you?",
+    "pause": 0.9
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Hola, llamo porque ya no me quedan resurtidos de mi receta de metformina.",
+    "ref": "Hola, llamo porque ya no me quedan resurtidos de mi receta de metformina.",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Sure. Can you give me the prescription number?",
+    "ref": "Sure. Can you give me the prescription number?",
+    "pause": 1.0
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Sí, es cuatro ocho uno cinco,",
+    "ref": "Sí, es 4815,",
+    "pause": 1.6
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "uno seis dos.",
+    "ref": "162.",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Thank you. And your date of birth?",
+    "ref": "Thank you. And your date of birth?",
+    "pause": 1.0
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "El tres de enero de mil novecientos setenta y dos.",
+    "ref": "El 3 de enero de 1972.",
+    "pause": 1.0
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "I see the problem. Your insurance needs a prior authorization, so I will send a request to your doctor today, and it can take up to three business days.",
+    "ref": "I see the problem. Your insurance needs a prior authorization, so I will send a request to your doctor today, and it can take up to 3 business days.",
+    "pause": 1.0
+   },
+   {
+    "v": "es_MX-claude-high",
+    "say": "Está bien. ¿Me pueden mandar la medicina a mi casa?",
+    "ref": "Está bien. ¿Me pueden mandar la medicina a mi casa?",
+    "pause": 0.9
+   },
+   {
+    "v": "en_US-ryan-medium",
+    "say": "Yes, delivery is free. Your copay will be twenty dollars and twenty three cents.",
+    "ref": "Yes, delivery is free. Your copay will be $20.23.",
+    "pause": 0.9
+   }
+  ]
  }
 }

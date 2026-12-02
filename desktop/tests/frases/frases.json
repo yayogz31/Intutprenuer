@@ -2769,6 +2769,433 @@
    "no_debe": [
     "Grandioso"
    ]
+  },
+  {
+   "id": "far-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Your prescription is ready for pickup at the pharmacy counter.",
+   "debe": [
+    "receta",
+    "lista para recoger|listo para recoger|lista para que la recoja"
+   ],
+   "no_debe": [
+    "prescripcion"
+   ]
+  },
+  {
+   "id": "far-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Your insurance requires a prior authorization from your doctor before we can fill it.",
+   "debe": [
+    "autorizacion previa",
+    "surtir"
+   ],
+   "no_debe": [
+    "llenar"
+   ]
+  },
+  {
+   "id": "far-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "It's too early to refill this medication; you can refill it after the 15th.",
+   "debe": [
+    "resurtir|resurtido"
+   ],
+   "no_debe": [
+    "recargar",
+    "rellenar"
+   ],
+   "datos": [
+    "15"
+   ]
+  },
+  {
+   "id": "far-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "You have no refills left, so we need a new prescription from your doctor.",
+   "debe": [
+    "resurtidos|resurtido",
+    "receta nueva|nueva receta"
+   ],
+   "no_debe": [
+    "recambio"
+   ]
+  },
+  {
+   "id": "far-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "The generic version costs $10 and the brand name costs $85.",
+   "debe": [
+    "generic|generico",
+    "marca"
+   ],
+   "datos": [
+    "$10",
+    "$85"
+   ]
+  },
+  {
+   "id": "far-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Your copay for a 90-day supply is $25.",
+   "debe": [
+    "copago",
+    "90 dias"
+   ],
+   "datos": [
+    "$25",
+    "90"
+   ]
+  },
+  {
+   "id": "far-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "This medication needs to stay refrigerated, so someone must sign for the delivery.",
+   "debe": [
+    "refriger",
+    "firmar|firme"
+   ]
+  },
+  {
+   "id": "far-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "The medication is on backorder, so it will ship next week.",
+   "debe": [
+    "agotado|pedido pendiente|no hay existencia|no tenemos existencia"
+   ],
+   "no_debe": [
+    "orden atrasada"
+   ]
+  },
+  {
+   "id": "far-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Take two tablets by mouth every 12 hours with food.",
+   "debe": [
+    "por via oral|por la boca",
+    "cada 12 horas",
+    "con alimentos|con comida|con las comidas"
+   ],
+   "datos": [
+    "12"
+   ]
+  },
+  {
+   "id": "far-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Do not drink alcohol while taking this medication because it can make you dizzy.",
+   "debe": [
+    "alcohol",
+    "mareado|mareada|mareos|mareo"
+   ]
+  },
+  {
+   "id": "far-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "The pharmacist would like to talk to you about possible side effects.",
+   "debe": [
+    "farmaceutico|farmaceutica",
+    "efectos secundarios"
+   ]
+  },
+  {
+   "id": "far-12",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Can you confirm your date of birth and the prescription number, please?",
+   "debe": [
+    "fecha de nacimiento",
+    "numero de receta"
+   ],
+   "no_debe": [
+    "numero de prescripcion"
+   ]
+  },
+  {
+   "id": "far-13",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Your insurance rejected the claim because the medication is not on their formulary.",
+   "debe": [
+    "seguro",
+    "formulario|lista de medicamentos cubiertos"
+   ],
+   "no_debe": [
+    "juego"
+   ]
+  },
+  {
+   "id": "far-14",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "We can transfer your prescription to another pharmacy closer to your home.",
+   "debe": [
+    "transferir|trasladar",
+    "receta"
+   ]
+  },
+  {
+   "id": "far-15",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Your pen injector comes with needles, and please use a sharps container.",
+   "debe": [
+    "aguja",
+    "objetos punzocortantes|objetos punzantes|recipiente para objetos"
+   ]
+  },
+  {
+   "id": "far-16",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Would you like to sign up for automatic refills?",
+   "debe": [
+    "resurtido"
+   ],
+   "no_debe": [
+    "recargas"
+   ]
+  },
+  {
+   "id": "far-17",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "The specialty pharmacy will call you to schedule the delivery.",
+   "debe": [
+    "farmacia especializada",
+    "entrega"
+   ]
+  },
+  {
+   "id": "far-18",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "Are you allergic to any medications?",
+   "debe": [
+    "alergico|alergica"
+   ]
+  },
+  {
+   "id": "far-19",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "Ya no me quedan resurtidos de la receta.",
+   "debe": [
+    "refills",
+    "prescription"
+   ],
+   "no_debe": [
+    "recipe"
+   ]
+  },
+  {
+   "id": "far-20",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "El seguro no me quiere cubrir la pastilla genérica.",
+   "debe": [
+    "insurance",
+    "generic"
+   ]
+  },
+  {
+   "id": "far-21",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "Me cobraron de más en el copago.",
+   "debe": [
+    "copay",
+    "overcharged|charged me too much|charged me more"
+   ]
+  },
+  {
+   "id": "far-22",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "Necesito surtir mi receta de metformina de 500 miligramos.",
+   "debe": [
+    "fill",
+    "prescription",
+    "metformin"
+   ],
+   "no_debe": [
+    "recipe"
+   ],
+   "datos": [
+    "500"
+   ]
+  },
+  {
+   "id": "far-23",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "Esa medicina me da mareos y dolor de estómago.",
+   "debe": [
+    "dizz",
+    "stomach"
+   ]
+  },
+  {
+   "id": "far-24",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "¿Cuándo va a llegar la entrega de mi medicamento?",
+   "debe": [
+    "delivery",
+    "medication"
+   ],
+   "no_debe": [
+    "medicine"
+   ]
+  },
+  {
+   "id": "far-25",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "La receta ya se venció y el doctor no me ha mandado una nueva.",
+   "debe": [
+    "prescription",
+    "expired"
+   ],
+   "no_debe": [
+    "recipe"
+   ]
+  },
+  {
+   "id": "far-26",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "Mi número de receta es 4 5 7 2 1 9 8.",
+   "debe": [
+    "prescription number"
+   ],
+   "datos": [
+    "4",
+    "5",
+    "7",
+    "2",
+    "1",
+    "9",
+    "8"
+   ]
+  },
+  {
+   "id": "far-27",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo a la farmacia por mi receta y mi medicamento."
+   ],
+   "texto": "El pharmacist me dijo que el copay es de 15 dólares.",
+   "debe": [
+    "pharmacist",
+    "copay"
+   ],
+   "datos": [
+    "15"
+   ]
+  },
+  {
+   "id": "far-28",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Thank you for calling the pharmacy. How can I help you with your prescription today?"
+   ],
+   "texto": "My mom needs her pastillas para la presión, the refill is late.",
+   "debe": [
+    "blood pressure|pastillas",
+    "refill|resurtido"
+   ]
   }
  ]
 }
