@@ -21,7 +21,8 @@ window.DESAMBIGUACION = [
   // ── Médico ──
   { dom: "medico", en: "appointment / appointments", es: "cita, citas", malEs: "nombramiento, nombramientos", malEn: "quote, quotes, date" },
   { dom: "medico", en: "prescription / prescriptions", es: "receta, recetas", malEs: "prescripción, prescripciones", malEn: "recipe, recipes" },
-  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos", malEs: "recarga, recargas" },
+  { dom: "medico", en: "refill / refills", es: "resurtido, resurtidos", malEs: "recarga, recargas, recambio, recambios, relleno, rellenos, repuesto, repuestos" },
+  { dom: "*", en: "birthday", es: "fecha de nacimiento", dir: "en", enCtx: "\\b(your|his|her|their|the patient'?s|the member'?s)\\s+birthday\\b(?!\\s+(party|present|gift|cake))", malEs: "cumpleaños" },
   { dom: "medico", en: "discharge", es: "alta" , enCtx: "\\b(discharge(d)?\\s+(from|home|papers|instructions|summary)|hospital)\\b", esCtx: "\\b(el alta|(dar|darle|darme|dieron|dio|dado|dada|den) de alta)\\b" },
   { dom: "medico", en: "discharged", es: "dado de alta" },
   { dom: "seguros", en: "adjuster", es: "perito", dir: "es", malEn: "expert" },
@@ -162,6 +163,18 @@ window.FRASES_HECHAS = [
   { en: "UTI / UTIs", es: "infección urinaria, infecciones urinarias", dir: "en" },
   { en: "STI / STIs", es: "ITS, ITS", dir: "en", mal: "ETS / ETS" },
   { en: "go down a whole rabbit hole / go down a rabbit hole", es: "irse por las ramas, irse por las ramas", dir: "en", mal: "ir por un agujero de conejo, ir por todo un agujero de conejo / ir por un agujero de conejo, bajar por un agujero de conejo" },
+  // llamada de farmacia del usuario (0.3.13)
+  { en: "may I please have your birthday / may I have your birthday / may I please have your date of birth / may I have your date of birth",
+    es: "me puede dar su fecha de nacimiento, me puede dar su fecha de nacimiento, me puede dar su fecha de nacimiento, me puede dar su fecha de nacimiento", dir: "en",
+    mal: "puedo tener su cumpleaños, por favor, puedo tener su cumpleaños / puedo tener su cumpleaños / puedo tener su fecha de nacimiento, por favor, puedo tener su fecha de nacimiento / puedo tener su fecha de nacimiento" },
+  { en: "on a brief hold / on a quick hold / a brief hold", es: "en espera un momento, en espera un momento, un momento en espera", dir: "en",
+    mal: "en un breve asimiento, en un breve sostenimiento, en una breve espera / en un rápido asimiento, en una espera rápida / un breve asimiento, una breve espera" },
+  { en: "are you completely out / are you all out", es: "ya no le queda nada, ya no le queda nada", dir: "en", mal: "está completamente fuera, está totalmente fuera / está todo fuera" },
+  { en: "miss a dosage / do miss a dose / do miss a dosage", es: "se salta una dosis, se salta una dosis, se salta una dosis", dir: "en", mal: "se olvida de una dosis, olvida una dosis, pierde una dosis / se olvida de una dosis / se olvida de una dosis" },
+  { en: "your prescribing doctor / prescribing doctor / prescribing physician", es: "su médico que le receta, médico que le receta, médico que le receta", dir: "en",
+    mal: "su médico que le prescribe, su médico prescriptor / médico que prescribe, médico que le prescribe, médico prescriptor / médico que prescribe, médico prescriptor" },
+  { en: "I will get you over to / let's get you over to / I'm going to get you over to", es: "le voy a transferir a, vamos a transferirle a, le voy a transferir a", dir: "en",
+    mal: "le llevaré a, lo llevaré a / vamos a llevarle a, vamos a llevarlo a / voy a llevarle a, le voy a llevar a" },
   // llamada de seguros del usuario (0.3.12)
   { en: "license plate / license plates / license plate number", es: "placa, placas, número de placa", dir: "en", mal: "matrícula, matrícula del vehículo / matrículas / número de matrícula" },
   { en: "nothing is pulling up / not pulling anything up / nothing pulled up", es: "no aparece nada, no me aparece nada, no apareció nada", dir: "en",

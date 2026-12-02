@@ -2632,6 +2632,143 @@
    "no_debe": [
     "B of"
    ]
+  },
+  {
+   "id": "cl10-01",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Llamo por el resurtido de mi medicamento en la farmacia."
+   ],
+   "texto": "Hola, mi nombre es carmen ríos.",
+   "debe": [
+    "Carmen Rios"
+   ],
+   "no_debe": [
+    "Rivers"
+   ]
+  },
+  {
+   "id": "cl10-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "Hi, good morning. This is Laura calling from the Wellness Program on a recorded line.",
+   "debe": [
+    "Le habla Laura"
+   ],
+   "no_debe": [
+    "Esta es Laura"
+   ]
+  },
+  {
+   "id": "cl10-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "Okay, may I please have your birthday, Carmen?",
+   "debe": [
+    "fecha de nacimiento"
+   ],
+   "no_debe": [
+    "cumpleanos"
+   ]
+  },
+  {
+   "id": "cl10-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "I can transfer you to the pharmacy, if you don't mind just being on a brief hold.",
+   "debe": [
+    "en espera"
+   ],
+   "no_debe": [
+    "asimiento"
+   ]
+  },
+  {
+   "id": "cl10-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "Do you have any refills left, any more pills, or are you completely out?",
+   "debe": [
+    "resurtido",
+    "ya no le queda nada"
+   ],
+   "no_debe": [
+    "recambio",
+    "fuera"
+   ]
+  },
+  {
+   "id": "cl10-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "I'm going to submit a report just in case you do miss a dosage.",
+   "debe": [
+    "se salta una dosis"
+   ],
+   "no_debe": [
+    "olvida"
+   ]
+  },
+  {
+   "id": "cl10-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "And then your prescribing doctor is Dr. Smith?",
+   "debe": [
+    "le receta"
+   ],
+   "no_debe": [
+    "prescribe"
+   ]
+  },
+  {
+   "id": "cl10-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "Okay. I will get you over to the specialty pharmacy.",
+   "debe": [
+    "transferir"
+   ],
+   "no_debe": [
+    "llevare"
+   ]
+  },
+  {
+   "id": "cl10-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about the patient's medication refill at the pharmacy."
+   ],
+   "texto": "Great. Thank you. And how can we help you today?",
+   "debe": [
+    "Excelente"
+   ],
+   "no_debe": [
+    "Grandioso"
+   ]
   }
  ]
 }

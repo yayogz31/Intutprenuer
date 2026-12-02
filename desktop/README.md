@@ -76,6 +76,18 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.13 (tras tu llamada de farmacia)
+
+- **Los nombres no se traducen:** "mi nombre es elizabeth ríos" salía "my name is elizabeth rivers". Ahora el nombre
+  después de "mi nombre es", "me llamo", "my name is", "this is…" se conserva tal cual y se escribe con mayúscula.
+- **Teléfono:** "This is Laura calling from…" → *Le habla Laura, de…* (no "Esta es Laura llamando desde").
+- **Farmacia y medicamentos:** May I have your birthday? → *¿Me puede dar su fecha de nacimiento?* (no "cumpleaños"),
+  brief hold → *en espera un momento* (no "asimiento"), refills → *resurtidos* (no "recambios"), are you completely
+  out → *ya no le queda nada*, miss a dosage → *se salta una dosis*, prescribing doctor → *médico que le receta*,
+  get you over to → *le voy a transferir a*, Great → *Excelente*.
+- **Detalles:** "de el" → *del*; "Está bien, ¿me puede…?" (el "¿" donde empieza la pregunta); *trasladarle* (usted);
+  "transfer" ya no marca la fila como Banking.
+
 ## Novedades de 0.3.12 (tras tu llamada de seguros y el tutorial de Unity)
 
 - **Números dictados en pedazos:** "…the policy number is 1-9-" + "666" + "seven, two" (con pausas largas mientras

@@ -189,6 +189,35 @@
     return out;
   }
   const ctxOk = (c, text) => !c.ctx || c.ctx.test(strip(text));
+  /** Nombre de la persona después de "mi nombre es", "me llamo", "my name is" (y, con mayúscula, "this is", "soy",
+   *  "le habla"): 1–3 palabras. Se protegen al traducir y se escriben con mayúscula. */
+  const NAME_STOP = new Set("y and de del from calling llamando con with en in at on the el la por for but pero que who quien i yo es is".split(" "));
+  const NAME_INTRO = /(mi nombre es|me llamo|my name is|this is|soy|le habla|habla)\s+([\p{L}'-]+(?:\s+[\p{L}'-]+){0,2})/giu;
+  function nameSpans(text) {
+    const out = []; let m; NAME_INTRO.lastIndex = 0;
+    while ((m = NAME_INTRO.exec(text))) {
+      const strict = !/^(mi nombre es|me llamo|my name is)$/i.test(m[1]);
+      const ws = [];
+      for (const w of m[2].split(/\s+/)) {
+        const k = strip(w);
+        if (NAME_STOP.has(k) || (strict && !/^\p{Lu}/u.test(w)) || (!strict && (EN_W.has(k) || ES_W.has(k)) && !ws.length && k.length < 3)) break;
+        if (strict && (EN_W.has(k) || ES_W.has(k))) break;
+        ws.push(w);
+      }
+      if (ws.length) out.push({ start: m.index + m[0].length - m[2].length, words: ws });
+    }
+    return out;
+  }
+  const nameWords = (text) => nameSpans(text).flatMap((x) => x.words).filter((w) => w.length > 1);
+  /** "mi nombre es elizabeth ríos" → "mi nombre es Elizabeth Ríos" */
+  function capNames(text) {
+    for (const sp of nameSpans(text).reverse()) {
+      let pos = sp.start, t = text;
+      for (const w of sp.words) { const i = t.indexOf(w, pos); if (i < 0) break; t = t.slice(0, i) + w.charAt(0).toUpperCase() + w.slice(1) + t.slice(i + w.length); pos = i + w.length; }
+      text = t;
+    }
+    return text;
+  }
   /** Desambiguación según el tema, después de traducir: la frase se traduce completa y luego se cambia solo la
    *  palabra con el significado equivocado ("política" → "póliza"), con su artículo. */
   async function applyTopic(src, out, from, call) {
@@ -573,6 +602,7 @@
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
     let out = await applyTopic(text, out0, from, call);
+    if (from === "es") out = out.replace(/\btextes\b/g, "texts");
     // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
     if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
     if (from === "en") {
@@ -580,6 +610,13 @@
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
       out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2");
       out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada");
+      // teléfono: "This is Amanda calling from…" → "Le habla Amanda, de…" (no "Esta es Amanda llamando desde")
+      out = out.replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamando (?:desde|de) /gu, "Le habla $1, de ")
+        .replace(/(^|[.!?¿¡]\s*)Grandioso([.!,])/g, "$1Excelente$2")
+        // "de el Programa" → "del Programa" (no toca "de él")
+        .replace(/\b([Dd])e el\b/g, "$1el")
+        // "¿Está bien, me puede dar…?" → "Está bien, ¿me puede dar…?" (la pregunta empieza después de la muletilla)
+        .replace(/¿(Está bien|De acuerdo|Bien|Bueno|Muy bien|Perfecto|Excelente|Gracias|Sí|Entendido),\s*([^?]+\?)/g, "$1, ¿$2");
       out = out.replace(/\b([Ss])e le arde\b/g, (m, s) => (s === "S" ? "Le" : "le") + " arde");
       // concordancia: "mis piernas se sienten entumecidos" → "entumecidas" (sustantivos femeninos del cuerpo)
       out = out.replace(/\b((?:las|mis|sus|ambas)\s+(?:piernas|manos|rodillas|caderas|muñecas|pantorrillas|rodillas|uñas|encías))(\s+(?:se\s+)?(?:sienten|están|estan|quedan|se ponen|parecen)\s+(?:muy\s+|tan\s+|un poco\s+)?)([a-záéíóúñ]+)os\b/giu, (m, n, mid, adj) => n + mid + adj + "as");
@@ -600,8 +637,9 @@
       if (c.src === "topic") continue;   // el tema se aplica después de traducir (applyTopic)
       if (ctxOk(c, text) && looseRe(c.v).test(scan)) { scan = scan.replace(looseRe(c.v), " "); terms.push(c); }
     }
-    // inglés dentro de una frase en español ("el adjuster dijo"): ya está en el idioma de destino y se conserva
-    const mixed = from === "es" ? mixedWords(text, from) : [];
+    // inglés dentro de una frase en español ("el adjuster dijo"): ya está en el idioma de destino y se conserva;
+    // y los nombres propios nunca se traducen ("mi nombre es Elizabeth Ríos" → no "Rivers")
+    const mixed = (from === "es" ? mixedWords(text, from) : []).concat(nameWords(text));
     let out = await translateRaw(text, from, quick, call);
     if (!out) return out;
     // 1) la frase se traduce completa y solo se cambia la palabra (así se conserva la gramática del traductor)
@@ -1104,7 +1142,7 @@
     .replace(/\b(\d+(?:st|nd|rd|th))\.(?=\s+(?:ST|St|AVE|Ave|RD|Rd|DR|Dr|BLVD|Blvd|Street|Avenue)\b)/g, "$1")
     .replace(/(^|\d(?:st|nd|rd|th)?\s+)(ST|AVE|RD|DR|BLVD|LN|CT)\b\.?/g, (m, pre, w) => pre + w.charAt(0) + w.slice(1).toLowerCase());
   function tidy(text, lang) {
-    text = fixOrdinals(fixHours(contextFixes(applyFixes(text), lang)));
+    text = capNames(fixOrdinals(fixHours(contextFixes(applyFixes(text), lang))));
     if (lang === "en") text = text.replace(/\b(two|three|four)[\s-]+d\b/gi, (m, w) => ({ two: "2", three: "3", four: "4" })[w.toLowerCase()] + "D");
     else text = esPregunta(text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark")
       // "el VIN del carro" se oye como "el bien del cargo" (número de serie del vehículo, en llamadas de seguros)
@@ -2101,5 +2139,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, splitSentences, fixPronouns, fixHours, fixOrdinals, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, capNames, nameWords, splitSentences, fixPronouns, fixHours, fixOrdinals, wipe: () => { stop(true); wipe(); } };
 })();

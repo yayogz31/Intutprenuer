@@ -83,7 +83,7 @@
     "conectar", "comunicar", "informar", "avisar", "recordar", "revisar", "pedir", "ofrecer", "poner", "dejar", "mostrar", "escuchar", "esperar",
     "contactar", "visitar", "inyectar", "vacunar", "operar", "recetar", "cobrar", "devolver", "reembolsar", "pagar", "notificar", "molestar",
     "interrumpir", "entender", "proteger", "conseguir", "sacar", "tomar", "pesar", "medir", "programar", "agendar", "citar", "verificar", "confirmar",
-    "comprobar", "orientar", "apoyar", "acompañar", "llevar", "traer", "buscar", "encontrar", "escribir", "leer", "pasar"];
+    "comprobar", "orientar", "apoyar", "acompañar", "llevar", "traer", "buscar", "encontrar", "escribir", "leer", "pasar", "trasladar", "transferir", "comunicar", "conectar", "poner"];
   const INF_SE = ["sentar", "acostar", "cuidar", "preocupar", "quedar", "preparar", "vestir", "relajar", "levantar", "acordar", "sentir", "mudar",
     "inscribir", "registrar", "ir", "lavar", "tranquilizar", "calmar", "asegurar"];
   const L = "a-záéíóúñü";

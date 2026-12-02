@@ -729,7 +729,7 @@ window.KEYWORDS = {
     "banco", "bank", "tarjeta", "card", "pago", "payment", "pagar", "dinero", "money",
     "dolares", "dollars", "cargo", "charge", "cobro", "credito", "credit", "debito", "debit",
     "prestamo", "loan", "transaccion", "transaction", "cheque", "efectivo", "cash", "deuda",
-    "debt", "pin", "transferir", "transfer", "zelle", "fraude", "fraud", "hipoteca", "mortgage", "interes", "interest"
+    "debt", "pin", "zelle", "fraude", "fraud", "hipoteca", "mortgage", "interes", "interest"
   ],
   seguros: [
     "aseguradora", "seguro de auto", "seguro de casa", "reclamo", "reclamacion", "claim", "cobertura", "coverage", "poliza",
