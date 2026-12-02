@@ -161,8 +161,15 @@ fn retry_gpu() {
 
 /// ¿Hay una versión nueva en GitHub Releases? (solo consulta la lista pública de versiones)
 #[tauri::command]
-async fn check_update() -> Res<Option<inturp_core::update::UpdateInfo>> {
-    tauri::async_runtime::spawn_blocking(|| inturp_core::update::check(env!("CARGO_PKG_VERSION"))).await.map_err(|e| e.to_string())?
+async fn check_update(state: tauri::State<'_, AppState>) -> Res<Option<inturp_core::update::UpdateInfo>> {
+    let r = tauri::async_runtime::spawn_blocking(|| inturp_core::update::check(env!("CARGO_PKG_VERSION"))).await.map_err(|e| e.to_string())?;
+    // en el diagnóstico (solo memoria): así se ve si la búsqueda de actualizaciones funcionó
+    state.engine.note(match &r {
+        Ok(Some(u)) => format!("update check: {} available", u.version),
+        Ok(None) => "update check: up to date".to_string(),
+        Err(e) => format!("update check failed: {e}"),
+    });
+    r
 }
 
 /// Descarga la actualización (con progreso), la verifica, abre el instalador en modo "actualizar"
