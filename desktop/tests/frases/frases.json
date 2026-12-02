@@ -2399,6 +2399,64 @@
    "no_debe": [
     "medicinal product"
    ]
+  },
+  {
+   "id": "cl8-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Today we are going to make a game in Unity."
+   ],
+   "texto": "Okay, so first let's begin by creating the character game object.",
+   "debe": [
+    "objeto de juego del personaje"
+   ],
+   "no_debe": [
+    "caracteres"
+   ]
+  },
+  {
+   "id": "cl8-02",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Today we are going to make a game in Unity."
+   ],
+   "texto": "Make a nice character controller so we can move our character in the world.",
+   "debe": [
+    "controlador de personaje"
+   ]
+  },
+  {
+   "id": "cl8-03",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Today we are going to make a game in Unity."
+   ],
+   "texto": "You should always separate the visuals from the logic.",
+   "debe": [
+    "la parte visual"
+   ],
+   "no_debe": [
+    "imagenes"
+   ]
+  },
+  {
+   "id": "cl8-04",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Today we are going to make a game in Unity."
+   ],
+   "texto": "To do that, I would have to modify the scale, so put it maybe on 0.7.",
+   "debe": [
+    "pongal"
+   ],
+   "no_debe": [
+    "ponlo",
+    "ponla"
+   ]
   }
  ]
 }

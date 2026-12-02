@@ -161,6 +161,11 @@ window.FRASES_HECHAS = [
   { en: "UTI / UTIs", es: "infección urinaria, infecciones urinarias", dir: "en" },
   { en: "STI / STIs", es: "ITS, ITS", dir: "en", mal: "ETS / ETS" },
   { en: "go down a whole rabbit hole / go down a rabbit hole", es: "irse por las ramas, irse por las ramas", dir: "en", mal: "ir por un agujero de conejo, ir por todo un agujero de conejo / ir por un agujero de conejo, bajar por un agujero de conejo" },
+  // prueba del usuario (0.3.11): tutorial de Unity
+  { en: "character game object / game object / game objects", es: "objeto de juego del personaje, objeto de juego, objetos de juego", dir: "en",
+    mal: "objeto del juego de caracteres, objeto de juego de caracteres / objeto del juego / objetos del juego" },
+  { en: "character controller", es: "controlador de personaje", dir: "en", mal: "controlador de personajes, controlador de caracteres" },
+  { en: "the visuals / the visual", es: "la parte visual, la parte visual", dir: "en", mal: "las imágenes, los visuales, las visuales / el visual, lo visual" },
   // prueba del usuario (0.3.8): instrucciones de medicamentos
   { en: "the medication", es: "el medicamento", dir: "es" },
   { en: "acetaminophen", es: "acetaminofén", dir: "en", mal: "paracetamol" },

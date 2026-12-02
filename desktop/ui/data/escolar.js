@@ -67,7 +67,7 @@ window.ESCOLAR = [
   ["Locker", "casillero", "Small storage space at school."],
   ["Backpack", "mochila", "Bag to carry school supplies."],
   ["School supplies", "útiles escolares", "Pencils, notebooks and other materials."],
-  ["Uniform / dress code", "uniforme, código de vestimenta", "Clothes rules at school."],
+  ["School uniform / dress code", "uniforme escolar, código de vestimenta", "Clothes rules at school."],
   ["Semester / quarter", "semestre, trimestre", "Parts of the school year."],
   ["School year", "año escolar, ciclo escolar", "From fall to spring."],
   ["PTA / Parent Teacher Association", "PTA, Asociación de Padres y Maestros", "Group of parents and teachers that supports the school."],
