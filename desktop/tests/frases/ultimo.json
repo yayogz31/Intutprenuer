@@ -678,5 +678,70 @@
   "ok": true,
   "traduccion": "¿Podría abrir la boca, por favor?",
   "fallas": []
+ },
+ "cl6-01": {
+  "ok": true,
+  "traduccion": "¿Cuándo comenzó el dolor de espalda?",
+  "fallas": []
+ },
+ "cl6-02": {
+  "ok": true,
+  "traduccion": "Permítame hacer algunas preguntas más para determinar la causa de de su dolor de espalda.",
+  "fallas": []
+ },
+ "cl6-03": {
+  "ok": true,
+  "traduccion": "Solo me ocupo de verter concreto y quitar el encofrado, no con taladros percutores.",
+  "fallas": []
+ },
+ "cl6-04": {
+  "ok": true,
+  "traduccion": "Mi jefe me dijo que siguiera trabajando a pesar del dolor.",
+  "fallas": []
+ },
+ "cl6-05": {
+  "ok": true,
+  "traduccion": "¿Tiene algún otro síntoma además del dolor? ¿Como entumecimiento, debilidad o hormigueo?",
+  "fallas": []
+ },
+ "cl6-06": {
+  "ok": true,
+  "traduccion": "Sí, a veces mis piernas se sienten entumecidas o tan débiles que apenas puedo caminar.",
+  "fallas": []
+ },
+ "cl6-07": {
+  "ok": true,
+  "traduccion": "¿Pero es como ardor? ¿O como una descarga eléctrica?",
+  "fallas": []
+ },
+ "cl6-08": {
+  "ok": true,
+  "traduccion": "Este dolor como una descarga eléctrica aquí, ¿lo siente en reposo o cuando se esfuerza?",
+  "fallas": []
+ },
+ "cl6-09": {
+  "ok": true,
+  "traduccion": "Estos son los símbolos para diferentes tipos de dolor, como la rigidez. Dolor punzante, y así sucesivamente.",
+  "fallas": []
+ },
+ "cl6-10": {
+  "ok": true,
+  "traduccion": "¿Se le arde al orinar?",
+  "fallas": []
+ },
+ "cl6-11": {
+  "ok": true,
+  "traduccion": "¿Los síntomas eran similares cuando tenía infección urinaria antes?",
+  "fallas": []
+ },
+ "cl6-12": {
+  "ok": true,
+  "traduccion": "¿Ha tenido una ITS en el pasado?",
+  "fallas": []
+ },
+ "cl6-13": {
+  "ok": true,
+  "traduccion": "Do you have a fever or chills?",
+  "fallas": []
  }
 }
