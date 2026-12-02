@@ -76,6 +76,19 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.12 (tras tu llamada de seguros y el tutorial de Unity)
+
+- **Números dictados en pedazos:** "…the policy number is 1-9-" + "666" + "seven, two" (con pausas largas mientras
+  el agente escribe) ahora quedan en **una sola fila**; "Yes." después va aparte.
+- **Dígitos en palabras:** "start with the one nine" se traduce "el 19" (antes "el nueve": se perdía un dígito).
+- **Frases inventadas por ruido o música de espera** ("We'll see you next time") ya no aparecen.
+- **Seguros:** plate → *placa* (no "plato"), license plate → *placa* (no "matrícula"), nothing is pulling up →
+  *no aparece nada*, Gotcha → *Entendido*, year, make and model → *año, marca y modelo*, deletreo "B de Víctor" →
+  *B as in Victor*, "el bien del cargo" → *el VIN del carro*, "NYWAR" → *Newark*.
+- **Usted:** *Se lo agradezco* (no "Le lo agradezco"), *¿Creó…?* (no "¿Creaste…?"); "Vale" → *Está bien*.
+- **Unity:** game object → *objeto de juego*, character controller → *controlador de personaje*, the visuals →
+  *la parte visual*; "uniform" suelto ya no marca la fila como School.
+
 ## Novedades de 0.3.11 (protección contra congelamientos)
 
 Tu laptop se congeló mientras se instalaba la actualización a 0.3.10 (tardó 28 min en lugar de ~2; tuviste que

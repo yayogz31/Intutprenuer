@@ -2457,6 +2457,181 @@
     "ponlo",
     "ponla"
    ]
+  },
+  {
+   "id": "cl9-01",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "And that's a New Jersey plate.",
+   "debe": [
+    "placa"
+   ],
+   "no_debe": [
+    "plato"
+   ]
+  },
+  {
+   "id": "cl9-02",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Let me try to look it up with the license plate real quick.",
+   "debe": [
+    "placa"
+   ],
+   "no_debe": [
+    "matricula"
+   ]
+  },
+  {
+   "id": "cl9-03",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Okay. Nothing is pulling up with the license plate.",
+   "debe": [
+    "no aparece nada"
+   ],
+   "no_debe": [
+    "acercando"
+   ]
+  },
+  {
+   "id": "cl9-04",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "It's just saying that there's not a claim, so it's not pulling anything up for me.",
+   "debe": [
+    "no me aparece nada"
+   ],
+   "no_debe": [
+    "sacando"
+   ]
+  },
+  {
+   "id": "cl9-05",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Gotcha. So you're just trying to confirm if the other vehicle is a customer?",
+   "debe": [
+    "entendido"
+   ]
+  },
+  {
+   "id": "cl9-06",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "And then what is the year, make and model for the vehicle?",
+   "debe": [
+    "año, marca y modelo"
+   ]
+  },
+  {
+   "id": "cl9-07",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Policy numbers that start with the one nine are typically commercial.",
+   "debe": [
+    "19"
+   ],
+   "datos": [
+    "19"
+   ]
+  },
+  {
+   "id": "cl9-08",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "How were you given that policy number? Did you create a police report?",
+   "debe": [
+    "creo un informe"
+   ],
+   "no_debe": [
+    "creaste"
+   ]
+  },
+  {
+   "id": "cl9-09",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Thank you so much for your help this morning. I appreciate you.",
+   "debe": [
+    "se lo agradezco|le agradezco"
+   ],
+   "no_debe": [
+    "le lo"
+   ]
+  },
+  {
+   "id": "cl9-10",
+   "tema": "seguros",
+   "lang": "en",
+   "contexto": [
+    "I'm calling about my car insurance claim."
+   ],
+   "texto": "Okay, yes, sir. So are we trying to find a policy number?",
+   "debe": [
+    "esta bien|de acuerdo|bien"
+   ],
+   "no_debe": [
+    "vale"
+   ]
+  },
+  {
+   "id": "cl9-11",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Tuve un accidente con mi carro y llamo por el reclamo."
+   ],
+   "texto": "No, no tengo, porque huyó. Solo tengo ese número de póliza y el bien del cargo.",
+   "debe": [
+    "VIN"
+   ],
+   "no_debe": [
+    "good of the charge"
+   ]
+  },
+  {
+   "id": "cl9-12",
+   "tema": "seguros",
+   "lang": "es",
+   "contexto": [
+    "Tuve un accidente con mi carro y llamo por el reclamo."
+   ],
+   "texto": "Número de placa C19-380. B de Víctor y D de dedo.",
+   "debe": [
+    "B as in",
+    "D as in"
+   ],
+   "no_debe": [
+    "B of"
+   ]
   }
  ]
 }

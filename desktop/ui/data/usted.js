@@ -59,7 +59,7 @@
     "masticar levantar cargar empujar jalar desmayar lastimar golpear quemar cortar necesitar tomar trabajar hablar llamar vender " +
     "rentar alquilar mudar casar divorciar separar asistir insistir imprimir partir cubrir describir reclamar aceptar rechazar " +
     "inyectar operar recetar controlar pesar checar chequear inscribir registrar enfermar mejorar empeorar notificar avisar " +
-    "mencionar enseñar dejar solicitar programar notar").split(" ");
+    "mencionar enseñar dejar solicitar programar notar crear").split(" ");
   // de estos solo se cambia el pasado: su forma de presente es también un sustantivo o adjetivo ("preguntas", "casas", "partes", "llenas")
   const PRET_ONLY = new Set(("preguntar comprar visitar entregar ganar llenar completar rentar partir enfermar mejorar ayudar limpiar cocinar " +
     "cargar cortar casar mudar firmar notar esperar toser pesar quemar cubrir separar operar golpear").split(" "));
@@ -101,6 +101,8 @@
 
   function usted(t) {
     if (!t) return t;
+    // "te lo agradezco" → "se lo agradezco" (no "le lo")
+    t = t.replace(new RegExp(`(^|[^${L}])(te)(\\s+(?:lo|la|los|las)(?![${L}]))`, "giu"), (m, pre, te, rest) => pre + keep(te, "se") + rest);
     // "te" + verbo en forma de "tú" = reflexivo ("te confundes" → "se confunde"); si no, "le" ("te duele" → "le duele")
     t = t.replace(new RegExp(`(^|[^${L}])(te)\\s+([${L}]+)`, "giu"), (m, pre, te, v) => {
       const second = isSecond(v.toLowerCase());

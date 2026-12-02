@@ -573,9 +573,13 @@
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
     let out = await applyTopic(text, out0, from, call);
+    // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
+    if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
     if (from === "en") {
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
+      out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2");
+      out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada");
       out = out.replace(/\b([Ss])e le arde\b/g, (m, s) => (s === "S" ? "Le" : "le") + " arde");
       // concordancia: "mis piernas se sienten entumecidos" → "entumecidas" (sustantivos femeninos del cuerpo)
       out = out.replace(/\b((?:las|mis|sus|ambas)\s+(?:piernas|manos|rodillas|caderas|muñecas|pantorrillas|rodillas|uñas|encías))(\s+(?:se\s+)?(?:sienten|están|estan|quedan|se ponen|parecen)\s+(?:muy\s+|tan\s+|un poco\s+)?)([a-záéíóúñ]+)os\b/giu, (m, n, mid, adj) => n + mid + adj + "as");
@@ -667,8 +671,14 @@
     // "qué cree que este causando" → "esté" (subjuntivo después de "cree que")
     return t.replace(/(qué\s+(?:cree|creen|piensa|piensan)\s+que\s+)este(\s+[\p{L}]+ndo)/giu, "$1esté$2");
   }
+  /** Dígitos dictados en palabras ("starts with the one nine", "seven two"): solo para el traductor se escriben con
+   *  cifras ("19", "72"); así quedan protegidos y nunca se pierde uno (antes "the one nine" → "el nueve"). Solo
+   *  secuencias de 2+ dígitos seguidos sin coma. */
+  const DIG = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
+  const DIG_RE = new RegExp(`\\b(?:${Object.keys(DIG).join("|")})(?:[\\s-]+(?:${Object.keys(DIG).join("|")}))+\\b`, "gi");
+  const spokenDigits = (t) => t.replace(DIG_RE, (m) => (/^oh\b/i.test(m) ? m : m.split(/[\s-]+/).map((w) => DIG[w.toLowerCase()]).join("")));
   async function translateRaw(text, from, quick, call) {
-    const src = from === "en" ? spokenHundreds(text) : darSolo(text);
+    const src = from === "en" ? spokenDigits(spokenHundreds(text)) : darSolo(text);
     const out = await mtCall(src, from, quick, call);
     if (!out || sameNumbers(src, out)) return out;
     const nums = [];
@@ -1073,6 +1083,7 @@
       .replace(/\b(the|a|its|this|that)\s+list(\s+(?:of|on|off|from)\s+(?:the|a|this|that|your|my|his|her)\s+(?:bottle|container|jar|cup|box|can|pot|pan|toilet|trash can|cooler|pill bottle))\b/gi, "$1 lid$2")
       .replace(/\b(child[-\s]?proof|childproof|safety|plastic|metal|bottle|jar|pot|toilet)\s+list\b/gi, "$1 lid")
       .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
+    text = text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");
     text = text.replace(/\b(table|tea)\s+spoons?\b/gi, (m) => m.replace(/\s+/, ""));
@@ -1091,7 +1102,11 @@
   function tidy(text, lang) {
     text = fixHours(contextFixes(applyFixes(text), lang));
     if (lang === "en") text = text.replace(/\b(two|three|four)[\s-]+d\b/gi, (m, w) => ({ two: "2", three: "3", four: "4" })[w.toLowerCase()] + "D");
-    else text = esPregunta(text.replace(/\bescalo\s+fr[ií]os\b/gi, (m) => (m[0] === "E" ? "E" : "e") + "scalofríos")).replace(/\b(dos|tres)[\s-]+de\b(?=\s*(?:$|[.,]|impres|anima|modelo|película|pelicula))/gi, (m, w) => (w.toLowerCase() === "dos" ? "2D" : "3D"));
+    else text = esPregunta(text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark")
+      // "el VIN del carro" se oye como "el bien del cargo" (número de serie del vehículo, en llamadas de seguros)
+      .replace(/\b(el|un|del|su|mi|ese|este)\s+(?:bien|vin|bin)\s+(del|de su|de mi)\s+(carro|cargo|coche|auto|vehículo|vehiculo|camioneta|troca)\b/gi, (m, a, de, c) => `${a} VIN ${de} ${/^cargo$/i.test(c) ? "carro" : c}`)
+      .replace(/\bn[uú]mero\s+(?:de\s+)?(?:bien|bin)\b/gi, "número VIN")
+      .replace(/\bescalo\s+fr[ií]os\b/gi, (m) => (m[0] === "E" ? "E" : "e") + "scalofríos")).replace(/\b(dos|tres)[\s-]+de\b(?=\s*(?:$|[.,]|impres|anima|modelo|película|pelicula))/gi, (m, w) => (w.toLowerCase() === "dos" ? "2D" : "3D"));
     return text;
   }
   const TO_INTERP = /\b(interpreter|interprete|tell (her|him|them|the patient)|ask (her|him|them|the patient)|digale|preguntele|dile|preguntale)\b/;
@@ -1133,7 +1148,10 @@
     const openEnd = !!last && /(,|;|:|\b(and|or|but|the|a|an|of|to|with|for|your|his|her|y|o|pero|de|del|el|la|los|las|que|con|para|su|sus|mi))\s*$/i.test((last._text || "").trim());
     const lowerStart = /^[a-záéíóúñ]/.test(text) && lang === "en";
     // (después de una pregunta, lo que sigue en minúscula es otro turno: "…sore throat?" + "six" no se une)
-    const contin = !!last && (openEnd || (lowerStart && !(prevPart && prevPart.question))) && now - last._t < CONT_MS;
+    // número dictado en pedazos con pausas largas ("…the policy number is 1-9-" + "666" + "seven, two"): misma fila
+    // mientras lo nuevo sea casi solo números y lo anterior termine en número o guion (hasta 20 s)
+    const numCont = !!last && last._lang === lang && !(prevPart && prevPart.question) && numericMostly(text) && /(\d|-|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))[.,]?\s*$/i.test((last._text || "").trim()) && now - last._t < 20000;
+    const contin = !!last && (openEnd || (lowerStart && !(prevPart && prevPart.question)) || numCont) && now - last._t < Math.max(CONT_MS, numCont ? 20000 : 0);
     const merge = !opts.replace && last && last._parts && !last.classList.contains("unclear") && last._lang === lang
       && (sameGroup || contin) && last._parts.length < 8 && !(prevPart && prevPart.question && !contin) && (!newTurn || contin);
     // el punto se quita solo si lo que sigue continúa la oración (un número dictado en partes o minúscula);

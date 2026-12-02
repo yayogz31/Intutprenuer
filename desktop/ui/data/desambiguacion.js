@@ -51,6 +51,7 @@ window.DESAMBIGUACION = [
   { dom: "seguros", en: "coverage", es: "cobertura" },
   { dom: "seguros", en: "insurance", es: "seguro", esCtx: "\\b(el|mi|su|tu|del|al|un|nuestro|este|ese|de)\\s+seguro\\b" },
   { dom: "seguros", en: "total loss", es: "pérdida total" },
+  { dom: "seguros", en: "plate", es: "placa", dir: "en", enCtx: "\\b(license|jersey|york|texas|california|florida|state|that'?s a|the|a)\\s+plate\\b", malEs: "plato" },
   { dom: "seguros", en: "insurance company / insurance companies", es: "compañía de seguros, compañías de seguros", malEs: "compañía de seguro, empresa seguro, empresa de seguro" },
   // ── Escuela (0.3.6) ──
   { dom: "escolar", en: "grades", es: "calificaciones", dir: "en", enCtx: "\\b(his|her|your|their|my|good|bad|failing|low|better|the)\\s+grades\\b", malEs: "grados, notas" },
@@ -161,6 +162,12 @@ window.FRASES_HECHAS = [
   { en: "UTI / UTIs", es: "infección urinaria, infecciones urinarias", dir: "en" },
   { en: "STI / STIs", es: "ITS, ITS", dir: "en", mal: "ETS / ETS" },
   { en: "go down a whole rabbit hole / go down a rabbit hole", es: "irse por las ramas, irse por las ramas", dir: "en", mal: "ir por un agujero de conejo, ir por todo un agujero de conejo / ir por un agujero de conejo, bajar por un agujero de conejo" },
+  // llamada de seguros del usuario (0.3.12)
+  { en: "license plate / license plates / license plate number", es: "placa, placas, número de placa", dir: "en", mal: "matrícula, matrícula del vehículo / matrículas / número de matrícula" },
+  { en: "nothing is pulling up / not pulling anything up / nothing pulled up", es: "no aparece nada, no me aparece nada, no apareció nada", dir: "en",
+    mal: "nada se está acercando, nada está apareciendo, nada se está levantando / no está sacando nada, no está levantando nada, no está apareciendo nada / nada se acercó, nada apareció" },
+  { en: "gotcha", es: "entendido", dir: "en", mal: "te tengo, lo tengo, te pillé" },
+  { en: "year, make, and model / year, make and model / year make and model", es: "año, marca y modelo, año, marca y modelo, año, marca y modelo", dir: "en", mal: "marca y modelo / marca y modelo / marca y modelo" },
   // prueba del usuario (0.3.11): tutorial de Unity
   { en: "character game object / game object / game objects", es: "objeto de juego del personaje, objeto de juego, objetos de juego", dir: "en",
     mal: "objeto del juego de caracteres, objeto de juego de caracteres / objeto del juego / objetos del juego" },

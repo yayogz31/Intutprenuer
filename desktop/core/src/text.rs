@@ -11,7 +11,7 @@ fn re(cell: &'static OnceLock<Regex>, pat: &str) -> &'static Regex {
 /// Frases que Whisper inventa con ruido o silencio.
 pub fn is_hallucination(t: &str) -> bool {
     static R: OnceLock<Regex> = OnceLock::new();
-    let r = re(&R, r"(?i)(gracias por ver|suscr[ií]bete|subt[ií]tulos|amara\.org|thank you for watching|thanks for watching|please subscribe|like and subscribe|www\.|\.com\b)");
+    let r = re(&R, r"(?i)(gracias por ver|suscr[ií]bete|subt[ií]tulos|amara\.org|thank you for watching|thanks for watching|please subscribe|like and subscribe|we'll see you (next time|in the next)|see you (next time|in the next (video|one|episode))|www\.|\.com\b)");
     r.is_match(t)
 }
 

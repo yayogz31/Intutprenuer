@@ -103,6 +103,18 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   r = await rows();
   check("\"six\" después de una pregunta va en su propia fila", r.length === 2 && !/throat\? six/i.test(r[0].text), r);
 
+  // 8) número dictado en pedazos con pausas largas (número inventado): una sola fila
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("And just to confirm, the policy number that you were given is 4-2-", "en", { group: 1 });
+  await sleep(3000);
+  await say("318", "en", { group: 2 });
+  await sleep(3000);
+  await say("Seven, six.", "en", { group: 3 });
+  await sleep(2500);
+  await say("Yes.", "en", { group: 4 });
+  r = await rows();
+  check("Número de póliza dictado en pedazos: una sola fila (y \"Yes.\" aparte)", r.length === 2 && /4-2- 318 Seven, six/.test(r[0].text), r);
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;
