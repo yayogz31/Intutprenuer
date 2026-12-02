@@ -108,7 +108,7 @@
 
   /** Encuentra grupos numéricos (palabras o cifras) en el texto normalizado.
    *  Devuelve [{a,b, raw, digits (concatenación de trozos), value (valor cardinal si es un solo trozo), chunks}] */
-  function numberGroups(n) {
+  function numberGroups(n, noMerge) {
     const toks = tokenize(n);
     const groups = [];
     let i = 0;
@@ -133,6 +133,7 @@
       groups.push({ a: toks[i].a, b: toks[j - 1].b, raw: n.slice(toks[i].a, toks[j - 1].b), digits, value: chunks.length === 1 ? chunks[0].val : null, chunks, words });
       i = j;
     }
+    if (noMerge) return groups;
     // une grupos de cifras separados solo por espacios, guiones o puntos: "123 45 6789", "555-123-4567"
     const merged = [];
     for (const g of groups) {
@@ -227,7 +228,7 @@
     F({ type: "plate", label: "Plate", kw: /\b(license plate|plate number|numero de placa|placas?)\b/, id: true, read: "license plate", readEs: "placa" }),
     F({ type: "dob", label: "Date of birth", kw: /\b(date of birth|birth ?date|born|dob|fecha de nacimiento|naci|cumpleanos)\b/, date: true, read: "date of birth", readEs: "fecha de nacimiento" }),
     F({ type: "name", label: "Name", kw: /\b(my name is|name is|full name|last name|first name|me llamo|mi nombre (completo )?es|se llama|nombre completo|apellido)\b/, name: true }),
-    F({ type: "address", label: "Address", kw: /\b(address|i live (at|on|in)|vivo en|direccion( es)?|domicilio)\b/, address: true }),
+    F({ type: "address", label: "Address", kw: /\b(address|(?:i|he|she|they|we|you) li(?:ve|ves) (at|on|in)|lives at|resides? at|vivo en|vive en|viven en|direccion( es)?|domicilio)\b/, address: true }),
     F({ type: "email", label: "Email", kw: /\b(e-?mail|correo( electronico)?)\b/, email: true }),
   ];
   const BY_TYPE = Object.fromEntries(FIELDS.map((f) => [f.type, f]));
@@ -254,8 +255,12 @@
    * Devuelve { items: [...], spans: [{a,b,label}], expect: nuevoEsperado }
    * text: texto original; n: texto normalizado (sin acentos, minúsculas) con map de posiciones.
    */
+  // estados de EE. UU. (en inglés y como se dicen en español), los de dos palabras primero
+  const STATE_RE = new RegExp("\\b(?:carolina del norte|carolina del sur|north carolina|south carolina|massachusetts|new hampshire|west virginia|north dakota|pennsylvania|rhode island|south dakota|nueva jersey|nuevo mexico|connecticut|mississippi|puerto rico|california|new jersey|new mexico|washington|nueva york|louisiana|minnesota|tennessee|wisconsin|arkansas|colorado|delaware|illinois|kentucky|maryland|michigan|missouri|nebraska|new york|oklahoma|virginia|alabama|arizona|florida|georgia|indiana|montana|vermont|wyoming|alaska|hawaii|kansas|nevada|oregon|idaho|maine|texas|iowa|ohio|utah)\\b");
+  const STOP_CITY = new Set("the a an is es in en of de to a my mi su your his her and y or o at from desde city ciudad state estado zip code codigo postal its it's que".split(" "));
   function extract(text, n, ctx) {
     const now = ctx.now || Date.now();
+    const n0 = n;   // antes de quitar los ordinales (para las direcciones: "175, 2nd St" no es "1752")
     // "3rd", "12th", "1st" → "3  ", "12  " (misma longitud para no mover posiciones)
     n = n.replace(/\b(\d{1,2})(st|nd|rd|th)\b/g, (m, d, sfx) => d + " ".repeat(sfx.length));
     const items = []; const spans = [];
@@ -302,6 +307,30 @@
       reserved.push([md.a, md.b]);
     }
     groups.forEach((g, k) => { if (reserved.some(([x, y]) => g.a >= x && g.b <= y)) used[k] = true; });
+
+    // ── ciudad, estado y código postal sin decir "address" ("Newark New Jersey 07107", "Miami, Florida, 33101")
+    if (!mentions.some((m) => m.f.address)) {
+      const st = n0.match(STATE_RE);
+      if (st) {
+        // ciudad: 1–2 palabras justo antes del estado, escritas con mayúscula en el original ("Newark", "San Antonio")
+        const pre = String(text).slice(0, st.index).replace(/[,.;:]+\s*$/, "").trim().split(/\s+/);
+        const before = [];
+        for (let k = pre.length - 1; k >= 0 && before.length < 2; k--) {
+          const w = pre[k].replace(/[^\p{L}'-]/gu, "");
+          if (!w || !/^\p{Lu}/u.test(w) || w === "I" || STOP_CITY.has(w.toLowerCase())) break;
+          before.unshift(w);
+        }
+        const after = n0.slice(st.index + st[0].length).match(/^\s*,?\s*(\d{5})\b/);
+        if (after || before.length) {
+          const city = before.join(" ");
+          const a = city ? Math.max(0, String(text).lastIndexOf(before[0], st.index)) : st.index;
+          const b = st.index + st[0].length + (after ? after[0].length : 0);
+          const val = cap(`${city ? city + ", " : ""}${st[0].trim()}${after ? " " + after[1] : ""}`);
+          add({ type: "address", label: "City / State / ZIP", value: val, raw: n0.slice(a, b), a, b, check: true, note: "Confirm city spelling", read: val });
+          if (after) groups.forEach((g, k) => { if (g.a >= a && g.b <= b) used[k] = true; });
+        }
+      }
+    }
 
     // ── números
     groups.forEach((g, k) => {
@@ -406,9 +435,11 @@
         let endTok = words.length - 1;
         const zipIdx = words.findIndex((w) => /^\d{5}$/.test(w.w)); if (zipIdx >= 0) endTok = zipIdx;
         const a = off + words[0].a, b = off + words[endTok].b;
-        // reemplaza números en palabras por cifras
-        let val = n.slice(a, b);
-        for (const g of numberGroups(val).reverse()) val = val.slice(0, g.a) + (g.value !== null && g.chunks.length === 1 ? g.value : g.digits) + val.slice(g.b);
+        // los números se dejan como se dijeron ("175, 2nd St" — nunca se juntan en "1752"); solo los dichos en
+        // palabras se escriben con cifras ("one seven five" → "175")
+        let val = n0.slice(a, b);
+        for (const g of numberGroups(val, true).reverse()) if (!/\d/.test(g.raw)) val = val.slice(0, g.a) + (g.value !== null && g.chunks.length === 1 ? g.value : g.digits) + val.slice(g.b);
+        val = val.replace(/\b(\d+)(st|nd|rd|th)\b/g, "$1$2");
         add({ type: "address", label: "Address", value: cap(val), raw: n.slice(a, b), a, b, check: true, note: "Confirm spelling of street and city", read: cap(val) });
       }
     }
@@ -522,5 +553,5 @@
     return value.replace(/\d(?=(?:\D*\d){4})/g, "•");
   }
 
-  root.KeyInfo = { extract, numberGroups, findDates, fmtDate, mask, findMeds, FIELDS };
+  root.KeyInfo = { extract, numberGroups, findDates, fmtDate, mask, findMeds, FIELDS, STATE_RE };
 })(typeof window !== "undefined" ? window : globalThis);

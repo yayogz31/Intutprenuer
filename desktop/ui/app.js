@@ -1099,8 +1099,12 @@
   const fixHours = (t) => t.replace(HORA_EN, (m, pre, h, mi) => (pre || "") + h + ":" + mi).replace(HORA_AT, (m, pre, h, mi) => `${pre} ${h}:${mi}`).replace(HORA_ES, (m, pre, h, mi) => `${pre} ${h}:${mi}`);
   /** Pregunta en español sin "¿" de apertura ("Siente dolor en el abdomen?"): se agrega al inicio de esa oración. */
   const esPregunta = (t) => t.replace(/(^|[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
+  /** "2ND." / "1ST" / "3RD" → "2nd", "1st", "3rd"; "ST"/"AVE" de una dirección → "St", "Ave". */
+  const fixOrdinals = (t) => t.replace(/\b(\d+)(ST|ND|RD|TH)\b/g, (m, d, s) => d + s.toLowerCase())
+    .replace(/\b(\d+(?:st|nd|rd|th))\.(?=\s+(?:ST|St|AVE|Ave|RD|Rd|DR|Dr|BLVD|Blvd|Street|Avenue)\b)/g, "$1")
+    .replace(/(^|\d(?:st|nd|rd|th)?\s+)(ST|AVE|RD|DR|BLVD|LN|CT)\b\.?/g, (m, pre, w) => pre + w.charAt(0) + w.slice(1).toLowerCase());
   function tidy(text, lang) {
-    text = fixHours(contextFixes(applyFixes(text), lang));
+    text = fixOrdinals(fixHours(contextFixes(applyFixes(text), lang)));
     if (lang === "en") text = text.replace(/\b(two|three|four)[\s-]+d\b/gi, (m, w) => ({ two: "2", three: "3", four: "4" })[w.toLowerCase()] + "D");
     else text = esPregunta(text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark")
       // "el VIN del carro" se oye como "el bien del cargo" (número de serie del vehículo, en llamadas de seguros)
@@ -1111,7 +1115,9 @@
   }
   const TO_INTERP = /\b(interpreter|interprete|tell (her|him|them|the patient)|ask (her|him|them|the patient)|digale|preguntele|dile|preguntale)\b/;
   const MERGE_MS = 2600;
-  const CONT_MS = 9000;   // una oración que quedó abierta se une con su continuación hasta 9 s después   // pedazos de una misma oración separados por pausas cortas se juntan en una fila
+  const CONT_MS = 9000;
+  const ADDR_START = /^(st|street|ave|avenue|rd|road|blvd|boulevard|dr|drive|ln|lane|ct|court|way|pl|place|apt|apartment|unit|suite|ste|floor|calle|avenida|apartamento|depto|departamento|interior|colonia|numero de apartamento|apartment number)\b/;
+  const ADDR_PREV = /\b(address|direccion|domicilio|street|st|ave|avenue|road|rd|drive|apartment|apt|unit|suite|calle|avenida|apartamento|vivo en|vive en|lives? (at|in|on))\b/;   // una oración que quedó abierta se une con su continuación hasta 9 s después   // pedazos de una misma oración separados por pausas cortas se juntan en una fila
   function handleFinal(text, lang, audio, conf, opts) {
     opts = opts || {};
     text = tidy(text.trim(), lang || langOf());
@@ -1151,14 +1157,19 @@
     // número dictado en pedazos con pausas largas ("…the policy number is 1-9-" + "666" + "seven, two"): misma fila
     // mientras lo nuevo sea casi solo números y lo anterior termine en número o guion (hasta 20 s)
     const numCont = !!last && last._lang === lang && !(prevPart && prevPart.question) && numericMostly(text) && /(\d|-|\b(?:zero|one|two|three|four|five|six|seven|eight|nine|cero|uno|dos|tres|cuatro|cinco|seis|siete|ocho|nueve))[.,]?\s*$/i.test((last._text || "").trim()) && now - last._t < 20000;
-    const contin = !!last && (openEnd || (lowerStart && !(prevPart && prevPart.question)) || numCont) && now - last._t < Math.max(CONT_MS, numCont ? 20000 : 0);
+    // dirección dicha en pedazos ("…the address is 175, 2nd." + "St apartment number 2", "Newark New Jersey" + "07107")
+    const lastT = strip((last && last._text) || "").trim();
+    const addrCont = !!last && last._lang === lang && !(prevPart && prevPart.question) && now - last._t < 20000
+      && (ADDR_START.test(strip(text).trim()) || /^\d{5}(-\d{4})?[.]?$/.test(text.trim()) || (window.KeyInfo && KeyInfo.STATE_RE && new RegExp("^" + KeyInfo.STATE_RE.source).test(strip(text).trim())))
+      && (ADDR_PREV.test(lastT) || /\d(st|nd|rd|th)?[.,]?$/.test(lastT) || (window.KeyInfo && KeyInfo.STATE_RE && new RegExp(KeyInfo.STATE_RE.source + "[.,]?$").test(lastT)));
+    const contin = !!last && (openEnd || (lowerStart && !(prevPart && prevPart.question)) || numCont || addrCont) && now - last._t < Math.max(CONT_MS, numCont || addrCont ? 20000 : 0);
     const merge = !opts.replace && last && last._parts && !last.classList.contains("unclear") && last._lang === lang
       && (sameGroup || contin) && last._parts.length < 8 && !(prevPart && prevPart.question && !contin) && (!newTurn || contin);
     // el punto se quita solo si lo que sigue continúa la oración (un número dictado en partes o minúscula);
     // si empieza otra oración ("… 457-892-1. The adjuster said…"), se conserva y la traducción no las junta
     const fwN = strip((text.match(/^[\p{L}\p{N}]+/u) || [""])[0]);
     const continues = /^[\p{N}]/u.test(text) || /^[a-záéíóúñ]/.test(text) || (fwN && window.KeyInfo && KeyInfo.numberGroups(fwN).length > 0);
-    if (merge && prevPart && /[^.]\.$/.test(prevPart.text) && continues) {
+    if (merge && prevPart && /[^.]\.$/.test(prevPart.text) && (continues || addrCont)) {
       // "The case number is 2024." + "3371." → una sola oración
       prevPart.text = prevPart.text.slice(0, -1); prevPart.html = analyze(prevPart.text).html;
       const fw = text.match(/^([A-ZÁÉÍÓÚÑ][a-záéíóúñ']+)\b/);
@@ -1176,6 +1187,15 @@
     const tags = [...a.doms, ...(a.question ? ["duda"] : []), ...(TO_INTERP.test(a.n) ? ["interp"] : [])];
     if (merge) {
       row = last;
+      // número o dirección en pedazos: Key info lee la fila completa ("1-9- 666 seven two…", "175, 2nd St apartment 2")
+      if (numCont || addrCont) {
+        const full = row._parts.map((p) => p.text).concat(text).join(" ");
+        const kr2 = extractKeys(analyze(full), rowId, row._parts[0].ctx);
+        if (kr2.items && kr2.items.length) {
+          dropPartKeys(new Set(row._parts.map((p) => p.id).concat(part.id)));
+          storeKeys(kr2.items.map((k) => ({ ...k, part: part.id })), rowId);
+        }
+      }
       withStableScroll(() => {
         row._parts.push(part);
         tags.forEach((t) => row._tags.add(t));
@@ -2081,5 +2101,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, splitSentences, fixPronouns, fixHours, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, splitSentences, fixPronouns, fixHours, fixOrdinals, wipe: () => { stop(true); wipe(); } };
 })();

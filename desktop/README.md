@@ -81,6 +81,15 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **Números dictados en pedazos:** "…the policy number is 1-9-" + "666" + "seven, two" (con pausas largas mientras
   el agente escribe) ahora quedan en **una sola fila**; "Yes." después va aparte.
 - **Dígitos en palabras:** "start with the one nine" se traduce "el 19" (antes "el nueve": se perdía un dígito).
+- **Direcciones:**
+  - Una dirección dicha en pedazos ("…the address is 175, 2nd." + "St apartment number 2", "Newark New Jersey" +
+    "07107") queda en una sola fila.
+  - **Key info** guarda la dirección completa y **con los números tal como se dijeron**: antes "175, 2nd St" se
+    guardaba como "1752 St" (juntaba dos números).
+  - Ciudad, estado y código postal se reconocen aunque no se diga "address" ("Newark, New Jersey 07107",
+    "San Antonio, Texas"); "I am from Texas" no cuenta como dirección.
+  - "2ND. ST" se escribe "2nd St".
+- **Números en pedazos en Key info:** un número de póliza dictado en varias partes se guarda completo, no en trozos.
 - **Frases inventadas por ruido o música de espera** ("We'll see you next time") ya no aparecen.
 - **Seguros:** plate → *placa* (no "plato"), license plate → *placa* (no "matrícula"), nothing is pulling up →
   *no aparece nada*, Gotcha → *Entendido*, year, make and model → *año, marca y modelo*, deletreo "B de Víctor" →

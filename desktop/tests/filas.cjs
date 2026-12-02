@@ -115,6 +115,27 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   r = await rows();
   check("Número de póliza dictado en pedazos: una sola fila (y \"Yes.\" aparte)", r.length === 2 && /4-2- 318 Seven, six/.test(r[0].text), r);
 
+  const keysText = () => page.$eval("#keys", (k) => k.textContent.replace(/\s+/g, " "));
+  check("Key info: el número de póliza en pedazos se guarda completo (42318 76)", /4231\s?876|42318\s?76|4231 876/.test((await keysText()).replace(/[•-]/g, "")), (await keysText()).slice(0, 300));
+
+  // 9) dirección en pedazos (dirección inventada): misma fila, formato "2nd St" y Key info completo
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Yeah, I got the, the address is 482, 3RD.", "en", { group: 1 });
+  await sleep(4000);
+  await say("ST apartment number 5", "en", { group: 2 });
+  await sleep(2700);
+  await say("What's the city, state, and zip code?", "en", { group: 3 });
+  await sleep(2700);
+  await say("Springfield Illinois", "en", { group: 4 });
+  await sleep(3000);
+  await say("62704", "en", { group: 5 });
+  r = await rows();
+  check("Dirección en pedazos: \"482, 3rd St apartment number 5\" en una fila", r.length === 3 && /482, 3rd St apartment number 5/.test(r[0].text), r);
+  check("Ciudad + código postal en una fila", r[2] && /Springfield Illinois 62704/.test(r[2].text), r[2]);
+  const kt = await keysText();
+  check("Key info: dirección completa (sin juntar 482 y 3 en \"4823\")", /482,? 3rd St Apartment Number 5/i.test(kt) && !/4823/.test(kt), kt.slice(0, 300));
+  check("Key info: Springfield, Illinois 62704", /Springfield, Illinois 62704/i.test(kt), kt.slice(0, 300));
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;

@@ -828,5 +828,65 @@
   "ok": true,
   "traduccion": "Para hacer eso, tendría que modificar la escala, así que póngala tal vez en 0.7.",
   "fallas": []
+ },
+ "cl9-01": {
+  "ok": true,
+  "traduccion": "Y eso es una placa de Nueva Jersey.",
+  "fallas": []
+ },
+ "cl9-02": {
+  "ok": true,
+  "traduccion": "Déjeme tratar de buscarlo con la placa muy rápido.",
+  "fallas": []
+ },
+ "cl9-03": {
+  "ok": true,
+  "traduccion": "De acuerdo. No aparece nada con la placa.",
+  "fallas": []
+ },
+ "cl9-04": {
+  "ok": true,
+  "traduccion": "Solo está diciendo que no hay un reclamo, así que no me aparece nada para mí.",
+  "fallas": []
+ },
+ "cl9-05": {
+  "ok": true,
+  "traduccion": "Entendido. ¿Entonces solo está tratando de confirmar si el otro vehículo es un cliente?",
+  "fallas": []
+ },
+ "cl9-06": {
+  "ok": true,
+  "traduccion": "¿Y qué es el año, marca y modelo para el vehículo?",
+  "fallas": []
+ },
+ "cl9-07": {
+  "ok": true,
+  "traduccion": "Los números de póliza que comienzan con el 19 son típicamente comerciales.",
+  "fallas": []
+ },
+ "cl9-08": {
+  "ok": true,
+  "traduccion": "¿Cómo se le dio ese número de póliza? ¿Creó un informe policial?",
+  "fallas": []
+ },
+ "cl9-09": {
+  "ok": true,
+  "traduccion": "Muchas gracias por su ayuda esta mañana. Se lo agradezco.",
+  "fallas": []
+ },
+ "cl9-10": {
+  "ok": true,
+  "traduccion": "Está bien, sí, señor. ¿Estamos buscando un número de póliza?",
+  "fallas": []
+ },
+ "cl9-11": {
+  "ok": true,
+  "traduccion": "No, I don't, because he ran away. I only have that policy number and the VIN in the car.",
+  "fallas": []
+ },
+ "cl9-12": {
+  "ok": true,
+  "traduccion": "License plate number C19-380. B as in Victor and D as in finger.",
+  "fallas": []
  }
 }
