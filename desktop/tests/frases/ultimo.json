@@ -933,5 +933,145 @@
   "ok": true,
   "traduccion": "Excelente. Gracias. ¿Cómo podemos ayudarle hoy?",
   "fallas": []
+ },
+ "far-01": {
+  "ok": true,
+  "traduccion": "Su receta está lista para recoger en el mostrador de la farmacia.",
+  "fallas": []
+ },
+ "far-02": {
+  "ok": true,
+  "traduccion": "Su seguro requiere una autorización previa de su médico antes de que podamos surtirlo.",
+  "fallas": []
+ },
+ "far-03": {
+  "ok": true,
+  "traduccion": "Es demasiado pronto para resurtir esta medicación; puede resurtirlo después del 15.",
+  "fallas": []
+ },
+ "far-04": {
+  "ok": true,
+  "traduccion": "No tiene resurtidos, por lo que necesitamos una nueva receta de su médico.",
+  "fallas": []
+ },
+ "far-05": {
+  "ok": true,
+  "traduccion": "La versión genérica cuesta $10 y la marca cuesta $85.",
+  "fallas": []
+ },
+ "far-06": {
+  "ok": true,
+  "traduccion": "Su copago por un suministro de 90 días es de $25.",
+  "fallas": []
+ },
+ "far-07": {
+  "ok": true,
+  "traduccion": "Esta medicación necesita mantenerse refrigerado, por lo que alguien debe firmar para la entrega.",
+  "fallas": []
+ },
+ "far-08": {
+  "ok": true,
+  "traduccion": "La medicación está agotada temporalmente, por lo que se enviará la próxima semana.",
+  "fallas": []
+ },
+ "far-09": {
+  "ok": true,
+  "traduccion": "Tome dos tabletas por vía oral cada 12 horas con alimentos.",
+  "fallas": []
+ },
+ "far-10": {
+  "ok": true,
+  "traduccion": "No beba alcohol mientras esté tomando esta medicación porque puede marearlo.",
+  "fallas": []
+ },
+ "far-11": {
+  "ok": true,
+  "traduccion": "El farmacéutico desea hablar con usted sobre posibles efectos secundarios.",
+  "fallas": []
+ },
+ "far-12": {
+  "ok": true,
+  "traduccion": "¿Puede confirmar su fecha de nacimiento y el número de receta, por favor?",
+  "fallas": []
+ },
+ "far-13": {
+  "ok": true,
+  "traduccion": "Su seguro rechazó la reclamación porque la medicación no está en su formulario.",
+  "fallas": []
+ },
+ "far-14": {
+  "ok": true,
+  "traduccion": "Podemos transferir su receta a otra farmacia más cercana a su hogar.",
+  "fallas": []
+ },
+ "far-15": {
+  "ok": true,
+  "traduccion": "El inyector de la pluma viene con agujas, y por favor use un recipiente de objetos punzantes.",
+  "fallas": []
+ },
+ "far-16": {
+  "ok": true,
+  "traduccion": "¿Quiere registrarse para resurtidos automáticas?",
+  "fallas": []
+ },
+ "far-17": {
+  "ok": true,
+  "traduccion": "La farmacia especializada le llamará para programar la entrega.",
+  "fallas": []
+ },
+ "far-18": {
+  "ok": true,
+  "traduccion": "¿Es alérgico a cualesquiera medicamentos?",
+  "fallas": []
+ },
+ "far-19": {
+  "ok": true,
+  "traduccion": "I have no refills left from the prescription.",
+  "fallas": []
+ },
+ "far-20": {
+  "ok": true,
+  "traduccion": "Insurance doesn't want to cover my generic pill.",
+  "fallas": []
+ },
+ "far-21": {
+  "ok": true,
+  "traduccion": "I was overcharged in copay.",
+  "fallas": []
+ },
+ "far-22": {
+  "ok": true,
+  "traduccion": "I need to fill out my 500 milligram metformin prescription.",
+  "fallas": []
+ },
+ "far-23": {
+  "ok": true,
+  "traduccion": "That medicine gives me dizziness and stomach ache.",
+  "fallas": []
+ },
+ "far-24": {
+  "ok": true,
+  "traduccion": "When will my medication be delivered?",
+  "fallas": []
+ },
+ "far-25": {
+  "ok": true,
+  "traduccion": "The prescription already expired and the doctor hasn't sent me a new one.",
+  "fallas": []
+ },
+ "far-26": {
+  "ok": true,
+  "traduccion": "My prescription number is 4 5 7 2 1 9 8.",
+  "fallas": []
+ },
+ "far-27": {
+  "ok": true,
+  "traduccion": "The pharmacist told me that the copay is $15.",
+  "fallas": []
+ },
+ "far-28": {
+  "ok": true,
+  "traduccion": "Mi mamá necesita sus pastillas para la presión, el resurtido se hace tarde.",
+  "fallas": []
  }
 }

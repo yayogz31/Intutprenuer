@@ -2893,7 +2893,8 @@
    ],
    "texto": "The medication is on backorder, so it will ship next week.",
    "debe": [
-    "agotado|pedido pendiente|no hay existencia|no tenemos existencia"
+    "agotad|pedido pendiente|no hay existencia|no tenemos existencia",
+    "se enviara"
    ],
    "no_debe": [
     "orden atrasada"
