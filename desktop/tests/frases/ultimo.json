@@ -808,5 +808,25 @@
   "ok": true,
   "traduccion": "the medication",
   "fallas": []
+ },
+ "cl8-01": {
+  "ok": true,
+  "traduccion": "Bueno, primero vamos a empezar por crear el objeto de juego del personaje.",
+  "fallas": []
+ },
+ "cl8-02": {
+  "ok": true,
+  "traduccion": "Haga un buen controlador de personaje para que podamos mover a nuestro personaje en el mundo.",
+  "fallas": []
+ },
+ "cl8-03": {
+  "ok": true,
+  "traduccion": "Siempre debe separar la parte visual de la lógica.",
+  "fallas": []
+ },
+ "cl8-04": {
+  "ok": true,
+  "traduccion": "Para hacer eso, tendría que modificar la escala, así que póngala tal vez en 0.7.",
+  "fallas": []
  }
 }
