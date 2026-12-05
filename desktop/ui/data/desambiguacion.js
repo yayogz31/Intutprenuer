@@ -178,6 +178,9 @@ window.FRASES_HECHAS = [
   // llamada de emergencia (911) del usuario
   { en: "put away any pets / put away your pets / throw away any pets / secure any pets / put away the pets", es: "encierre a sus mascotas, encierre a sus mascotas, encierre a sus mascotas, encierre a sus mascotas, encierre a las mascotas", dir: "en",
     mal: "guarde cualquier mascota, aparte cualquier mascota / guarde sus mascotas, aparte sus mascotas / deseche cualquier mascota, tire cualquier mascota / asegure cualquier mascota / guarde las mascotas" },
+  { en: "do you need Fire Rescue to respond out / do you need fire rescue to respond", es: "necesita que vayan los bomberos, necesita que vayan los bomberos", dir: "en" },
+  { en: "I have them responding out to you / I have them driving out to you / I have them on the way", es: "ya van en camino hacia usted, ya van en camino hacia usted, ya van en camino", dir: "en", mal: "tengo el en camino hacia usted, tengo que responderle / los tengo en camino hacia usted / los tengo en camino" },
+  { en: "I want you to put away any pets / I want you to put away your pets", es: "quiero que encierre a sus mascotas, quiero que encierre a sus mascotas", dir: "en", mal: "quiero que vaya a encierre a sus mascotas / quiero que vaya a encierre a sus mascotas" },
   { en: "opening statement", es: "declaración inicial", dir: "en", mal: "estado de cuenta de apertura, estado de apertura, declaración de apertura" },
   { en: "Fire Rescue", es: "los bomberos", dir: "en", mal: "Rescate de Bomberos, Rescate de Incendios, rescate de incendios, ayuda de bomberos" },
   { en: "driving out to you / responding out to you / on the way to you", es: "en camino hacia usted, en camino hacia usted, en camino hacia usted", dir: "en",

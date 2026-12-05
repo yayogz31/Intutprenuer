@@ -3310,7 +3310,8 @@
    ],
    "no_debe": [
     "deseche",
-    "tire"
+    "tire",
+    "vaya a encierre"
    ]
   },
   {
@@ -3341,7 +3342,8 @@
     "bomberos"
    ],
    "no_debe": [
-    "Rescate de Incendios"
+    "Rescate de Incendios",
+    "¿¿"
    ]
   },
   {
@@ -3372,7 +3374,8 @@
     "en camino"
    ],
    "no_debe": [
-    "responderle"
+    "responderle",
+    "Tengo el"
    ]
   },
   {
@@ -3412,10 +3415,12 @@
    ],
    "texto": "Stay on the line with me, and stay calm.",
    "debe": [
-    "quédese|permanezca|siga"
+    "manténgase|quédese|permanezca|siga"
    ],
    "no_debe": [
-    "quédate"
+    "quédate",
+    "mantente",
+    "mantén "
    ]
   }
  ]

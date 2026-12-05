@@ -620,6 +620,8 @@
       out = out.replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamando (?:desde|de) /gu, "Le habla $1, de ")
         .replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamándo(le|lo|la)\b/gu, "Le habla $1, llamándo$2")
         .replace(/(^|[.!?¿¡]\s*)Grandioso([.!,])/g, "$1Excelente$2")
+        .replace(/\bvaya a (encierre|guarde|aleje|quite|saque)\b/g, "$1")
+        .replace(/(^|[.!?]\s+)([¿¡])(\p{Ll})/gu, (m, p, q, c) => p + q + c.toUpperCase())
         // "de el Programa" → "del Programa" (no toca "de él")
         .replace(/\b([Dd])e el\b/g, "$1el")
         // "¿Está bien, me puede dar…?" → "Está bien, ¿me puede dar…?" (la pregunta empieza después de la muletilla)
