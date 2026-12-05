@@ -52,7 +52,7 @@
   }
 
   // ───────────────── Configuración (solo preferencias, nunca texto de llamadas) ─────────────────
-  const cfg = Object.assign({ name: "", id: "", local: false, lang: "auto", source: "system", light: false, translate: true, audience: "provider", precise: true, mask: true, fontSize: 15, collapsed: {}, perf: "auto", whisperSmall: true, cols: "orig", usted: true }, store.get("inturp.cfg", {}));
+  const cfg = Object.assign({ name: "", id: "", local: false, lang: "auto", source: "system", light: false, translate: true, audience: "provider", precise: true, mask: true, fontSize: 15, collapsed: {}, perf: "auto", whisperSmall: true, cols: "orig", usted: true, theme: "system" }, store.get("inturp.cfg", {}));
 
   // ───────────────── Perfil de rendimiento (se adapta a cada dispositivo) ─────────────────
   // Lite: sin Whisper, menos trabajo en vivo (equipos modestos).  Balanced: Whisper solo corrige frases dudosas.
@@ -1785,6 +1785,8 @@
     $("cfgTranslate").checked = cfg.translate;
     $("cfgTranslate").onchange = (e) => { cfg.translate = e.target.checked; saveCfg(); };
     $("cfgUsted").checked = cfg.usted !== false;
+    $("cfgTheme").value = cfg.theme || "system";
+    $("cfgTheme").onchange = (e) => { cfg.theme = e.target.value; saveCfg(); if (window.Native.applyTheme) window.Native.applyTheme(cfg.theme); };
     $("cfgUsted").onchange = (e) => { cfg.usted = e.target.checked; saveCfg(); };
     $("trInfo").textContent = "Offline translator (opus-mt) running on this computer.";
 

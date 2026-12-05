@@ -8,6 +8,7 @@
   <meta name="referrer" content="no-referrer">
   <title>Inturpreneur</title>
   <link rel="stylesheet" href="styles.css">
+  <script src="native.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -158,6 +159,9 @@
       <label>Your name (for cards) <input id="cfgName" type="text"></label>
       <label>Your interpreter ID <input id="cfgId" type="text"></label>
       <label class="row"><input id="cfgMask" type="checkbox"> Hide SSN and card numbers on screen (click "Show" to reveal)</label>
+      <label>Appearance
+        <select id="cfgTheme"><option value="system">Same as Windows</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
       <h3>Speech engine</h3>
       <label class="row"><input id="cfgPrecise" type="checkbox"> High-accuracy transcript</label>
       <p class="hint">Text appears instantly; a moment later the accuracy engine re-checks each sentence and corrects it (marked ✓). Everything runs on this computer.</p>
@@ -296,7 +300,6 @@
 
   <div id="toast" class="toast" hidden></div>
 
-  <script src="native.js"></script>
   <script src="data/glosario.js"></script>
   <script src="data/medicamentos.js"></script>
   <script src="data/vacunas.js"></script>

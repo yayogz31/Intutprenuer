@@ -47,5 +47,11 @@
       },
     },
   };
+  // tema elegido en Settings ("light" / "dark"); si no, sigue a Windows. Se aplica antes de dibujar la ventana.
+  window.Native.applyTheme = (t) => {
+    if (t === "light" || t === "dark") document.documentElement.dataset.theme = t;
+    else delete document.documentElement.dataset.theme;
+  };
+  try { window.Native.applyTheme((cfg["inturp.cfg"] || {}).theme); } catch (e) { /* sin tema guardado */ }
   window.addEventListener("beforeunload", () => { if (saveT) { clearTimeout(saveT); flush(); } });
 })();
