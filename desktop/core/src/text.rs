@@ -11,7 +11,7 @@ fn re(cell: &'static OnceLock<Regex>, pat: &str) -> &'static Regex {
 /// Frases que Whisper inventa con ruido o silencio.
 pub fn is_hallucination(t: &str) -> bool {
     static R: OnceLock<Regex> = OnceLock::new();
-    let r = re(&R, r"(?i)(gracias por ver|suscr[ií]bete|subt[ií]tulos|amara\.org|thank you for watching|thanks for watching|please subscribe|like and subscribe|we'll see you (next time|in the next)|see you (next time|in the next (video|one|episode))|www\.|\.com\b)");
+    let r = re(&R, r"(?i)(gracias por ver|suscr[ií]bete|subt[ií]tulos|amara\.org|thank you for watching|thanks for watching|please subscribe|like and subscribe|we'll see you (next time|in the next)|antarctica films|cc (by|por) |subt[ií]tulos (realizados )?por|see you (next time|in the next (video|one|episode))|www\.|\.com\b)");
     r.is_match(t)
 }
 
@@ -36,6 +36,9 @@ pub fn clean(raw: &str) -> String {
     let mut t = raw.replace(['\n', '\r'], " ");
     // "(Susurro)", "[Music]", "(risas)", "*tos*"
     t = re(&ANN, r"\s*(\[[^\]]{1,25}\]|\([^)]{1,25}\)|\*[^*]{1,25}\*|♪+)\s*").replace_all(&t, " ").into_owned();
+    // anotaciones de sonido en mayúsculas ("PHONE RINGS", "MUSIC PLAYING"): no son habla
+    static SND: OnceLock<Regex> = OnceLock::new();
+    t = re(&SND, r"\b(?:PHONE|TELEPHONE|DIAL TONE|MUSIC|BEEP|BEEPS|BEEPING|RINGS|RINGING|SILENCE|NOISE|STATIC|LAUGHS|LAUGHING|COUGHS|COUGHING|SIGHS|APPLAUSE|CLICKS?)(?:\s+(?:RINGS|RINGING|PLAYING|BEEPS|TONE|CONTINUES))*\b[.!]?").replace_all(&t, " ").into_owned();
     // "6th, 7th, 8th" → "6 7 8" (listas de dígitos escritas como ordinales)
     let ord2 = re(&ORD2, r"(?i)(st|nd|rd|th)");
     t = re(&ORD, r"(?i)\b\d{1,2}(?:st|nd|rd|th)(?:,?\s+\d{1,2}(?:st|nd|rd|th))+\b")

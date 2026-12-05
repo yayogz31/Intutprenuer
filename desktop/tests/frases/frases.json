@@ -3296,6 +3296,127 @@
    "no_debe": [
     "ones ones"
    ]
+  },
+  {
+   "id": "em-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Okay, I want you to put away any pets before they get there.",
+   "debe": [
+    "mascotas"
+   ],
+   "no_debe": [
+    "deseche",
+    "tire"
+   ]
+  },
+  {
+   "id": "em-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Okay, I want you to throw away any pets before they get there.",
+   "debe": [
+    "encierre"
+   ],
+   "no_debe": [
+    "deseche",
+    "tire"
+   ]
+  },
+  {
+   "id": "em-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Do you need Fire Rescue to respond out?",
+   "debe": [
+    "bomberos"
+   ],
+   "no_debe": [
+    "Rescate de Incendios"
+   ]
+  },
+  {
+   "id": "em-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "I have them driving out to you right now.",
+   "debe": [
+    "en camino"
+   ],
+   "no_debe": [
+    "echándole",
+    "conduciendo"
+   ]
+  },
+  {
+   "id": "em-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "I have them responding out to you, okay?",
+   "debe": [
+    "en camino"
+   ],
+   "no_debe": [
+    "responderle"
+   ]
+  },
+  {
+   "id": "em-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Don't have anything to eat or drink until they get there.",
+   "debe": [
+    "no coma ni beba nada"
+   ],
+   "no_debe": [
+    "tendrá nada"
+   ]
+  },
+  {
+   "id": "em-07",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [],
+   "texto": "The lawyer will give an opening statement tomorrow.",
+   "debe": [
+    "declaración inicial"
+   ],
+   "no_debe": [
+    "estado de cuenta"
+   ]
+  },
+  {
+   "id": "em-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Stay on the line with me, and stay calm.",
+   "debe": [
+    "quédese|permanezca|siga"
+   ],
+   "no_debe": [
+    "quédate"
+   ]
   }
  ]
 }

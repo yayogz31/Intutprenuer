@@ -76,6 +76,20 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.15 (tras tu llamada de emergencia)
+
+- **"put away any pets"** (o "throw away", como a veces lo oye el reconocimiento) ahora se traduce
+  **"encierre a sus mascotas"**. Antes salía "deseche cualquier mascota".
+- **Frases de emergencias:**
+  - "Fire Rescue" → "los bomberos".
+  - "I have them driving / responding out to you" → "van en camino hacia usted".
+  - "Do you need Fire Rescue to respond out?" → "¿necesita que vayan los bomberos?".
+  - "Don't have anything to eat or drink" → "no coma ni beba nada".
+- **"opening statement"** → "declaración inicial", ya no "estado de cuenta de apertura".
+- **Siempre de usted:** "quédate" → "quédese". "Este es X llamándole" → "Le habla X".
+- **Textos que no son voz:** ya no aparecen textos inventados por el reconocimiento ("CC by Antarctica Films…",
+  "Subtítulos realizados por…"). Tampoco las notas de sonido en mayúsculas, como "PHONE RINGS".
+
 ## Novedades de 0.3.14 (tras tu prueba con 0.3.13)
 
 - **Español mejor reconocido:** antes de cada frase, el motor preciso recibe palabras clave del tema para reconocer

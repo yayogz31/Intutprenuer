@@ -175,6 +175,16 @@ window.FRASES_HECHAS = [
   { en: "UTI / UTIs", es: "infección urinaria, infecciones urinarias", dir: "en" },
   { en: "STI / STIs", es: "ITS, ITS", dir: "en", mal: "ETS / ETS" },
   { en: "go down a whole rabbit hole / go down a rabbit hole", es: "irse por las ramas, irse por las ramas", dir: "en", mal: "ir por un agujero de conejo, ir por todo un agujero de conejo / ir por un agujero de conejo, bajar por un agujero de conejo" },
+  // llamada de emergencia (911) del usuario
+  { en: "put away any pets / put away your pets / throw away any pets / secure any pets / put away the pets", es: "encierre a sus mascotas, encierre a sus mascotas, encierre a sus mascotas, encierre a sus mascotas, encierre a las mascotas", dir: "en",
+    mal: "guarde cualquier mascota, aparte cualquier mascota / guarde sus mascotas, aparte sus mascotas / deseche cualquier mascota, tire cualquier mascota / asegure cualquier mascota / guarde las mascotas" },
+  { en: "opening statement", es: "declaración inicial", dir: "en", mal: "estado de cuenta de apertura, estado de apertura, declaración de apertura" },
+  { en: "Fire Rescue", es: "los bomberos", dir: "en", mal: "Rescate de Bomberos, Rescate de Incendios, rescate de incendios, ayuda de bomberos" },
+  { en: "driving out to you / responding out to you / on the way to you", es: "en camino hacia usted, en camino hacia usted, en camino hacia usted", dir: "en",
+    mal: "echándole de aquí, conduciendo hacia usted, conduciendo hacia ti / respondiéndole, respondiendo a usted, que responderle / en camino a usted" },
+  { en: "to respond out / respond out", es: "que vayan, que vayan", dir: "en", mal: "para responder, responder / responde, responder" },
+  { en: "don't have anything to eat or drink / do not have anything to eat or drink", es: "no coma ni beba nada, no coma ni beba nada", dir: "en",
+    mal: "no tendrá nada que comer ni beber, no tenga nada que comer ni beber, no tome nada de comer ni de beber / no tendrá nada que comer ni beber, no tenga nada que comer ni beber" },
   // prueba del usuario con 0.3.13
   { en: "streaks of pus", es: "rayas de pus", dir: "en" },
   { en: "white patches / white patch", es: "manchas blancas, mancha blanca", dir: "en", mal: "parches blancos / parche blanco" },

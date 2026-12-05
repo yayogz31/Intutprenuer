@@ -618,6 +618,7 @@
       out = out.replace(/(\d[\d,]*(?:\.\d{2})?) d[oó]lares\b/g, (m, n) => (text.includes("$" + n) ? "$" + n : m));
       // teléfono: "This is Amanda calling from…" → "Le habla Amanda, de…" (no "Esta es Amanda llamando desde")
       out = out.replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamando (?:desde|de) /gu, "Le habla $1, de ")
+        .replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamándo(le|lo|la)\b/gu, "Le habla $1, llamándo$2")
         .replace(/(^|[.!?¿¡]\s*)Grandioso([.!,])/g, "$1Excelente$2")
         // "de el Programa" → "del Programa" (no toca "de él")
         .replace(/\b([Dd])e el\b/g, "$1el")
@@ -1127,7 +1128,7 @@
       .replace(/\b(the|a|its|this|that)\s+list(\s+(?:of|on|off|from)\s+(?:the|a|this|that|your|my|his|her)\s+(?:bottle|container|jar|cup|box|can|pot|pan|toilet|trash can|cooler|pill bottle))\b/gi, "$1 lid$2")
       .replace(/\b(child[-\s]?proof|childproof|safety|plastic|metal|bottle|jar|pot|toilet)\s+list\b/gi, "$1 lid")
       .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
-    text = text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark").replace(/\bnymph\s+(nodes?|glands?)\b/gi, "lymph $1");
+    text = text.replace(/\bthrow away (any|your|the) pets\b/gi, "put away $1 pets").replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark").replace(/\bnymph\s+(nodes?|glands?)\b/gi, "lymph $1");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");
     text = text.replace(/\b(table|tea)\s+spoons?\b/gi, (m) => m.replace(/\s+/, ""));
