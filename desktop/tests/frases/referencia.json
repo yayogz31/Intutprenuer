@@ -1103,5 +1103,45 @@
   "ok": true,
   "traduccion": "Yes, yes, those exact ones. He's already got those.",
   "fallas": []
+ },
+ "em-01": {
+  "ok": true,
+  "traduccion": "Bueno, quiero que encierre a sus mascotas antes de que lleguen.",
+  "fallas": []
+ },
+ "em-02": {
+  "ok": true,
+  "traduccion": "Bueno, quiero que encierre a sus mascotas antes de que lleguen.",
+  "fallas": []
+ },
+ "em-03": {
+  "ok": true,
+  "traduccion": "¿Necesita que vayan los bomberos?",
+  "fallas": []
+ },
+ "em-04": {
+  "ok": true,
+  "traduccion": "Ya van en camino hacia usted ahora mismo.",
+  "fallas": []
+ },
+ "em-05": {
+  "ok": true,
+  "traduccion": "Ya van en camino hacia usted, ¿de acuerdo?",
+  "fallas": []
+ },
+ "em-06": {
+  "ok": true,
+  "traduccion": "No coma ni beba nada hasta que llegue allí.",
+  "fallas": []
+ },
+ "em-07": {
+  "ok": true,
+  "traduccion": "El abogado dará una declaración inicial mañana.",
+  "fallas": []
+ },
+ "em-08": {
+  "ok": true,
+  "traduccion": "Manténgase en la línea conmigo y mantenga la calma.",
+  "fallas": []
  }
 }
