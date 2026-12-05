@@ -1143,5 +1143,80 @@
   "ok": true,
   "traduccion": "Manténgase en la línea conmigo y mantenga la calma.",
   "fallas": []
+ },
+ "lg-01": {
+  "ok": true,
+  "traduccion": "Tiene derecho a guardar silencio. Cualquier cosa que diga puede ser usada en su contra en un tribunal de justicia.",
+  "fallas": []
+ },
+ "lg-02": {
+  "ok": true,
+  "traduccion": "Tiene derecho en este momento a hablar con un abogado y tenerlo presente mientras lo interrogan. Si no puede pagar un abogado se le nombrará uno para que lo represente para preguntas si lo desea.",
+  "fallas": []
+ },
+ "lg-03": {
+  "ok": true,
+  "traduccion": "Usted puede decidir en cualquier momento ejercer sus derechos y no responder a ninguna pregunta o hacer ninguna declaración.",
+  "fallas": []
+ },
+ "lg-04": {
+  "ok": true,
+  "traduccion": "¿Puede pedirle por favor deletrear su apellido?",
+  "fallas": []
+ },
+ "lg-05": {
+  "ok": true,
+  "traduccion": "Bueno, entonces solo espere ahí. La policía viene a la dirección para reunirse con usted.",
+  "fallas": []
+ },
+ "em-09": {
+  "ok": true,
+  "traduccion": "¿Y luego su fecha de nacimiento? Marzo.",
+  "fallas": []
+ },
+ "em-10": {
+  "ok": true,
+  "traduccion": "Está bien, acuéstese de lado si puede.",
+  "fallas": []
+ },
+ "em-11": {
+  "ok": true,
+  "traduccion": "¿Puede abrirnos la puerta?",
+  "fallas": []
+ },
+ "em-12": {
+  "ok": true,
+  "traduccion": "¿Cuál es la emergencia médica?",
+  "fallas": []
+ },
+ "em-13": {
+  "ok": true,
+  "traduccion": "Míreme.",
+  "fallas": []
+ },
+ "em-14": {
+  "ok": true,
+  "traduccion": "Lo siento, habló demasiado rápido. ¿Qué pasa?",
+  "fallas": []
+ },
+ "em-15": {
+  "ok": true,
+  "traduccion": "No estamos peleando.",
+  "fallas": []
+ },
+ "em-16": {
+  "ok": true,
+  "traduccion": "Lo sé. Solo tiene dolor. No se preocupe.",
+  "fallas": []
+ },
+ "em-17": {
+  "ok": true,
+  "traduccion": "No entendí eso, intérprete.",
+  "fallas": []
+ },
+ "em-18": {
+  "ok": true,
+  "traduccion": "Deletréelo en español.",
+  "fallas": []
  }
 }
