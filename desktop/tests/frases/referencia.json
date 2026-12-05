@@ -1073,5 +1073,35 @@
   "ok": true,
   "traduccion": "Mi mamá necesita sus pastillas para la presión, el resurtido se hace tarde.",
   "fallas": []
+ },
+ "cl11-01": {
+  "ok": true,
+  "traduccion": "¿Como rayas de pus o manchas blancas?",
+  "fallas": []
+ },
+ "cl11-02": {
+  "ok": true,
+  "traduccion": "Puedo ver esos puntos que mencionó. Sus amígdalas también están hinchadas.",
+  "fallas": []
+ },
+ "cl11-03": {
+  "ok": true,
+  "traduccion": "No, voy a tomarle una muestra de la garganta dos veces.",
+  "fallas": []
+ },
+ "cl11-04": {
+  "ok": true,
+  "traduccion": "He's nauseous, but he doesn't throw up anything.",
+  "fallas": []
+ },
+ "cl11-05": {
+  "ok": true,
+  "traduccion": "The only one he hasn't received is the annual flu vaccine.",
+  "fallas": []
+ },
+ "cl11-06": {
+  "ok": true,
+  "traduccion": "Yes, yes, those exact ones. He's already got those.",
+  "fallas": []
  }
 }
