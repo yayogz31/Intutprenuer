@@ -49,9 +49,14 @@ pub fn clean(raw: &str) -> String {
     t = re(&DOTS, r"(\s*\.{3}\S{0,3}\.{3})+").replace_all(&t, "…").into_owned();
     t = dedupe_words(&t);
     t = cut_loops(&t);
+    t = cut_num_loops(&t);
     t = re(&SP, r"\s+").replace_all(&t, " ").trim().to_string();
     // "- " al inicio y "..." sueltos que Whisper agrega a veces
     t = t.trim_start_matches(['-', '–', '—', ' ']).to_string();
+    // "you" suelto: Whisper lo inventa sobre silencio o ruido
+    if t.trim_matches(|c: char| !c.is_alphanumeric()).eq_ignore_ascii_case("you") {
+        return String::new();
+    }
     if is_hallucination(&t) || is_repetitive(&t) {
         return String::new();
     }
@@ -59,6 +64,48 @@ pub fn clean(raw: &str) -> String {
 }
 
 /// Whisper a veces repite la misma frase en bucle: se conserva la primera vez y se corta el resto.
+/// Grupo de dígitos en bucle ("05-0503-0503-0503-0503-0503-0"): el mismo grupo de 3+ dígitos 4+ veces seguidas
+/// se deja una sola vez (y se quita el pedazo final que es solo el inicio del grupo). Nadie dicta el mismo grupo
+/// de 3+ dígitos cuatro veces seguidas; con 2 o 3 repeticiones no se toca nada.
+pub fn cut_num_loops(t: &str) -> String {
+    static R: OnceLock<Regex> = OnceLock::new();
+    re(&R, r"\d{3,}(?:[-\s]\d{3,}){3,}(?:[-\s]\d{1,2}\b)?")
+        .replace_all(t, |c: &regex::Captures| {
+            let s = &c[0];
+            let parts: Vec<&str> = s.split(|ch: char| ch == '-' || ch.is_whitespace()).collect();
+            let seps: Vec<char> = s.chars().filter(|ch| *ch == '-' || ch.is_whitespace()).collect();
+            let mut keep: Vec<usize> = Vec::new();
+            let mut i = 0;
+            while i < parts.len() {
+                let mut j = i;
+                while j + 1 < parts.len() && parts[j + 1] == parts[i] {
+                    j += 1;
+                }
+                keep.push(i);
+                if j - i + 1 >= 4 {
+                    // pedazo final que solo repite el inicio del grupo ("…-0503-0")
+                    if j + 2 == parts.len() && parts[i].starts_with(parts[j + 1]) && parts[j + 1].len() < parts[i].len() {
+                        j += 1;
+                    }
+                } else {
+                    for k in i + 1..=j {
+                        keep.push(k);
+                    }
+                }
+                i = j + 1;
+            }
+            let mut out = String::new();
+            for (n, &k) in keep.iter().enumerate() {
+                if n > 0 {
+                    out.push(if k > 0 { seps[k - 1] } else { '-' });
+                }
+                out.push_str(parts[k]);
+            }
+            out
+        })
+        .into_owned()
+}
+
 pub fn cut_loops(t: &str) -> String {
     let toks: Vec<&str> = t.split_whitespace().collect();
     let norm: Vec<String> = toks.iter().map(|w| w.trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase()).collect();

@@ -377,7 +377,7 @@
     const terms = []; const spans = [];
     if (termRe) {
       termRe.lastIndex = 0; let m;
-      const nT = n.replace(/-/g, " ");
+      const nT = n.replace(/-/g, " ").replace(/\b(opening statements?|(?:make|making|made|give|any) (?:any |a )?statements?)\b/g, (m) => " ".repeat(m.length));
       while ((m = termRe.exec(nT))) {
         const e = termIndex.get(m[1]);
         if (e) { terms.push(e); spans.push({ a: m.index, b: m.index + m[0].length, kind: "term", e }); }
@@ -390,8 +390,11 @@
       spans.push({ a: m2.index, b: m2.index + m2[0].length, kind: "num" });
     }
     const score = { medico: 0, legal: 0, bancario: 0, seguros: 0, escolar: 0 };
-    for (const d of DOMS) { if (kwRe[d]) score[d] += (n.match(kwRe[d]) || []).length; }
-    for (const e of terms) if (score[e.dom] !== undefined) score[e.dom] += 2;
+    // un deletreo ("G-E-R-A-R-D-O", "R E L") no dice nada del tema
+    if (/^[\s\p{P}]*(?:\p{L}[\s.,-]+){2,}\p{L}[\s\p{P}]*$/u.test(text)) { terms.length = 0; spans.length = 0; } else {
+      for (const d of DOMS) { if (kwRe[d]) score[d] += (n.match(kwRe[d]) || []).length; }
+      for (const e of terms) if (score[e.dom] !== undefined) score[e.dom] += 2;
+    }
     const max = Math.max(...Object.values(score));
     const doms = max > 0 ? DOMS.filter((d) => score[d] > 0 && score[d] >= max * 0.5) : [];
     // una frase que empieza en minúscula continúa la anterior ("…do a culture," + "which will take one to two days"):
@@ -606,6 +609,12 @@
     // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
     if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
     if (from === "en") {
+      // un mes suelto ("March.") no es un verbo ("Marcha")
+      const mes = /^\s*(January|February|March|April|May|June|July|August|September|October|November|December)([.!?]?)\s*$/.exec(text);
+      if (mes) return { January: "Enero", February: "Febrero", March: "Marzo", April: "Abril", May: "Mayo", June: "Junio", July: "Julio",
+        August: "Agosto", September: "Septiembre", October: "Octubre", November: "Noviembre", December: "Diciembre" }[mes[1]] + (mes[2] || ".");
+      // guion de diálogo al inicio que el traductor agrega ("- Mira.")
+      if (!/^\s*[-–—]/.test(text)) out = out.replace(/^\s*[-–—]\s+/, "");
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
       out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2");
@@ -621,6 +630,9 @@
         .replace(/\b[EeÉé]st[ae] es ([A-ZÁÉÍÓÚÑ][\p{L}'-]+(?: [A-ZÁÉÍÓÚÑ][\p{L}'-]+)?) llamándo(le|lo|la)\b/gu, "Le habla $1, llamándo$2")
         .replace(/(^|[.!?¿¡]\s*)Grandioso([.!,])/g, "$1Excelente$2")
         .replace(/\bvaya a (encierre|guarde|aleje|quite|saque)\b/g, "$1")
+        .replace(/(^|[.!?]\s+|¿)Es capaz de\b/g, "$1Puede").replace(/¿es capaz de\b/g, "¿puede")
+        .replace(/¿Qué es (el|la|su) (dirección|nombre|número|emergencia|apellido|fecha|código)/g, "¿Cuál es $1 $2")
+        .replace(/\b([Ll])o se([.!?,]|$)/g, "$1o sé$2").replace(/\bAdios\b/g, "Adiós")
         .replace(/(^|[.!?]\s+)([¿¡])(\p{Ll})/gu, (m, p, q, c) => p + q + c.toUpperCase())
         // "de el Programa" → "del Programa" (no toca "de él")
         .replace(/\b([Dd])e el\b/g, "$1el")
@@ -1130,6 +1142,13 @@
       .replace(/\b(the|a|its|this|that)\s+list(\s+(?:of|on|off|from)\s+(?:the|a|this|that|your|my|his|her)\s+(?:bottle|container|jar|cup|box|can|pot|pan|toilet|trash can|cooler|pill bottle))\b/gi, "$1 lid$2")
       .replace(/\b(child[-\s]?proof|childproof|safety|plastic|metal|bottle|jar|pot|toilet)\s+list\b/gi, "$1 lid")
       .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
+    // advertencia de derechos (Miranda) que el reconocimiento escribe mal (llamada del usuario, 0.3.14)
+    text = text.replace(/\b(?:Do|Did)\s+you have the right to remain silent\s*\?/gi, "You have the right to remain silent.")
+      .replace(/(\bused against you in a court of law)\s*\?/gi, "$1.")
+      .replace(/\b(?:D\s+)?you'?re right,? (?:at )?this time,? (?:I|to) talk to a lawyer\b/gi, "You have the right at this time to talk to a lawyer")
+      .replace(/\bwith you or while you are being questioned\b/gi, "with you while you are being questioned")
+      .replace(/(\bquestioned\.)\s*You cannot afford to hire (?:a )?lawyer\b/gi, "$1 If you cannot afford to hire a lawyer")
+      .replace(/\bprimeiro\s+(?:numero|nome|nombre)\b/gi, "first name");
     text = text.replace(/\bthrow away (any|your|the) pets\b/gi, "put away $1 pets").replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark").replace(/\bnymph\s+(nodes?|glands?)\b/gi, "lymph $1");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");

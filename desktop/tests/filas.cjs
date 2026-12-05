@@ -136,6 +136,19 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   check("Key info: dirección completa (sin juntar 482 y 3 en \"4823\")", /482,? 3rd St Apartment Number 5/i.test(kt) && !/4823/.test(kt), kt.slice(0, 300));
   check("Key info: Springfield, Illinois 62704", /Springfield, Illinois 62704/i.test(kt), kt.slice(0, 300));
 
+  // 10) temas de fila (llamada de policía del usuario, 0.3.14): "statements" de los derechos no es de banco,
+  //     y un deletreo no tiene tema
+  const dm = await page.evaluate(() => [
+    window.__inturp.analyze("You can decide any time to exercise your rights and not answer any questions or make any statements.").doms,
+    window.__inturp.analyze("Interpreter, do not say the opening statement disclosure on this call.").doms,
+    window.__inturp.analyze("G-E-R-A-R-D-O").doms,
+    window.__inturp.analyze("Can I get a copy of my bank statement?").doms,
+  ]);
+  check("\"exercise your rights … statements\": tema legal, no banco", dm[0].includes("legal") && !dm[0].includes("bancario"), dm[0]);
+  check("\"opening statement\" no es de banco", !dm[1].includes("bancario"), dm[1]);
+  check("Deletreo sin tema", dm[2].length === 0, dm[2]);
+  check("\"bank statement\" sigue siendo de banco", dm[3].includes("bancario"), dm[3]);
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;

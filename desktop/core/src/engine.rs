@@ -1560,6 +1560,11 @@ mod tests {
         assert!(new_turn("Sí, claro."));
         assert!(!new_turn("3371."));
         assert_eq!(text::clean("PHONE RINGS"), "");
+        assert_eq!(text::clean("05-0503-0503-0503-0503-0503-0503-0503-0"), "05-0503");
+        assert_eq!(text::clean("555-0123-0123 and 4567"), "555-0123-0123 and 4567");
+        assert_eq!(text::clean("123 456 789 101"), "123 456 789 101");
+        assert_eq!(text::clean("You."), "");
+        assert_eq!(text::clean("You too."), "You too.");
         assert!(text::is_hallucination("CC by Antarctica Films Argentina"));
         assert_eq!(text::clean("Okay, the DMV said yes."), "Okay, the DMV said yes.");
         let hints = vec!["medication".to_string(), "es:medicamento".to_string(), "es:fiebre".to_string()];

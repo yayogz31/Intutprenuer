@@ -87,6 +87,23 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "Don't have anything to eat or drink" → "no coma ni beba nada".
 - **"opening statement"** → "declaración inicial", ya no "estado de cuenta de apertura".
 - **Siempre de usted:** "quédate" → "quédese". "Este es X llamándole" → "Le habla X".
+- **Llamadas de policía (advertencia de derechos):**
+  - Se corrige lo que el reconocimiento escribe mal ("Do you have the right…?", "You're right this time…").
+  - Se traduce con las frases estándar: "Tiene derecho a guardar silencio…", "…en un tribunal de justicia",
+    "Si no puede pagar un abogado, se le nombrará uno…".
+- **Más frases de emergencias:**
+  - "lie on your side" → "acuéstese de lado".
+  - "Are you able to unlock the door for us?" → "¿Puede abrirnos la puerta?".
+  - "What is the emergency?" → "¿Cuál es…?".
+  - "We are not fighting" → "No estamos peleando".
+  - "I didn't understand that" → "No entendí eso".
+- **Más usted:** míreme, váyase, deletréelo, consígalos, olvídese.
+- **Meses:** "March." suelto → "Marzo" (antes "Marcha").
+- **Tema correcto:** "make any statements" y "opening statement" ya no marcan la fila como Banking. Un
+  deletreo (G-E-R…) ya no se marca como Medical.
+- **Números en bucle:** si el reconocimiento repite el mismo grupo de dígitos muchas veces ("0503-0503-0503-…"),
+  se deja una sola vez.
+- **"you" suelto:** ya no aparece una fila con solo "you"; el reconocimiento lo inventa en los silencios.
 - **Textos que no son voz:** ya no aparecen textos inventados por el reconocimiento ("CC by Antarctica Films…",
   "Subtítulos realizados por…"). Tampoco las notas de sonido en mayúsculas, como "PHONE RINGS".
 

@@ -3422,6 +3422,240 @@
     "mantente",
     "mantén "
    ]
+  },
+  {
+   "id": "lg-01",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "Do you have the right to remain silent? Anything you say can be used against you in a court of law?",
+   "debe": [
+    "Tiene derecho a guardar silencio",
+    "tribunal de justicia"
+   ],
+   "no_debe": [
+    "¿Tiene derecho"
+   ]
+  },
+  {
+   "id": "lg-02",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "D You're right this time I talk to a lawyer and have him present with you or while you are being questioned. You cannot afford to hire lawyer one will be appointed to represent you for questioning if you wish.",
+   "debe": [
+    "derecho",
+    "abogado",
+    "no puede pagar"
+   ],
+   "no_debe": [
+    "razón",
+    "permitirse"
+   ]
+  },
+  {
+   "id": "lg-03",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "You can decide any time to exercise your rights and not answer any questions or make any statements.",
+   "debe": [
+    "derechos",
+    "declaraci"
+   ],
+   "no_debe": [
+    "estado de cuenta"
+   ]
+  },
+  {
+   "id": "lg-04",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "Can you please have him spell his last name?",
+   "debe": [
+    "pedirle"
+   ],
+   "no_debe": [
+    "tenerlo",
+    "que deletrear"
+   ]
+  },
+  {
+   "id": "lg-05",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "Okay, so just wait there. The police are coming to the address to meet you.",
+   "debe": [
+    "espere"
+   ],
+   "no_debe": [
+    "espera allí"
+   ]
+  },
+  {
+   "id": "em-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "And then his birthday? March.",
+   "debe": [
+    "marzo|Marzo"
+   ],
+   "no_debe": [
+    "Marcha"
+   ]
+  },
+  {
+   "id": "em-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Okay, lie on your side if you're able to.",
+   "debe": [
+    "acuéstese de lado"
+   ],
+   "no_debe": [
+    "de su lado"
+   ]
+  },
+  {
+   "id": "em-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Are you able to unlock the door for us?",
+   "debe": [
+    "Puede"
+   ],
+   "no_debe": [
+    "capaz"
+   ]
+  },
+  {
+   "id": "em-12",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "What is the medical emergency?",
+   "debe": [
+    "¿Cuál es"
+   ],
+   "no_debe": [
+    "¿Qué es"
+   ]
+  },
+  {
+   "id": "em-13",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Look at me.",
+   "debe": [
+    "Míreme"
+   ],
+   "no_debe": [
+    "Mírame"
+   ]
+  },
+  {
+   "id": "em-14",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "I'm sorry, you went too fast. What is it?",
+   "debe": [
+    "rápido"
+   ],
+   "no_debe": [
+    "Siento que",
+    "hayas"
+   ]
+  },
+  {
+   "id": "em-15",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "We are not fighting.",
+   "debe": [
+    "peleando"
+   ],
+   "no_debe": [
+    "luchando"
+   ]
+  },
+  {
+   "id": "em-16",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "I know. You're just in pain. Don't worry.",
+   "debe": [
+    "Lo sé",
+    "dolor"
+   ],
+   "no_debe": [
+    "en el dolor"
+   ]
+  },
+  {
+   "id": "em-17",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "I didn't understand that, interpreter.",
+   "debe": [
+    "No entendí"
+   ],
+   "no_debe": [
+    "entendía"
+   ]
+  },
+  {
+   "id": "em-18",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Before I start talking to him I need to let him know his rights."
+   ],
+   "texto": "Spell it in Spanish.",
+   "debe": [
+    "Deletréelo|deletréelo|Deletree"
+   ],
+   "no_debe": [
+    "Deletrealo",
+    "Deletréalo"
+   ]
   }
  ]
 }
