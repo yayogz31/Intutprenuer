@@ -1559,5 +1559,8 @@ mod tests {
         assert!(new_turn("Can you ask the patient if she filed a police report?"));
         assert!(new_turn("Sí, claro."));
         assert!(!new_turn("3371."));
+        let hints = vec!["medication".to_string(), "es:medicamento".to_string(), "es:fiebre".to_string()];
+        assert!(text::build_prompt("es", &hints, &[]).contains("medicamento") && !text::build_prompt("es", &hints, &[]).contains("medication"));
+        assert!(text::build_prompt("en", &hints, &[]).contains("medication") && !text::build_prompt("en", &hints, &[]).contains("fiebre"));
     }
 }

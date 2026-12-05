@@ -37,6 +37,7 @@ window.DESAMBIGUACION = [
   { dom: "medico", en: "pills", es: "pastillas" },
   { dom: "medico", en: "shot / shots", es: "inyección, inyecciones", dir: "en", malEs: "disparo, disparos, tiro, tiros" },
   { dom: "medico", en: "copay / copays", es: "copago, copagos" },
+  { dom: "medico", en: "spots", es: "puntos", dir: "en", enCtx: "\\b(those|these|the|red|white|some|few)\\s+spots\\b", malEs: "lugares, sitios" },
   { dom: "medico", en: "tablespoon / tablespoons", es: "cucharada, cucharadas", dir: "en", malEs: "cuchara de mesa, cucharas de mesa, cuchara sopera, cuchara, cucharas" },
   { dom: "medico", en: "teaspoon / teaspoons", es: "cucharadita, cucharaditas", dir: "en", malEs: "cucharilla, cucharillas, cucharita, cucharitas" },
   { dom: "medico", en: "topical", es: "tópico", dir: "en", malEs: "tema, temático" },
@@ -112,6 +113,17 @@ window.TERMINOS_BASE = [
 
 /* Términos más útiles por tema para el reconocimiento de voz (initial_prompt), en cuanto se detecta el tema.
  * Antes van tu vocabulario y los términos ya oídos en la llamada; después, el resto del glosario del tema. */
+/* Los mismos temas en español: se le dan al reconocimiento de voz solo en las frases en español. */
+window.TERMINOS_TEMA_ES = {
+  general: ["seguro", "cita", "receta", "cuenta", "reclamo", "abogado", "número de póliza"],
+  medico: ["medicamento", "medicamentos", "receta", "resurtido", "farmacia", "pastillas", "fiebre", "dolor", "garganta",
+    "náuseas", "vómito", "vacuna", "cita", "seguro médico", "presión", "azúcar", "diabetes", "doctor", "doctora"],
+  seguros: ["reclamo", "póliza", "deducible", "perito", "choque", "placa", "aseguranza", "carro", "grúa", "taller"],
+  bancario: ["cuenta", "tarjeta", "cargo", "saldo", "depósito", "préstamo", "hipoteca", "transferencia", "cheque"],
+  legal: ["abogado", "audiencia", "corte", "fianza", "juez", "cargos", "caso", "migración", "permiso de trabajo"],
+  escolar: ["maestra", "maestro", "escuela", "calificaciones", "boleta", "faltas", "junta", "director", "tarea"],
+};
+
 window.TERMINOS_TEMA = {
   medico: ["prior authorization", "copay", "deductible", "refill", "pharmacy", "prescription", "milligrams", "twice a day",
     "electroencephalogram", "EEG", "MRI", "seizure", "labs", "neurologist",
@@ -163,6 +175,9 @@ window.FRASES_HECHAS = [
   { en: "UTI / UTIs", es: "infección urinaria, infecciones urinarias", dir: "en" },
   { en: "STI / STIs", es: "ITS, ITS", dir: "en", mal: "ETS / ETS" },
   { en: "go down a whole rabbit hole / go down a rabbit hole", es: "irse por las ramas, irse por las ramas", dir: "en", mal: "ir por un agujero de conejo, ir por todo un agujero de conejo / ir por un agujero de conejo, bajar por un agujero de conejo" },
+  // prueba del usuario con 0.3.13
+  { en: "streaks of pus", es: "rayas de pus", dir: "en" },
+  { en: "white patches / white patch", es: "manchas blancas, mancha blanca", dir: "en", mal: "parches blancos / parche blanco" },
   // llamada de farmacia del usuario (0.3.13)
   { en: "for pickup / ready to pick up", es: "para recoger, lista para recoger", dir: "en", mal: "para su recogida, para recogida, para la recogida / listo para recoger" },
   { en: "on backorder / backordered / back order", es: "agotado temporalmente, agotado temporalmente, pedido pendiente", dir: "en",

@@ -3197,6 +3197,105 @@
     "blood pressure|pastillas",
     "refill|resurtido"
    ]
+  },
+  {
+   "id": "cl11-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "Like streaks of pus or white patches?",
+   "debe": [
+    "rayas de pus",
+    "manchas blancas"
+   ]
+  },
+  {
+   "id": "cl11-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "I can see those spots you mentioned. His tonsils are also swollen.",
+   "debe": [
+    "puntos"
+   ],
+   "no_debe": [
+    "lugares"
+   ]
+  },
+  {
+   "id": "cl11-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "The doctor will check your son's throat today."
+   ],
+   "texto": "No, I'm going to swab his throat twice.",
+   "debe": [
+    "voy a tomarle"
+   ],
+   "no_debe": [
+    "voy a ir a"
+   ]
+  },
+  {
+   "id": "cl11-04",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Have you noticed any discharge coming out of his throat?",
+     "en"
+    ],
+    [
+     "So he hasn't had any headache, rash, nausea, vomiting, or body aches, right?",
+     "en"
+    ],
+    [
+     "Sixteen.",
+     "en"
+    ]
+   ],
+   "texto": "Tiene náuseas, pero no vomita nada.",
+   "debe": [
+    "he"
+   ],
+   "no_debe": [
+    "she"
+   ]
+  },
+  {
+   "id": "cl11-05",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "La única que no ha recibido es la vacuna anual de la dipe.",
+   "debe": [
+    "flu"
+   ],
+   "no_debe": [
+    "dipe"
+   ]
+  },
+  {
+   "id": "cl11-06",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    "Mi hijo tiene fiebre y le duele la garganta."
+   ],
+   "texto": "Sí, sí, esas mismas. Ya recibió esas.",
+   "debe": [
+    "ones|same"
+   ],
+   "no_debe": [
+    "ones ones"
+   ]
   }
  ]
 }

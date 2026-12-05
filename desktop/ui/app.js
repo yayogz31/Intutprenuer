@@ -602,14 +602,14 @@
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
     let out = await applyTopic(text, out0, from, call);
-    if (from === "es") out = out.replace(/\btextes\b/g, "texts");
+    if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
     if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
     if (from === "en") {
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
       out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2");
-      out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada");
+      out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada").replace(/\bvoy a ir a (tomarle|palparle|revisarle)\b/g, "voy a $1");
       // farmacia: una receta se "surte", no se "llena" ("fill it" → "surtirla"; "refill" → "resurtir")
       if (/\b(re)?fill(s|ed|ing)?\b/i.test(text)) out = out.replace(/\bvolver a (?:llenar|rellenar)(lo|la|los|las)?\b/g, "resurtir$1")
         .replace(/\b(?:re)?llenar(lo|la|los|las)?\b/g, "surtir$1").replace(/\brellen(o|a|ar)\b/g, (m, x) => (x === "ar" ? "resurtir" : "resurtid" + x));
@@ -1127,7 +1127,7 @@
       .replace(/\b(the|a|its|this|that)\s+list(\s+(?:of|on|off|from)\s+(?:the|a|this|that|your|my|his|her)\s+(?:bottle|container|jar|cup|box|can|pot|pan|toilet|trash can|cooler|pill bottle))\b/gi, "$1 lid$2")
       .replace(/\b(child[-\s]?proof|childproof|safety|plastic|metal|bottle|jar|pot|toilet)\s+list\b/gi, "$1 lid")
       .replace(/\blist\s+(is|was)\s+(loose|open|stuck|broken|off|on tight|tight)\b/gi, "lid $1 $2");
-    text = text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark");
+    text = text.replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark").replace(/\bnymph\s+(nodes?|glands?)\b/gi, "lymph $1");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");
     text = text.replace(/\b(table|tea)\s+spoons?\b/gi, (m) => m.replace(/\s+/, ""));
@@ -1154,6 +1154,7 @@
       // "el VIN del carro" se oye como "el bien del cargo" (número de serie del vehículo, en llamadas de seguros)
       .replace(/\b(el|un|del|su|mi|ese|este)\s+(?:bien|vin|bin)\s+(del|de su|de mi)\s+(carro|cargo|coche|auto|vehículo|vehiculo|camioneta|troca)\b/gi, (m, a, de, c) => `${a} VIN ${de} ${/^cargo$/i.test(c) ? "carro" : c}`)
       .replace(/\bn[uú]mero\s+(?:de\s+)?(?:bien|bin)\b/gi, "número VIN")
+      .replace(/\b(la|de la|contra la|vacuna anual de la|vacuna de la)\s+dipe\b/gi, "$1 gripe")
       .replace(/\bescalo\s+fr[ií]os\b/gi, (m) => (m[0] === "E" ? "E" : "e") + "scalofríos")).replace(/\b(dos|tres)[\s-]+de\b(?=\s*(?:$|[.,]|impres|anima|modelo|película|pelicula))/gi, (m, w) => (w.toLowerCase() === "dos" ? "2D" : "3D"));
     return text;
   }
@@ -1291,6 +1292,8 @@
   const SRC_M = /\bel\b(?= (tiene|esta|estuvo|tuvo|no|ya|fue|se|dice|dijo))|\b(ellos|hijo|nino|esposo|papa|padre|senor|abuelo|hermano|tio|nieto|novio|doctor|medico|el paciente)\b/;
   function countGender(text, lang) {
     if (!session) return;
+    // filas cortas (un número del narrador, "Okay.") no cuentan ni borran lo anterior
+    if (String(text).trim().split(/\s+/).filter((w) => /\p{L}{2,}/u.test(w)).length < 3) return;
     const g = session.gender, t = lang === "es" ? strip(text) : text.toLowerCase();
     const re = lang === "es" ? G_ES : G_EN;
     g.m *= 0.93; g.f *= 0.93;   // lo reciente pesa más (despacio: las filas cortas, como un "Six.", no borran lo anterior)
@@ -1578,6 +1581,13 @@
     if (dom) for (const t of (window.TERMINOS_TEMA || {})[dom] || []) add(t);
     if (dom) for (const g of glossary) { if (out.length >= 40) break; if (g.dom === dom) add(g.t); }
     else for (const t of window.TERMINOS_BASE || []) add(t);   // aún sin tema: términos clave de todos los temas
+    // y su versión en español (con "es:" delante): el núcleo se los da al modelo solo en las frases en español
+    const esOut = [];
+    const addEs = (t) => { t = String(t || "").split(/[,/]/)[0].trim(); if (t && t.length <= 40 && !esOut.includes("es:" + t)) esOut.push("es:" + t); };
+    for (const m of myTerms) if (m.es) addEs(m.es);
+    for (const t of (window.TERMINOS_TEMA_ES || {})[dom || "general"] || []) addEs(t);
+    if (dom) for (const g of glossary) { if (esOut.length >= 30) break; if (g.dom === dom && g.tr) addEs(g.tr); }
+    out.push(...esOut);
     const key = out.join("|");
     if (key === hintsKey) return;
     hintsKey = key;

@@ -126,6 +126,14 @@ pub fn build_prompt(lang: &str, terms: &[String], recent: &[(String, String)]) -
     let mut p = String::new();
     let mut tl: Vec<&str> = Vec::new();
     let mut len = 0;
+    // los términos en español llegan con "es:" delante: a una frase en español se le dan solo esos (una lista en
+    // inglés confundía al modelo: "¿Y le va a dar medicamento para la fiebre?" salía "indicamiento para la sierre")
+    let terms: Vec<&str> = terms.iter().filter_map(|t| match (lang, t.strip_prefix("es:")) {
+        ("es", Some(x)) => Some(x),
+        ("es", None) => None,
+        (_, Some(_)) => None,
+        (_, None) => Some(t.as_str()),
+    }).collect();
     for t in terms {
         if len + t.len() > 260 {
             break;

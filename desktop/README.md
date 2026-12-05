@@ -76,6 +76,16 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.14 (tras tu prueba con 0.3.13)
+
+- **Español mejor reconocido:** antes de cada frase, el motor preciso recibe palabras clave del tema para reconocer
+  mejor la terminología. Hasta ahora eran solo en inglés, también para las frases en español (y lo confundían:
+  "¿Y le va a dar medicamento para la fiebre?" salió "indicamiento para la sierre"). Ahora a las frases en español
+  se le dan términos en español (*medicamento, fiebre, receta, garganta…*).
+- **"streaks of pus"** ya no se pierde (→ *rayas de pus*); spots → *puntos* (no "lugares"); "nymph nodes" →
+  *lymph nodes*; "la dipe" → *la gripe*; "those exact ones ones" → sin repetir; "voy a ir a tomarle" → *voy a tomarle*.
+- **Él / ella:** las filas cortas del narrador ("Sixteen.") ya no hacen que la app olvide que se habla de un niño.
+
 ## Novedades de 0.3.13 (tras tu llamada de farmacia)
 
 - **Los nombres no se traducen:** "mi nombre es elizabeth ríos" salía "my name is elizabeth rivers". Ahora el nombre
