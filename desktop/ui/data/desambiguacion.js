@@ -181,6 +181,12 @@ window.FRASES_HECHAS = [
   { en: "do you need Fire Rescue to respond out / do you need fire rescue to respond", es: "necesita que vayan los bomberos, necesita que vayan los bomberos", dir: "en" },
   { en: "I have them responding out to you / I have them driving out to you / I have them on the way", es: "ya van en camino hacia usted, ya van en camino hacia usted, ya van en camino", dir: "en", mal: "tengo el en camino hacia usted, tengo que responderle / los tengo en camino hacia usted / los tengo en camino" },
   { en: "I want you to put away any pets / I want you to put away your pets", es: "quiero que encierre a sus mascotas, quiero que encierre a sus mascotas", dir: "en", mal: "quiero que vaya a encierre a sus mascotas / quiero que vaya a encierre a sus mascotas" },
+  // "deputy" en una llamada de policía o 911 es el oficial del sheriff, no un "diputado"
+  { en: "deputy director / deputy sheriff / deputies / the deputy / deputy", es: "subdirector, oficial del sheriff, oficiales, el oficial, oficial", dir: "en",
+    mal: "director adjunto, director diputado / diputado del sheriff, alguacil adjunto / diputados, ayudantes / el diputado, el ayudante, al diputado, al ayudante / diputado, ayudante" },
+  { en: "get them to turn it down / turn the music down / turn it down", es: "que le bajen el volumen, bajar el volumen de la música, bajarle el volumen", dir: "en",
+    mal: "hacer que lo rechacen, que lo rechacen / rechazar la música / rechazarlo" },
+  { en: "heading out that way / heading your way", es: "en camino hacia allá, en camino hacia usted", dir: "en", mal: "dirigiéndose hacia allá, dirigiéndose de esa manera / dirigiéndose hacia usted, dirigiéndose a su manera" },
   // llamadas de policía y 911 (advertencia de derechos, Miranda)
   { en: "you have the right to remain silent", es: "tiene derecho a guardar silencio", dir: "en" },
   { en: "can be used against you in a court of law / can and will be used against you in a court of law", es: "puede ser usada en su contra en un tribunal de justicia, puede y será usada en su contra en un tribunal de justicia", dir: "en", mal: "puede ser usada en su contra en un tribunal / puede y será usada en su contra en un tribunal" },

@@ -3656,6 +3656,86 @@
     "Deletrealo",
     "Deletréalo"
    ]
+  },
+  {
+   "id": "dp-01",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Sheriff's office, 911, what is the address of your emergency?"
+   ],
+   "texto": "Do you want to speak with the deputy when he comes out?",
+   "debe": [
+    "oficial"
+   ],
+   "no_debe": [
+    "diputado",
+    "ayudante"
+   ]
+  },
+  {
+   "id": "dp-02",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Sheriff's office, 911, what is the address of your emergency?"
+   ],
+   "texto": "All right, well, we've got the deputy heading out that way to try to get them to turn it down.",
+   "debe": [
+    "oficial",
+    "baj",
+    "camino"
+   ],
+   "no_debe": [
+    "rechac",
+    "diputado",
+    "ayudante"
+   ]
+  },
+  {
+   "id": "dp-03",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "This is 911, what is the address of your emergency?"
+   ],
+   "texto": "Thank you Okay.",
+   "debe": [
+    "Gracias"
+   ],
+   "no_debe": [
+    "evaluación"
+   ]
+  },
+  {
+   "id": "dp-04",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    "¿Cuál es la dirección de su casa?"
+   ],
+   "texto": "Sí, el número es 3.6, 41, 22.",
+   "debe": [
+    "3, 6"
+   ],
+   "no_debe": [
+    "3.6"
+   ]
+  },
+  {
+   "id": "dp-05",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son."
+   ],
+   "texto": "The deputy director of the school will call you.",
+   "debe": [
+    "subdirector"
+   ],
+   "no_debe": [
+    "diputado"
+   ]
   }
  ]
 }

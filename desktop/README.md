@@ -76,6 +76,18 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.16 (tras tu llamada al sheriff)
+
+- **"deputy"** en una llamada de policía o 911 → "el oficial". Antes salía "diputado" o "ayudante".
+  "deputy director" → "subdirector".
+- **"get them to turn it down"** → "que le bajen el volumen". Antes salía "que lo rechacen".
+- **"heading out that way"** → "en camino hacia allá".
+- **"Thank you Okay."** dicho sin pausa → "Gracias. De acuerdo." Antes salía "Gracias por su evaluación".
+- **Números dictados en español:** si el reconocimiento junta dos dígitos con un punto en medio de un dictado
+  ("5.8, 24, 11"), se separan ("5, 8, 24, 11").
+- **Tema legal:** palabras como deputy, sheriff, patrol, detained, arrested y handcuffs marcan la llamada como
+  legal.
+
 ## Novedades de 0.3.15 (tras tu llamada de emergencia)
 
 - **"put away any pets"** (o "throw away", como a veces lo oye el reconocimiento) ahora se traduce

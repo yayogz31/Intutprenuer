@@ -1116,7 +1116,12 @@
   // Confusiones típicas del motor rápido que se corrigen según el contexto de la llamada
   const INS_CTX = /\b(insurance|policy|claim|accident|car|vehicle|adjuster|coverage|deductible|damage|tow|crash|agent|seguro|poliza|reclamo)\b/i;
   function contextFixes(text, lang) {
+    // dígitos dictados que el reconocimiento junta con punto ("5.8, 24, 11" → "5, 8, 24, 11"): en español un
+    // decimal de un dígito seguido de una lista de números es un dictado
+    if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3");
     if (lang !== "en") return text;
+    // "Thank you Okay." sin pausa: el traductor lo convertía en otra cosa ("Gracias por su evaluación")
+    text = text.replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright)\b/g, "$1. $2");
     const ins = INS_CTX.test(text) || (session && leadDomain() === "seguros");
     if (ins) {
       text = text.replace(/\b(file|filed|filing|open|opened|submit|submitted|my|the|a|your|new|this|that|same|insurance)\s+games?\b/gi, (m, w) => `${w} claim`)
