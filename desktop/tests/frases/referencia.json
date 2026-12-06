@@ -1288,5 +1288,70 @@
   "ok": true,
   "traduccion": "The address is 1234, Road 5678, Cleveland, Texas.",
   "fallas": []
+ },
+ "dv-01": {
+  "ok": true,
+  "traduccion": "Can I tell you I have money in the bra?",
+  "fallas": []
+ },
+ "dv-02": {
+  "ok": true,
+  "traduccion": "Está bien, por favor hágale saber que vamos a llevarla a la patrulla ahora.",
+  "fallas": []
+ },
+ "dv-03": {
+  "ok": true,
+  "traduccion": "Y también llamaremos a la línea de intérpretes para que pueda comunicarse.",
+  "fallas": []
+ },
+ "dv-04": {
+  "ok": true,
+  "traduccion": "Está bien, y por favor infórmele que tenemos causa probable para ponerla bajo arresto por la agresión contra su pareja.",
+  "fallas": []
+ },
+ "dv-05": {
+  "ok": true,
+  "traduccion": "Correcto, la llevarán a la comisaría y está bajo arresto.",
+  "fallas": []
+ },
+ "dv-06": {
+  "ok": true,
+  "traduccion": "La otra parte involucrada, le dije que esperara dentro.",
+  "fallas": []
+ },
+ "dv-07": {
+  "ok": true,
+  "traduccion": "Creo que se refiere a orden de restricción. Ella dijo orden, pero solo quiero aclarar a qué se refiere.",
+  "fallas": []
+ },
+ "dv-08": {
+  "ok": true,
+  "traduccion": "Sólo quiero aclarar su situación de vivienda.",
+  "fallas": []
+ },
+ "dv-09": {
+  "ok": true,
+  "traduccion": "Hubo un altercado físico antes y un par de discusiones.",
+  "fallas": []
+ },
+ "dv-10": {
+  "ok": true,
+  "traduccion": "Pregúntele si entiende lo que le acaba de decir.",
+  "fallas": []
+ },
+ "dv-11": {
+  "ok": true,
+  "traduccion": "¿Ve llamas o humo?",
+  "fallas": []
+ },
+ "dv-12": {
+  "ok": true,
+  "traduccion": "¿Eso fue en 4321 Northeast Maple Drive?",
+  "fallas": []
+ },
+ "dv-13": {
+  "ok": true,
+  "traduccion": "Está bien, no olvide el teléfono, ¿de acuerdo?",
+  "fallas": []
  }
 }
