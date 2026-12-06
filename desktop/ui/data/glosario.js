@@ -736,7 +736,7 @@ window.KEYWORDS = {
     "auto", "carro", "coche", "vehiculo", "vehicle", "car", "camioneta", "truck", "choque", "choco", "chocaron",
     "accidente", "grua", "tow", "taller", "danos", "damage", "danado", "damaged", "llanta", "tire",
     "conductor", "driver", "manejando", "driving", "semaforo", "intersection", "interseccion",
-    "inundacion", "flood", "incendio", "fire", "granizo", "hail", "techo", "roof", "agent", "agente de seguros"
+    "inundacion", "flood", "incendio", "house fire", "fire damage", "granizo", "hail", "techo", "roof", "agent", "agente de seguros"
   ]
 };
 

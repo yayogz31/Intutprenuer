@@ -3877,6 +3877,210 @@
    "no_debe": [
     "SOAT"
    ]
+  },
+  {
+   "id": "dv-01",
+   "tema": "bancario",
+   "lang": "es",
+   "contexto": [
+    "¿Tiene algo más en los bolsillos?"
+   ],
+   "texto": "¿Le puedo decir que en el BRAB tengo dinero?",
+   "debe": [
+    "bra"
+   ],
+   "no_debe": [
+    "BRAB"
+   ]
+  },
+  {
+   "id": "dv-02",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "Okay, if you just want to let her know that we're going to walk her out to the cruiser now.",
+   "debe": [
+    "a la patrulla",
+    "hágale saber"
+   ],
+   "no_debe": [
+    "crucero"
+   ]
+  },
+  {
+   "id": "dv-03",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "And we'll also call the language line back so she'll be able to communicate.",
+   "debe": [
+    "intérpretes"
+   ],
+   "no_debe": [
+    "línea del idioma"
+   ]
+  },
+  {
+   "id": "dv-04",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "Okay, and if you just want to advise her that we have probable cause to place her under arrest for the battery against her partner.",
+   "debe": [
+    "infórmele",
+    "pareja",
+    "causa probable",
+    "agresión"
+   ],
+   "no_debe": [
+    "aconsejar",
+    "compañer",
+    "batería"
+   ]
+  },
+  {
+   "id": "dv-05",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "Correct. She'll be taken to the police station and she's under arrest.",
+   "debe": [
+    "está bajo arresto"
+   ],
+   "no_debe": [
+    "arrestarán"
+   ]
+  },
+  {
+   "id": "dv-06",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "The other involved party, I told her to wait inside.",
+   "debe": [
+    "parte involucrada"
+   ],
+   "no_debe": [
+    "partido"
+   ]
+  },
+  {
+   "id": "dv-07",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "I think she means restraining order. She said warrant, but I just want to clarify what she means.",
+   "debe": [
+    "se refiere a",
+    "orden de restricción"
+   ],
+   "no_debe": [
+    "significa"
+   ]
+  },
+  {
+   "id": "dv-08",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "I just want to clarify her living situation.",
+   "debe": [
+    "vivienda"
+   ],
+   "no_debe": [
+    "situación de vida"
+   ]
+  },
+  {
+   "id": "dv-09",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "There was a physical altercation earlier and a couple arguments.",
+   "debe": [
+    "discusiones"
+   ],
+   "no_debe": [
+    "argumentos"
+   ]
+  },
+  {
+   "id": "dv-10",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "Ask her if she understands what you just told her.",
+   "debe": [
+    "Pregúntele",
+    "acaba"
+   ],
+   "no_debe": [
+    "Pregúntale",
+    "acabas"
+   ]
+  },
+  {
+   "id": "dv-11",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Do you see any flames or smoke?",
+   "debe": [
+    "llamas o humo"
+   ],
+   "no_debe": [
+    "llama o humo"
+   ]
+  },
+  {
+   "id": "dv-12",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "That was at 4321 Northeast Maple, Dry?",
+   "debe": [
+    "Drive"
+   ],
+   "no_debe": [
+    "Seco"
+   ]
+  },
+  {
+   "id": "dv-13",
+   "tema": "legal",
+   "lang": "en",
+   "contexto": [
+    "Police department, the officer is on scene and needs an interpreter."
+   ],
+   "texto": "Okay, don't forget the telephone, okay?",
+   "debe": [
+    "¿de acuerdo?"
+   ],
+   "no_debe": [
+    "vale"
+   ]
   }
  ]
 }

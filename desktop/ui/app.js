@@ -640,7 +640,7 @@
       if (!/^\s*[-–—]/.test(text)) out = out.replace(/^\s*[-–—]\s+/, "");
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
-      out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2");
+      out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2").replace(/¿vale\?/g, "¿de acuerdo?").replace(/\bllama o humo\b/g, "llamas o humo");
       out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada").replace(/\bvoy a ir a (tomarle|palparle|revisarle)\b/g, "voy a $1");
       // farmacia: una receta se "surte", no se "llena" ("fill it" → "surtirla"; "refill" → "resurtir")
       if (/\b(re)?fill(s|ed|ing)?\b/i.test(text)) out = out.replace(/\bvolver a (?:llenar|rellenar)(lo|la|los|las)?\b/g, "resurtir$1")
@@ -1146,7 +1146,9 @@
     // decimal de un dígito seguido de una lista de números es un dictado
     if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3")
       // "road" dicho con acento en español se escribe "SOAT", "roud" o "rout" ("SOAT 5864" → "Road 5864")
-      .replace(/\b(?:soat|roud|rout|rod|rood)\s+(\d{2,5})\b/gi, "Road $1");
+      .replace(/\b(?:soat|roud|rout|rod|rood)\s+(\d{2,5})\b/gi, "Road $1")
+      // "el bra" (brasier) que el reconocimiento escribe "BRAB" / "brah"
+      .replace(/\b(el|en el|del|mi|su|al)\s+(?:brab|brah|braa)\b/gi, "$1 bra");
     if (lang !== "en") return text;
     // "Thank you Okay." sin pausa: el traductor lo convertía en otra cosa ("Gracias por su evaluación")
     text = text.replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright)\b/g, "$1. $2");
@@ -1182,7 +1184,9 @@
       .replace(/\bwith you or while you are being questioned\b/gi, "with you while you are being questioned")
       .replace(/(\bquestioned\.)\s*You cannot afford to hire (?:a )?lawyer\b/gi, "$1 If you cannot afford to hire a lawyer")
       .replace(/\bprimeiro\s+(?:numero|nome|nombre)\b/gi, "first name");
-    text = text.replace(/\bno emergency needed\b/gi, "no emergency");
+    text = text.replace(/\bno emergency needed\b/gi, "no emergency")
+      // "Franklin Dry" → "Franklin Drive" (calle); "her partners told me" → "her partner told me"
+      .replace(/\b([A-Z][a-z]+),?\s+Dry\b/g, "$1 Drive").replace(/\b(her|his|my|your) partners (told|said)\b/gi, "$1 partner $2");
     text = text.replace(/\bthrow away (any|your|the) pets\b/gi, "put away $1 pets").replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark").replace(/\bnymph\s+(nodes?|glands?)\b/gi, "lymph $1");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");

@@ -95,6 +95,23 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "Does he want police there anymore?" → "¿Todavía quiere que vaya la policía?".
 - **Signos de pregunta:** "Oh, espere, ¿dijo 352?" (antes "¿Oh, espere, dijo…").
 - **Usted:** "Cuídate" → "Cuídese".
+- **Llamadas de policía (violencia doméstica):**
+  - "the cruiser" → "la patrulla" (antes "el crucero").
+  - "language line" → "línea de intérpretes".
+  - "her partner" → "su pareja" (antes "su compañero").
+  - "battery" → "agresión" (antes "batería").
+  - "she's under arrest" → "está bajo arresto".
+  - "the other involved party" → "la otra parte involucrada" (antes "el otro partido").
+  - "I think she means…" → "creo que se refiere a…".
+  - "living situation" → "situación de vivienda".
+  - "a couple arguments" → "un par de discusiones".
+  - "If you just want to tell her / ask her / let her know…" → "Por favor dígale / pregúntele / hágale saber…".
+- **"el bra"** que el reconocimiento escribía "BRAB" → "bra".
+- **Más usted:** pregúntele, dígale, tómela, llévela, contárselo; "¿vale?" → "¿de acuerdo?".
+- **Otros arreglos:**
+  - "flames or smoke" → "llamas o humo".
+  - "Franklin, Dry" → "Franklin Drive".
+  - "fire" sola (bomberos) ya no marca la fila como Insurance.
 - **Tema legal:** palabras como deputy, sheriff, patrol, detained, arrested y handcuffs marcan la llamada como
   legal.
 
