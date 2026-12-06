@@ -187,6 +187,9 @@ window.FRASES_HECHAS = [
   { en: "get them to turn it down / turn the music down / turn it down", es: "que le bajen el volumen, bajar el volumen de la música, bajarle el volumen", dir: "en",
     mal: "hacer que lo rechacen, que lo rechacen / rechazar la música / rechazarlo" },
   { en: "heading out that way / heading your way", es: "en camino hacia allá, en camino hacia usted", dir: "en", mal: "dirigiéndose hacia allá, dirigiéndose de esa manera / dirigiéndose hacia usted, dirigiéndose a su manera" },
+  { en: "disengaging", es: "me desconecto", dir: "en", mal: "desengancharse, desconectando, desenganchando" },
+  { en: "police to remove a person / remove a person", es: "la policía sacara a una persona, sacar a una persona", dir: "en", mal: "la policía detuviera a una persona, la policía quitara a una persona / detener a una persona, quitar a una persona" },
+  { en: "does he want police there anymore / do you want police there anymore / does she want police there anymore", es: "todavía quiere que vaya la policía, todavía quiere que vaya la policía, todavía quiere que vaya la policía", dir: "en", mal: "quiere más policías / quiere más policías / quiere más policías" },
   // llamadas de policía y 911 (advertencia de derechos, Miranda)
   { en: "you have the right to remain silent", es: "tiene derecho a guardar silencio", dir: "en" },
   { en: "can be used against you in a court of law / can and will be used against you in a court of law", es: "puede ser usada en su contra en un tribunal de justicia, puede y será usada en su contra en un tribunal de justicia", dir: "en", mal: "puede ser usada en su contra en un tribunal / puede y será usada en su contra en un tribunal" },

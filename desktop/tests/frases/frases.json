@@ -3736,6 +3736,147 @@
    "no_debe": [
     "diputado"
    ]
+  },
+  {
+   "id": "pl-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Did you say Maple Park?",
+   "debe": [
+    "Maple Park"
+   ],
+   "no_debe": [
+    "Arce"
+   ]
+  },
+  {
+   "id": "pl-02",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Is the emergency at the address he gave, or is it at Sunset Park?",
+   "debe": [
+    "Sunset Park"
+   ],
+   "no_debe": [
+    "puesta del sol"
+   ]
+  },
+  {
+   "id": "pl-03",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Alright, no worries. No emergency, this is Operator 1234 disengaging. Please take care, sir.",
+   "debe": [
+    "le habla el operador 1234, me desconecto",
+    "cuídese"
+   ],
+   "no_debe": [
+    "desenganch",
+    "Cuídate"
+   ]
+  },
+  {
+   "id": "pl-04",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Thank you, you as well. Take care. Bye.",
+   "debe": [
+    "Cuídese",
+    "Adiós"
+   ],
+   "no_debe": [
+    "Cuídate"
+   ]
+  },
+  {
+   "id": "pl-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "So he said he wanted police to remove a person who was intoxicated but he's already left.",
+   "debe": [
+    "sacara"
+   ],
+   "no_debe": [
+    "detuviera"
+   ]
+  },
+  {
+   "id": "pl-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Okay, but he's already left, correct? So... Does he want police there anymore or no?",
+   "debe": [
+    "todavía quiere que vaya la policía"
+   ],
+   "no_debe": [
+    "más policías"
+   ]
+  },
+  {
+   "id": "pl-07",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Okay so there's no emergency needed right now correct?",
+   "debe": [
+    "no hay una emergencia|no hay emergencia"
+   ],
+   "no_debe": [
+    "hacer una emergencia",
+    "hay no"
+   ]
+  },
+  {
+   "id": "pl-08",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Oh, wait, you said 352, not 3152?",
+   "debe": [
+    "espere, ¿dijo",
+    "352",
+    "3152"
+   ],
+   "no_debe": [
+    "¿Oh"
+   ]
+  },
+  {
+   "id": "dp-06",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    "¿Cuál es la dirección de su casa?"
+   ],
+   "texto": "La dirección es 1234, SOAT 5678, Cleveland, Texas.",
+   "debe": [
+    "Road 5678"
+   ],
+   "no_debe": [
+    "SOAT"
+   ]
   }
  ]
 }

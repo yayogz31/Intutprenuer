@@ -85,6 +85,16 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **"Thank you Okay."** dicho sin pausa → "Gracias. De acuerdo." Antes salía "Gracias por su evaluación".
 - **Números dictados en español:** si el reconocimiento junta dos dígitos con un punto en medio de un dictado
   ("5.8, 24, 11"), se separan ("5, 8, 24, 11").
+- **Nombres de lugares:** "Sunset Park", "Maple Park" y "Kingsbridge Road" ya no se traducen ("el parque de la puesta
+  del sol"). Si el lugar se nombró antes en la llamada, se respeta aunque después venga en minúsculas. Esa lista
+  vive solo en memoria y se borra con End. Las calles con número ("6th Avenue") sí se traducen ("6.ª Avenida").
+- **"road" dicho en español** y escrito "SOAT" ("SOAT 5864") → "Road 5864".
+- **911:**
+  - "this is Operator 1234 disengaging" → "le habla el operador 1234, me desconecto".
+  - "police to remove a person" → "que la policía sacara a una persona".
+  - "Does he want police there anymore?" → "¿Todavía quiere que vaya la policía?".
+- **Signos de pregunta:** "Oh, espere, ¿dijo 352?" (antes "¿Oh, espere, dijo…").
+- **Usted:** "Cuídate" → "Cuídese".
 - **Tema legal:** palabras como deputy, sheriff, patrol, detained, arrested y handcuffs marcan la llamada como
   legal.
 

@@ -1218,5 +1218,30 @@
   "ok": true,
   "traduccion": "Deletréelo en español.",
   "fallas": []
+ },
+ "dp-01": {
+  "ok": true,
+  "traduccion": "¿Quiere hablar con el oficial cuando salga?",
+  "fallas": []
+ },
+ "dp-02": {
+  "ok": true,
+  "traduccion": "Muy bien, bueno, tenemos el oficial en camino hacia allá para tratar de que le bajen el volumen.",
+  "fallas": []
+ },
+ "dp-03": {
+  "ok": true,
+  "traduccion": "Gracias. De acuerdo.",
+  "fallas": []
+ },
+ "dp-04": {
+  "ok": true,
+  "traduccion": "Yeah, the number is 3, 6, 41, 22.",
+  "fallas": []
+ },
+ "dp-05": {
+  "ok": true,
+  "traduccion": "El subdirector de la escuela le llamará.",
+  "fallas": []
  }
 }

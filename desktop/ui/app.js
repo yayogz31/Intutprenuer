@@ -465,6 +465,29 @@
 
   // ───────────────── Estado de la sesión (solo memoria) ─────────────────
   let session = null;
+  // nombres de lugares de esta llamada ("Sunset Park"): solo en memoria y se borran con End
+  const seenPlaces = new Map();
+  const PLACE_RE = /\b((?:[A-Z][\p{L}'.-]*\s+){1,3})(Park|Avenue|Street|Road|Boulevard|Drive|Lane|Bridge|Heights|Hills|Beach|Square|Plaza|Parkway|Expressway|Highway|Mall|Gardens|Village)\b/gu;
+  const PLACE_STOP = /^(The|A|An|In|At|On|To|Did|Is|Was|And|Or|But|Okay|Ok|So|Yes|No|Said|You|He|She|They|We|I|Near|By|From|Of|It|That|This|Your|His|Her|My|Our|Their|Go|Going|Wait|First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth|Eleventh|Twelfth|Main)$/;
+  /** "Sunset Park", "Kingsbridge Road": nombres de lugares que no se traducen ("el parque de la puesta del sol").
+   *  Las calles con número u ordinal ("6th Avenue", "Sixth Avenue") sí se traducen ("la 6.ª Avenida"). */
+  function placeNames(text) {
+    const out = []; let m; PLACE_RE.lastIndex = 0;
+    while ((m = PLACE_RE.exec(text))) {
+      const ws = m[1].trim().split(/\s+/);
+      while (ws.length && PLACE_STOP.test(ws[0])) ws.shift();
+      if (!ws.length) continue;
+      const p = ws.join(" ") + " " + m[2];
+      out.push(p);
+      if (session) seenPlaces.set(p.toLowerCase(), p);
+    }
+    return out;
+  }
+  /** "is it in sunset park?" → "is it in Sunset Park?" si ese lugar ya se nombró en la llamada */
+  function capPlaces(text) {
+    for (const [low, p] of seenPlaces) text = text.replace(new RegExp(`(?<![\\p{L}])${reEsc(low)}(?![\\p{L}])`, "giu"), p);
+    return text;
+  }
   let callSeq = 1;   // cambia con cada End (ver translate)
   const freshSession = () => ({
     acc: { medico: 0, legal: 0, bancario: 0, seguros: 0, escolar: 0 },
@@ -637,13 +660,15 @@
         // "de el Programa" → "del Programa" (no toca "de él")
         .replace(/\b([Dd])e el\b/g, "$1el")
         // "¿Está bien, me puede dar…?" → "Está bien, ¿me puede dar…?" (la pregunta empieza después de la muletilla)
-        .replace(/¿(Está bien|De acuerdo|Bien|Bueno|Muy bien|Perfecto|Excelente|Gracias|Sí|Entendido),\s*([^?]+\?)/g, "$1, ¿$2");
+        .replace(/(,\s*)?\b[Ee]st[eoa] es (?:el |la )?(?:Operator|operador|operadora) (\d+)( me desconecto)?/g, (m, c, n, d) => (c ? c + "le" : "Le") + " habla el operador " + n + (d ? "," + d : ""));
       out = out.replace(/\b([Ss])e le arde\b/g, (m, s) => (s === "S" ? "Le" : "le") + " arde");
       // concordancia: "mis piernas se sienten entumecidos" → "entumecidas" (sustantivos femeninos del cuerpo)
       out = out.replace(/\b((?:las|mis|sus|ambas)\s+(?:piernas|manos|rodillas|caderas|muñecas|pantorrillas|rodillas|uñas|encías))(\s+(?:se\s+)?(?:sienten|están|estan|quedan|se ponen|parecen)\s+(?:muy\s+|tan\s+|un poco\s+)?)([a-záéíóúñ]+)os\b/giu, (m, n, mid, adj) => n + mid + adj + "as");
       // pregunta sin "¿" de apertura: se agrega al inicio de esa oración
       // ("Sr. Suárez?" no es inicio de oración: no se pone "¿" después de una abreviatura)
       out = out.replace(/(^|(?<!\b(?:Sr|Sra|Srta|Dr|Dra|Lic|Ing|Ud|Uds|St|No))[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
+      // "¿Está bien, me puede dar…?" → "Está bien, ¿me puede dar…?" (después de poner los "¿" que faltaban)
+      out = out.replace(/¿(Está bien|De acuerdo|Bien|Bueno|Muy bien|Perfecto|Excelente|Gracias|Sí|Entendido|Oh, espere|Ah, espere|Oh|Ah|Espere|Perdón|Disculpe|Perdone),\s*([^?]+\?)/g, "$1, ¿$2");
       // "Yo soy la Dra. Jones" → "Soy la Dra. Jones"; "Hola, Yo soy" → "Hola, soy"; "Yo claro que sí" → "Claro que sí"
       out = out.replace(/(^|[.!?¡¿]\s*|,\s*)Yo\s+(soy|estoy|tengo|voy|puedo|quiero|necesito|claro que)(?![\p{L}])/gu, (m, pre, v) => pre + (/,\s*$/.test(pre) ? v : v.charAt(0).toUpperCase() + v.slice(1)));
     }
@@ -651,6 +676,7 @@
   }
   async function translateBase(text, from, quick, call) {
     if (!cfg.translate || !text) return null;
+    if (from === "en") text = capPlaces(text);
     // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
     const terms = []; let scan = text;
     for (const c of prefCandidates(from)) {
@@ -660,7 +686,7 @@
     }
     // inglés dentro de una frase en español ("el adjuster dijo"): ya está en el idioma de destino y se conserva;
     // y los nombres propios nunca se traducen ("mi nombre es Elizabeth Ríos" → no "Rivers")
-    const mixed = (from === "es" ? mixedWords(text, from) : []).concat(nameWords(text));
+    const mixed = (from === "es" ? mixedWords(text, from) : []).concat(nameWords(text), from === "en" ? placeNames(text) : []);
     let out = await translateRaw(text, from, quick, call);
     if (!out) return out;
     // 1) la frase se traduce completa y solo se cambia la palabra (así se conserva la gramática del traductor)
@@ -1118,7 +1144,9 @@
   function contextFixes(text, lang) {
     // dígitos dictados que el reconocimiento junta con punto ("5.8, 24, 11" → "5, 8, 24, 11"): en español un
     // decimal de un dígito seguido de una lista de números es un dictado
-    if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3");
+    if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3")
+      // "road" dicho con acento en español se escribe "SOAT", "roud" o "rout" ("SOAT 5864" → "Road 5864")
+      .replace(/\b(?:soat|roud|rout|rod|rood)\s+(\d{2,5})\b/gi, "Road $1");
     if (lang !== "en") return text;
     // "Thank you Okay." sin pausa: el traductor lo convertía en otra cosa ("Gracias por su evaluación")
     text = text.replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright)\b/g, "$1. $2");
@@ -1154,6 +1182,7 @@
       .replace(/\bwith you or while you are being questioned\b/gi, "with you while you are being questioned")
       .replace(/(\bquestioned\.)\s*You cannot afford to hire (?:a )?lawyer\b/gi, "$1 If you cannot afford to hire a lawyer")
       .replace(/\bprimeiro\s+(?:numero|nome|nombre)\b/gi, "first name");
+    text = text.replace(/\bno emergency needed\b/gi, "no emergency");
     text = text.replace(/\bthrow away (any|your|the) pets\b/gi, "put away $1 pets").replace(/\b(?:nywar|niwar|niwark|nuark|newar)\b/gi, "Newark").replace(/\bnymph\s+(nodes?|glands?)\b/gi, "lymph $1");
     // "back pain" que el reconocimiento escribe "backmeme" / "back meme" (prueba del usuario, 0.3.7)
     text = text.replace(/\bback\s?(?:meme|mean|pane)s?\b/gi, (m) => (m[0] === "B" ? "B" : "b") + "ack pain");
@@ -1735,7 +1764,7 @@
   function wipe() {
     $("ctxStrip").innerHTML = ""; $("prio").hidden = true;
     pinned = true; unseenRows = 0; updateJump();
-    session = null; t0 = 0; pausedMs = 0; callSeq++;
+    session = null; t0 = 0; pausedMs = 0; callSeq++; seenPlaces.clear();
     $("transcript").innerHTML = `<p class="empty">Call ended. All content was erased.</p>`;
     clearInterim();
     aiJobs.clear(); hintsKey = ""; trCache.clear(); trJobs.clear(); trGen++; trBusy = false;
