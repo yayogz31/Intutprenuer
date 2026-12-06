@@ -1243,5 +1243,50 @@
   "ok": true,
   "traduccion": "El subdirector de la escuela le llamará.",
   "fallas": []
+ },
+ "pl-01": {
+  "ok": true,
+  "traduccion": "¿Ha dicho Maple Park?",
+  "fallas": []
+ },
+ "pl-02": {
+  "ok": true,
+  "traduccion": "¿La emergencia es en la dirección que dio, o es en Sunset Park?",
+  "fallas": []
+ },
+ "pl-03": {
+  "ok": true,
+  "traduccion": "Muy bien, no se preocupe. No hay emergencia, le habla el operador 1234, me desconecto. Por favor, cuídese, señor.",
+  "fallas": []
+ },
+ "pl-04": {
+  "ok": true,
+  "traduccion": "Gracias, usted también. Cuídese. Adiós.",
+  "fallas": []
+ },
+ "pl-05": {
+  "ok": true,
+  "traduccion": "Así que dijo que quería que la policía sacara a una persona que estaba intoxicada, pero que ya se había ido.",
+  "fallas": []
+ },
+ "pl-06": {
+  "ok": true,
+  "traduccion": "Bien, pero ya se ha ido, ¿verdad? ¿Todavía quiere que vaya la policía o no?",
+  "fallas": []
+ },
+ "pl-07": {
+  "ok": true,
+  "traduccion": "¿Entonces no hay una emergencia ahora correcto?",
+  "fallas": []
+ },
+ "pl-08": {
+  "ok": true,
+  "traduccion": "Oh, espere, ¿dijo 352, no 3152?",
+  "fallas": []
+ },
+ "dp-06": {
+  "ok": true,
+  "traduccion": "The address is 1234, Road 5678, Cleveland, Texas.",
+  "fallas": []
  }
 }
