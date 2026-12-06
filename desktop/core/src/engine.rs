@@ -853,6 +853,10 @@ fn quietest_cut(x: &[f32]) -> usize {
 
 /// Cierra la frase en curso (por silencio, por largo o por Pausa).
 fn close_phrase(sh: &Arc<Shared>, cut: Option<usize>) {
+    // después de End no se transcribe nada más (el contenido de la llamada ya se borró)
+    if sh.ended.load(Ordering::SeqCst) {
+        return;
+    }
     let mut p = sh.pipe.lock().unwrap();
     let mut audio = std::mem::take(&mut p.cur);
     if let Some(c) = cut {
@@ -920,6 +924,11 @@ fn fast_worker(sh: Arc<Shared>) {
             loop {
                 if sh.shutdown.load(Ordering::Relaxed) {
                     return;
+                }
+                if sh.ended.load(Ordering::SeqCst) {
+                    // una frase que llegó justo al presionar End no se transcribe ni vuelve a cargar el modelo
+                    q.finals.clear();
+                    q.partial = None;
                 }
                 if sh.ended.load(Ordering::Relaxed) && q.finals.is_empty() && model.is_some() {
                     // llamada terminada: libera la RAM del modelo rápido

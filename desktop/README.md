@@ -112,6 +112,9 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "flames or smoke" → "llamas o humo".
   - "Franklin, Dry" → "Franklin Drive".
   - "fire" sola (bomberos) ya no marca la fila como Insurance.
+- **End más limpio:** si una frase llegaba justo al presionar End, el motor rápido se volvía a cargar un par de
+  segundos para transcribirla, aunque la llamada ya se había borrado. Ahora esa frase se descarta y nada se vuelve a
+  cargar después de End.
 - **Tema legal:** palabras como deputy, sheriff, patrol, detained, arrested y handcuffs marcan la llamada como
   legal.
 
