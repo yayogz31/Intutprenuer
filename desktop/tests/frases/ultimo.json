@@ -1353,5 +1353,70 @@
   "ok": true,
   "traduccion": "Está bien, no olvide el teléfono, ¿de acuerdo?",
   "fallas": []
+ },
+ "sw-01": {
+  "ok": true,
+  "traduccion": "Gracias. Adiós.",
+  "fallas": []
+ },
+ "sw-02": {
+  "ok": true,
+  "traduccion": "Está bien, no hay problema. Si no lo encuentra, cuando llegue a la oficina hoy, se lo enviaré.",
+  "fallas": []
+ },
+ "sw-03": {
+  "ok": true,
+  "traduccion": "Si no logra entrar a la escuela y quedarse todo el día, no creo que quiera que vaya todas las mañanas.",
+  "fallas": []
+ },
+ "sw-04": {
+  "ok": true,
+  "traduccion": "Dijo que si alguna vez tiene ganas de volver al programa, ella puede ayudarle de nuevo.",
+  "fallas": []
+ },
+ "sw-05": {
+  "ok": true,
+  "traduccion": "¿Qué tan lejos queda caminando? 10 minutos.",
+  "fallas": []
+ },
+ "sw-06": {
+  "ok": true,
+  "traduccion": "¿A qué hora es lo más tarde que tiene que estar fuera de la casa para llegar a la escuela a tiempo?",
+  "fallas": []
+ },
+ "sw-07": {
+  "ok": true,
+  "traduccion": "Así que voy a mantenerle en la línea por si necesito hablar con mamá.",
+  "fallas": []
+ },
+ "sw-08": {
+  "ok": true,
+  "traduccion": "Usted y mi cliente están aquí con el estudiante. Adelante, preséntese.",
+  "fallas": []
+ },
+ "sw-09": {
+  "ok": true,
+  "traduccion": "¡Adiós! ¡Gracias!",
+  "fallas": []
+ },
+ "sw-10": {
+  "ok": true,
+  "traduccion": "Gracias. Que tenga un buen día. Muchas gracias, intérprete.",
+  "fallas": []
+ },
+ "sw-11": {
+  "ok": true,
+  "traduccion": "Ya le hice saber a la Sra. López que veníamos a llevárnoslo.",
+  "fallas": []
+ },
+ "sw-12": {
+  "ok": true,
+  "traduccion": "Así que voy a comunicarme con ella un poco más tarde en el día para ver cómo fue su reunión con él.",
+  "fallas": []
+ },
+ "sw-13": {
+  "ok": true,
+  "traduccion": "De acuerdo. Está bien. Cuídese. Adiós.",
+  "fallas": []
  }
 }
