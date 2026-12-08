@@ -190,6 +190,10 @@ window.FRASES_HECHAS = [
   { en: "disengaging", es: "me desconecto", dir: "en", mal: "desengancharse, desconectando, desenganchando" },
   { en: "police to remove a person / remove a person", es: "la policía sacara a una persona, sacar a una persona", dir: "en", mal: "la policía detuviera a una persona, la policía quitara a una persona / detener a una persona, quitar a una persona" },
   { en: "does he want police there anymore / do you want police there anymore / does she want police there anymore", es: "todavía quiere que vaya la policía, todavía quiere que vaya la policía, todavía quiere que vaya la policía", dir: "en", mal: "quiere más policías / quiere más policías / quiere más policías" },
+  // visita de la escuela / trabajadora social (0.3.16)
+  { en: "keep you on the line / take you on the line", es: "mantenerle en la línea, mantenerle en la línea", dir: "en", mal: "mantenerte en la línea / llevarle a la línea, llevarte a la línea" },
+  { en: "how far is the walk", es: "qué tan lejos queda caminando", dir: "en", mal: "hasta dónde llega el paseo, qué tan lejos es el paseo" },
+  { en: "what is the latest that", es: "a qué hora es lo más tarde que", dir: "en", mal: "qué es lo último que" },
   // llamada de policía por violencia doméstica (0.3.16)
   { en: "to the police cruiser / to the cruiser / the police cruiser / police cruiser / the cruiser / a cruiser", es: "a la patrulla, a la patrulla, la patrulla, patrulla, la patrulla, una patrulla", dir: "en",
     mal: "al crucero de policía / al crucero, hasta el crucero / el crucero de policía / crucero de policía / el crucero / un crucero" },

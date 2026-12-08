@@ -4081,6 +4081,129 @@
    "no_debe": [
     "vale"
    ]
+  },
+  {
+   "id": "sw-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "Thank you Bye.",
+   "debe": [
+    "Gracias",
+    "Adiós"
+   ],
+   "no_debe": [
+    "evaluación"
+   ]
+  },
+  {
+   "id": "sw-02",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "Okay, no problem. If you can't find it, when I get into the office today, I will send it to you.",
+   "debe": [
+    "encuentra"
+   ],
+   "no_debe": [
+    "encuentras"
+   ]
+  },
+  {
+   "id": "sw-03",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "If you don't actually make it inside school and stay for the full day, I don't think you want me to come every morning.",
+   "debe": [
+    "escuela"
+   ],
+   "no_debe": [
+    "logras",
+    "entres"
+   ]
+  },
+  {
+   "id": "sw-04",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "She said that if you ever feel like going back to the program, she's able to help you again.",
+   "debe": [
+    "puede ayudar"
+   ],
+   "no_debe": [
+    "es capaz"
+   ]
+  },
+  {
+   "id": "sw-05",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "How far is the walk? 10 minutes.",
+   "debe": [
+    "caminando",
+    "10"
+   ],
+   "no_debe": [
+    "paseo"
+   ]
+  },
+  {
+   "id": "sw-06",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "What is the latest that he has to be out of the house by to make it to school on time?",
+   "debe": [
+    "más tarde"
+   ],
+   "no_debe": [
+    "lo último"
+   ]
+  },
+  {
+   "id": "sw-07",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "So I'm just going to keep you on the line in case I need to speak to mom.",
+   "debe": [
+    "mantenerle en la línea"
+   ],
+   "no_debe": [
+    "llevarle"
+   ]
+  },
+  {
+   "id": "sw-08",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "You and my client are here with the student. Go ahead, introduce yourself.",
+   "debe": [
+    "Preséntese|preséntese"
+   ],
+   "no_debe": [
+    "preséntate"
+   ]
   }
  ]
 }

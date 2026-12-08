@@ -106,6 +106,9 @@ struct Pipeline {
     /// Seguridad de esa estimación (diferencia de log-probabilidad inglés − español).
     guess_margin: f32,
     history: VecDeque<(u64, Arc<Vec<f32>>)>,
+    /// Última frase de cortesía ("Thank you.") que se mostró: texto, cuándo se oyó la última igual y su frase.
+    /// Una ráfaga de "Thank you." iguales sobre ruido se muestra una sola vez.
+    stock: Option<(String, Instant, u64)>,
     /// Frases cerradas por el corte de frase larga (no por una pausa): su final puede estar a mitad de palabra.
     cut_segs: VecDeque<u64>,
     recent: VecDeque<(String, String)>,
@@ -142,6 +145,7 @@ impl Pipeline {
             sticky_en: mode == LangMode::En,
             guess_en: None,
             guess_secs: 0.0,
+            stock: None,
             guess_margin: 0.0,
             history: VecDeque::new(),
             cut_segs: VecDeque::new(),
@@ -1137,6 +1141,29 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
             }
         }
     }
+    // "Thank you." repetido una y otra vez sobre ruido (Whisper lo inventa): se muestra solo el primero de la ráfaga.
+    // Cualquier otra frase en medio corta la ráfaga; frases de más de 3 s no se tocan.
+    {
+        let mut p = sh.pipe.lock().unwrap();
+        match text::stock_key(&text) {
+            Some(k) => {
+                let now = Instant::now();
+                let kept = match &p.stock {
+                    Some((s, at, kept)) if *s == k && now.duration_since(*at) < Duration::from_secs(20) && secs < 3.0 => Some(*kept),
+                    _ => None,
+                };
+                if let Some(kept) = kept {
+                    p.stock = Some((k, now, kept));
+                    drop(p);
+                    sh.log(format!("seg {} final: {:.1}s audio, repeated courtesy phrase skipped", job.seg, secs));
+                    return;
+                }
+                p.stock = Some((k, now, job.seg));
+            }
+            None if !text.is_empty() => p.stock = None,
+            None => {}
+        }
+    }
     let group;
     let ended_at = {
         let mut p = sh.pipe.lock().unwrap();
@@ -1548,6 +1575,18 @@ fn run_accurate(sh: &Arc<Shared>, m: &mut Model, j: &AccJob) -> Result<Event, St
     if text::echoes_prompt(&text, &prompt) || (tr.no_speech > 0.8 && tr.conf < 0.4 && text.split_whitespace().count() <= 2) {
         text.clear();
     }
+    // frase sin texto del modelo rápido que el preciso convierte en otro "Thank you." de la misma ráfaga
+    if j.orphan {
+        if let Some(k) = text::stock_key(&text) {
+            let mut p = sh.pipe.lock().unwrap();
+            if let Some((s, at, kept)) = p.stock.clone() {
+                if s == k && kept != j.seg && at.elapsed() < Duration::from_secs(20) {
+                    p.stock = Some((s, Instant::now(), kept));
+                    text.clear();
+                }
+            }
+        }
+    }
     let ms = t.elapsed().as_millis() as u64;
     let lat = j.ended_at.map(|x| x.elapsed().as_millis() as u64).unwrap_or(0);
     sh.log(format!("seg {} refined: {:.1}s audio, {} ms ({}), lang {}", j.seg, secs, ms, m.name, lang_str(en)));
@@ -1573,6 +1612,12 @@ mod tests {
         assert_eq!(text::clean("555-0123-0123 and 4567"), "555-0123-0123 and 4567");
         assert_eq!(text::clean("123 456 789 101"), "123 456 789 101");
         assert_eq!(text::clean("You."), "");
+        assert_eq!(text::clean("hujujujujujujujujujujujuju"), "");
+        assert_eq!(text::clean("B-b-b-b-b-b-b-b-b-b"), "");
+        assert_eq!(text::clean("Okay, bye bye."), "Okay, bye bye.");
+        assert_eq!(text::clean("Mississippi and Hawaii"), "Mississippi and Hawaii");
+        assert_eq!(text::stock_key("Thank you!").as_deref(), Some("thank you"));
+        assert_eq!(text::stock_key("Thank you, doctor."), None);
         assert_eq!(text::clean("You too."), "You too.");
         assert!(text::is_hallucination("CC by Antarctica Films Argentina"));
         assert_eq!(text::clean("Okay, the DMV said yes."), "Okay, the DMV said yes.");

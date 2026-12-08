@@ -76,6 +76,19 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.17 (tras tu visita de la escuela)
+
+- **Menos "Thank you." inventados:** con ruido de fondo, el reconocimiento escribía "Thank you." (o "Gracias.") una y
+  otra vez cada pocos segundos. Ahora, si sale la misma frase de cortesía seguida, se muestra una sola vez. Cualquier
+  otra frase en medio corta la serie y vuelve a contar.
+- **Ruido que parecía texto:** "jujujujuju…" y "B-b-b-b-b…" ya no aparecen.
+- **"Thank you Bye."** → "Gracias. Adiós." (antes "Gracias por su evaluación").
+- **Más usted:** preséntese, encuentra, logra, entre, lleva, opina; "ella es capaz de ayudarle" → "ella puede ayudarle".
+- **Frases nuevas:**
+  - "keep you on the line" → "mantenerle en la línea".
+  - "How far is the walk?" → "¿Qué tan lejos queda caminando?".
+  - "What is the latest that…" → "¿A qué hora es lo más tarde que…?".
+
 ## Novedades de 0.3.16 (tras tu llamada al sheriff)
 
 - **"deputy"** en una llamada de policía o 911 → "el oficial". Antes salía "diputado" o "ayudante".

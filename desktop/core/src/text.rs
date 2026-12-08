@@ -50,6 +50,7 @@ pub fn clean(raw: &str) -> String {
     t = dedupe_words(&t);
     t = cut_loops(&t);
     t = cut_num_loops(&t);
+    t = cut_char_loops(&t);
     t = re(&SP, r"\s+").replace_all(&t, " ").trim().to_string();
     // "- " al inicio y "..." sueltos que Whisper agrega a veces
     t = t.trim_start_matches(['-', '–', '—', ' ']).to_string();
@@ -64,6 +65,33 @@ pub fn clean(raw: &str) -> String {
 }
 
 /// Whisper a veces repite la misma frase en bucle: se conserva la primera vez y se corta el resto.
+/// Frases de cortesía que Whisper inventa sobre ruido o silencio ("Thank you.", "Gracias."), normalizadas.
+pub fn stock_key(t: &str) -> Option<String> {
+    let k = t.trim().trim_matches(|c: char| !c.is_alphanumeric()).to_lowercase().replace(['!', '.', ','], "");
+    let k = k.split_whitespace().collect::<Vec<_>>().join(" ");
+    const STOCK: [&str; 11] = ["thank you", "thank you so much", "thank you very much", "thanks", "gracias", "muchas gracias",
+        "bye", "bye-bye", "bye bye", "thank you thank you", "gracias gracias"];
+    STOCK.contains(&k.as_str()).then_some(k)
+}
+
+/// Palabra que es una sílaba o letra repetida muchas veces ("jujujujuju…", "B-b-b-b-b-b-b"): ruido, no voz.
+fn is_char_loop(w: &str) -> bool {
+    let s: Vec<char> = w.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect();
+    for start in 0..=1usize.min(s.len()) {
+        let b = &s[start..];
+        for u in 1..=3usize {
+            if b.len() >= u * 6 && (0..b.len()).all(|i| b[i] == b[i % u]) {
+                return true;
+            }
+        }
+    }
+    false
+}
+
+pub fn cut_char_loops(t: &str) -> String {
+    t.split_whitespace().filter(|w| !is_char_loop(w)).collect::<Vec<_>>().join(" ")
+}
+
 /// Grupo de dígitos en bucle ("05-0503-0503-0503-0503-0503-0"): el mismo grupo de 3+ dígitos 4+ veces seguidas
 /// se deja una sola vez (y se quita el pedazo final que es solo el inicio del grupo). Nadie dicta el mismo grupo
 /// de 3+ dígitos cuatro veces seguidas; con 2 o 3 repeticiones no se toca nada.

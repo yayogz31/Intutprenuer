@@ -654,6 +654,7 @@
         .replace(/(^|[.!?¿¡]\s*)Grandioso([.!,])/g, "$1Excelente$2")
         .replace(/\bvaya a (encierre|guarde|aleje|quite|saque)\b/g, "$1")
         .replace(/(^|[.!?]\s+|¿)Es capaz de\b/g, "$1Puede").replace(/¿es capaz de\b/g, "¿puede")
+        .replace(/\b(él|ella|usted) es capaz de\b/g, "$1 puede").replace(/\b(ellos|ellas|ustedes) son capaces de\b/g, "$1 pueden")
         .replace(/¿Qué es (el|la|su) (dirección|nombre|número|emergencia|apellido|fecha|código)/g, "¿Cuál es $1 $2")
         .replace(/\b([Ll])o se([.!?,]|$)/g, "$1o sé$2").replace(/\bAdios\b/g, "Adiós")
         .replace(/(^|[.!?]\s+)([¿¡])(\p{Ll})/gu, (m, p, q, c) => p + q + c.toUpperCase())
@@ -676,7 +677,8 @@
   }
   async function translateBase(text, from, quick, call) {
     if (!cfg.translate || !text) return null;
-    if (from === "en") text = capPlaces(text);
+    // "Thank you" + "Bye." unidos en una fila sin punto: el traductor lo convertía en "Gracias por su evaluación"
+    if (from === "en") text = capPlaces(text).replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright|I'm sorry|Sorry|No)\b/g, "$1. $2");
     // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
     const terms = []; let scan = text;
     for (const c of prefCandidates(from)) {
