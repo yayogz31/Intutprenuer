@@ -190,6 +190,9 @@ window.FRASES_HECHAS = [
   { en: "disengaging", es: "me desconecto", dir: "en", mal: "desengancharse, desconectando, desenganchando" },
   { en: "police to remove a person / remove a person", es: "la policía sacara a una persona, sacar a una persona", dir: "en", mal: "la policía detuviera a una persona, la policía quitara a una persona / detener a una persona, quitar a una persona" },
   { en: "does he want police there anymore / do you want police there anymore / does she want police there anymore", es: "todavía quiere que vaya la policía, todavía quiere que vaya la policía, todavía quiere que vaya la policía", dir: "en", mal: "quiere más policías / quiere más policías / quiere más policías" },
+  { en: "reach out to her / reach out to him / reach out to you / reach out to them", es: "comunicarme con ella, comunicarme con él, comunicarme con usted, comunicarme con ellos", dir: "en",
+    mal: "llegar a ella, llegar hasta ella / llegar a él, llegar hasta él / llegar a usted, llegar a ti / llegar a ellos" },
+  { en: "get here on his own / get here on her own", es: "llegar aquí por su cuenta, llegar aquí por su cuenta", dir: "en", mal: "seguir aquí por su cuenta / seguir aquí por su cuenta" },
   // visita de la escuela / trabajadora social (0.3.16)
   { en: "keep you on the line / take you on the line", es: "mantenerle en la línea, mantenerle en la línea", dir: "en", mal: "mantenerte en la línea / llevarle a la línea, llevarte a la línea" },
   { en: "how far is the walk", es: "qué tan lejos queda caminando", dir: "en", mal: "hasta dónde llega el paseo, qué tan lejos es el paseo" },

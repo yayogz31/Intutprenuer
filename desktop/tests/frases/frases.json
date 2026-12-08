@@ -4204,6 +4204,83 @@
    "no_debe": [
     "preséntate"
    ]
+  },
+  {
+   "id": "sw-09",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "Bye-bye! Thank you!",
+   "debe": [
+    "¡Adiós!",
+    "¡Gracias!"
+   ],
+   "no_debe": [
+    "calificación",
+    "evaluación"
+   ]
+  },
+  {
+   "id": "sw-10",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "Thank you. Have a good day. Thank you so much, Interpreter.",
+   "debe": [
+    "Que tenga un buen día",
+    "Muchas gracias"
+   ],
+   "no_debe": []
+  },
+  {
+   "id": "sw-11",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "I already let Ms. Lopez know that we were coming to take him.",
+   "debe": [
+    "la Sra. Lopez|la Sra. López"
+   ],
+   "no_debe": [
+    "Ms."
+   ]
+  },
+  {
+   "id": "sw-12",
+   "tema": "escolar",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "So I'm going to reach out to her a little bit later on in the day to see how her meeting went with him.",
+   "debe": [
+    "comunicarme con ella"
+   ],
+   "no_debe": [
+    "llegar a ella"
+   ]
+  },
+  {
+   "id": "sw-13",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "The school called about your son's attendance."
+   ],
+   "texto": "Okay. All right. Take care. Bye.",
+   "debe": [
+    "De acuerdo.",
+    "Está bien.",
+    "Cuídese.",
+    "Adiós."
+   ],
+   "no_debe": []
   }
  ]
 }

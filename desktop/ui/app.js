@@ -668,6 +668,10 @@
       // pregunta sin "¿" de apertura: se agrega al inicio de esa oración
       // ("Sr. Suárez?" no es inicio de oración: no se pone "¿" después de una abreviatura)
       out = out.replace(/(^|(?<!\b(?:Sr|Sra|Srta|Dr|Dra|Lic|Ing|Ud|Uds|St|No))[.!]\s+)([^¿.!?]+\?)/g, (m, pre, q) => pre + "¿" + q);
+      // "Que tenga un buen día!" → "¡Que tenga un buen día!"
+      out = out.replace(/(^|[.!?]\s+)([^¡¿.!?]+!)/g, (m, pre, s) => pre + "¡" + s.replace(/^\s+/, ""));
+      // "Ms. Plaza" → "la Sra. Plaza"
+      out = out.replace(/\b(a|de|con|para|por) (?:Ms|Mrs)\.\s/g, (m, p) => (p === "a" ? "a la" : p === "de" ? "de la" : p + " la") + " Sra. ").replace(/\b(?:Ms|Mrs)\.\s/g, "la Sra. ");
       // "¿Está bien, me puede dar…?" → "Está bien, ¿me puede dar…?" (después de poner los "¿" que faltaban)
       out = out.replace(/¿(Está bien|De acuerdo|Bien|Bueno|Muy bien|Perfecto|Excelente|Gracias|Sí|Entendido|Oh, espere|Ah, espere|Oh|Ah|Espere|Perdón|Disculpe|Perdone),\s*([^?]+\?)/g, "$1, ¿$2");
       // "Yo soy la Dra. Jones" → "Soy la Dra. Jones"; "Hola, Yo soy" → "Hola, soy"; "Yo claro que sí" → "Claro que sí"
@@ -675,10 +679,36 @@
     }
     return out;
   }
+  // Frases de cortesía sueltas: se traducen con esta tabla, sin el traductor (con frases tan cortas inventaba cosas:
+  // "Bye-bye! Thank you!" → "Gracias por su calificación").
+  const CORTESIA = {
+    "thank you": "Gracias", "thanks": "Gracias", "thank you so much": "Muchas gracias", "thank you very much": "Muchas gracias",
+    "thanks so much": "Muchas gracias", "thank you thank you": "Gracias, gracias", "bye": "Adiós", "bye bye": "Adiós", "bye-bye": "Adiós",
+    "goodbye": "Adiós", "good bye": "Adiós", "okay": "De acuerdo", "ok": "De acuerdo", "all right": "Está bien", "alright": "Está bien",
+    "have a good day": "Que tenga un buen día", "have a nice day": "Que tenga un buen día", "have a great day": "Que tenga un excelente día",
+    "have a good one": "Que le vaya bien", "you're welcome": "De nada", "good morning": "Buenos días", "good afternoon": "Buenas tardes",
+    "good evening": "Buenas noches", "good night": "Buenas noches", "take care": "Cuídese", "yes": "Sí", "yeah": "Sí", "yep": "Sí",
+    "no": "No", "nope": "No", "sure": "Claro", "perfect": "Perfecto", "great": "Excelente", "you too": "Igualmente",
+    "you as well": "Igualmente", "same to you": "Igualmente", "mm-hmm": "Mm-hmm", "uh-huh": "Ajá",
+  };
+  function cortesia(text) {
+    const parts = text.trim().match(/[^.!?]+[.!?]*/g);
+    if (!parts) return null;
+    const out = [];
+    for (const p of parts) {
+      const k = p.trim().replace(/[.!?,]+$/, "").replace(/,/g, "").replace(/\s+/g, " ").toLowerCase();
+      const v = CORTESIA[k];
+      if (!v) return null;
+      const end = (p.match(/[.!?]+$/) || ["."])[0][0];
+      out.push(end === "!" ? `¡${v}!` : end === "?" ? `¿${v}?` : v + ".");
+    }
+    return out.join(" ");
+  }
   async function translateBase(text, from, quick, call) {
     if (!cfg.translate || !text) return null;
     // "Thank you" + "Bye." unidos en una fila sin punto: el traductor lo convertía en "Gracias por su evaluación"
     if (from === "en") text = capPlaces(text).replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright|I'm sorry|Sorry|No)\b/g, "$1. $2");
+    if (from === "en") { const c = cortesia(text); if (c) return c; }
     // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
     const terms = []; let scan = text;
     for (const c of prefCandidates(from)) {

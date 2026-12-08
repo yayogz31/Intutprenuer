@@ -83,6 +83,12 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   otra frase en medio corta la serie y vuelve a contar.
 - **Ruido que parecía texto:** "jujujujuju…" y "B-b-b-b-b…" ya no aparecen.
 - **"Thank you Bye."** → "Gracias. Adiós." (antes "Gracias por su evaluación").
+- **Despedidas y frases de cortesía:** si la fila tiene solo frases como "Thank you", "Bye-bye", "Have a good day",
+  "Take care" u "Okay", se traduce con una tabla fija y no con el traductor. Así ya no salen inventos como "Gracias
+  por su calificación" o "Gracias por su evaluación".
+- **Signos de exclamación:** "¡Que tenga un buen día!" (antes faltaba el "¡").
+- **"Ms. López"** → "la Sra. López".
+- **"reach out to her"** → "comunicarme con ella" (antes "llegar a ella").
 - **Más usted:** preséntese, encuentra, logra, entre, lleva, opina; "ella es capaz de ayudarle" → "ella puede ayudarle".
 - **Frases nuevas:**
   - "keep you on the line" → "mantenerle en la línea".
