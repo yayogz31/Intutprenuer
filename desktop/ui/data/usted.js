@@ -16,7 +16,7 @@
     "vives": "vive", "trabajas": "trabaja", "hablas": "habla", "prefieres": "prefiere", "conoces": "conoce", "haces": "hace", "dices": "dice",
     "crees": "cree", "piensas": "piensa", "usas": "usa", "llamas": "llama", "sufres": "sufre", "padeces": "padece", "fumas": "fuma",
     "bebes": "bebe", "comes": "come", "duermes": "duerme", "ves": "ve", "pagas": "paga", "recibes": "recibe", "quedas": "queda",
-    "acuerdas": "acuerda", "preocupas": "preocupa", "olvidas": "olvida", "cuidas": "cuida", "mides": "mide", "pesas": "pesa",
+    "acuerdas": "acuerda", "vaporizas": "vapea", "vapeas": "vapea", "sacas": "saca", "consigues": "consigue", "surtes": "surte", "preocupas": "preocupa", "olvidas": "olvida", "cuidas": "cuida", "mides": "mide", "pesas": "pesa",
     // pasado
     "estabas": "estaba", "tenías": "tenía", "podías": "podía", "ibas": "iba", "querías": "quería", "sabías": "sabía", "eras": "era",
     "tuviste": "tuvo", "fuiste": "fue", "estuviste": "estuvo", "hiciste": "hizo", "pudiste": "pudo", "recibiste": "recibió", "tomaste": "tomó",
@@ -59,7 +59,7 @@
     "masticar levantar cargar empujar jalar desmayar lastimar golpear quemar cortar necesitar tomar trabajar hablar llamar vender " +
     "rentar alquilar mudar casar divorciar separar asistir insistir imprimir partir cubrir describir reclamar aceptar rechazar " +
     "inyectar operar recetar controlar pesar checar chequear inscribir registrar enfermar mejorar empeorar notificar avisar " +
-    "mencionar enseñar dejar solicitar programar notar crear").split(" ");
+    "mencionar enseñar dejar solicitar programar notar crear nacer crecer vapear desintoxicar").split(" ");
   // de estos solo se cambia el pasado: su forma de presente es también un sustantivo o adjetivo ("preguntas", "casas", "partes", "llenas")
   const PRET_ONLY = new Set(("preguntar comprar visitar entregar ganar llenar completar rentar partir enfermar mejorar ayudar limpiar cocinar " +
     "cargar cortar casar mudar firmar notar esperar toser pesar quemar cubrir separar operar golpear").split(" "));
@@ -84,7 +84,7 @@
     "contactar", "visitar", "inyectar", "vacunar", "operar", "recetar", "cobrar", "devolver", "reembolsar", "pagar", "notificar", "molestar",
     "interrumpir", "entender", "proteger", "conseguir", "sacar", "tomar", "pesar", "medir", "programar", "agendar", "citar", "verificar", "confirmar",
     "comprobar", "orientar", "apoyar", "acompañar", "llevar", "traer", "buscar", "encontrar", "escribir", "leer", "pasar", "trasladar", "transferir", "comunicar", "conectar", "poner"];
-  const INF_SE = ["sentar", "acostar", "cuidar", "preocupar", "quedar", "preparar", "vestir", "relajar", "levantar", "acordar", "sentir", "mudar",
+  const INF_SE = ["desintoxicar", "sentar", "acostar", "cuidar", "preocupar", "quedar", "preparar", "vestir", "relajar", "levantar", "acordar", "sentir", "mudar",
     "inscribir", "registrar", "ir", "lavar", "tranquilizar", "calmar", "asegurar"];
   const L = "a-záéíóúñü";
   const INF_RE = new RegExp(`(?<![${L}])(${INF.concat(INF_SE).join("|")})te(?![${L}])`, "giu");
@@ -125,7 +125,7 @@
       return w;
     });
     // imperativos al inicio de una oración (al principio, después de . ! ? ¿ ¡ o de una coma)
-    t = t.replace(new RegExp(`(^|[.!?¿¡]\\s*|,\\s+)([${L}]+)(?![${L}])`, "giu"), (m, pre, w) => { const r = START[w.toLowerCase()]; return r ? pre + keep(w, r) : m; });
+    t = t.replace(new RegExp(`(^|[.!?¡]\\s*|,\\s+)([${L}]+)(?![${L}])`, "giu"), (m, pre, w) => { const r = START[w.toLowerCase()]; return r ? pre + keep(w, r) : m; });
     // si la oración empieza con una orden, las órdenes después de "y" también
     t = t.split(/(?<=[.!?])\s+/).map((sent) => {
       const first = (sent.replace(/^[¿¡\s]+/, "").match(new RegExp(`^[${L}]+`, "iu")) || [""])[0].toLowerCase();

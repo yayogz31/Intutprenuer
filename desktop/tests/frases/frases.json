@@ -4281,6 +4281,462 @@
     "Adiós."
    ],
    "no_debe": []
+  },
+  {
+   "id": "in-01",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Are you allergic to any medication?",
+   "debe": [
+    "alguna medicación"
+   ],
+   "no_debe": [
+    "cualquier"
+   ]
+  },
+  {
+   "id": "in-02",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "I'm going to check your bio signs, okay?",
+   "debe": [
+    "signos vitales"
+   ],
+   "no_debe": [
+    "biológic",
+    "señales"
+   ]
+  },
+  {
+   "id": "in-03",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Let's check your Bible.",
+   "debe": [
+    "signos vitales"
+   ],
+   "no_debe": [
+    "Biblia"
+   ]
+  },
+  {
+   "id": "in-04",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Your blood pressure is quite hay.",
+   "debe": [
+    "bastante alta"
+   ],
+   "no_debe": [
+    "heno"
+   ]
+  },
+  {
+   "id": "in-05",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "I just needed a sign here. This is just giving us permission to treat you if you need medical attention here.",
+   "debe": [
+    "firme aquí",
+    "atenderle",
+    "atención médica"
+   ],
+   "no_debe": [
+    "señal"
+   ]
+  },
+  {
+   "id": "in-06",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Thank you",
+   "debe": [
+    "Gracias"
+   ],
+   "no_debe": [
+    "interés",
+    "evaluación",
+    "calificación"
+   ]
+  },
+  {
+   "id": "in-07",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Oh, thank you. Thank you.",
+   "debe": [
+    "gracias"
+   ],
+   "no_debe": [
+    "interés"
+   ]
+  },
+  {
+   "id": "in-08",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Did you get a BCG vaccine when you were young?",
+   "debe": [
+    "vacuna BCG"
+   ],
+   "no_debe": [
+    "contra la BCG"
+   ]
+  },
+  {
+   "id": "in-09",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "All right, but I need a tampon of a urine, okay?",
+   "debe": [
+    "muestra de orina"
+   ],
+   "no_debe": [
+    "tampón"
+   ]
+  },
+  {
+   "id": "in-10",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "It's just for medical purposes. So this is a drug screen.",
+   "debe": [
+    "prueba de drogas"
+   ],
+   "no_debe": [
+    "pantalla"
+   ]
+  },
+  {
+   "id": "in-11",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "All right. So your drug screen are all negative.",
+   "debe": [
+    "prueba de drogas",
+    "negativa"
+   ],
+   "no_debe": [
+    "pantalla"
+   ]
+  },
+  {
+   "id": "in-12",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "It's just to see if you're going to detox from any drugs.",
+   "debe": [
+    "desintoxicarse"
+   ],
+   "no_debe": [
+    "desintoxicarte"
+   ]
+  },
+  {
+   "id": "in-13",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "He's just going to the bathroom interpreter.",
+   "debe": [
+    "baño",
+    "intérprete"
+   ],
+   "no_debe": [
+    "intérprete del baño"
+   ]
+  },
+  {
+   "id": "in-14",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Do you remember your last A1C result?",
+   "debe": [
+    "¿Recuerda",
+    "A1C"
+   ],
+   "no_debe": [
+    "Recuerde"
+   ]
+  },
+  {
+   "id": "in-15",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "No. Do you smoke or vape?",
+   "debe": [
+    "Fuma",
+    "vapea"
+   ],
+   "no_debe": [
+    "vaporizas",
+    "Usted es"
+   ]
+  },
+  {
+   "id": "in-16",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Where do you get your medicine?",
+   "debe": [
+    "consigue"
+   ],
+   "no_debe": [
+    "sacas"
+   ]
+  },
+  {
+   "id": "in-17",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "What country were you born again?",
+   "debe": [
+    "En qué país nació"
+   ],
+   "no_debe": [
+    "de nuevo",
+    "naciste"
+   ]
+  },
+  {
+   "id": "in-18",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "I'm going to check your bloodstream. Okay.",
+   "debe": [
+    "Voy a revisar su azúcar"
+   ],
+   "no_debe": [
+    "ir a revisar",
+    "sangre"
+   ]
+  },
+  {
+   "id": "in-19",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Have you had a TB skin test done before?",
+   "debe": [
+    "le han hecho",
+    "prueba cutánea de tuberculosis"
+   ],
+   "no_debe": [
+    "probado"
+   ]
+  },
+  {
+   "id": "in-20",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Sure, sure.",
+   "debe": [
+    "Claro, claro"
+   ],
+   "no_debe": [
+    "Seguro"
+   ]
+  },
+  {
+   "id": "in-21",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "What was that again?",
+   "debe": [
+    "Me lo repite"
+   ],
+   "no_debe": [
+    "otra vez"
+   ]
+  },
+  {
+   "id": "in-22",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Are you taking any medication?",
+     "en"
+    ]
+   ],
+   "texto": "No, yo nomas estoy tomando la menformina para el azúcar, diabetes.",
+   "debe": [
+    "just|only",
+    "metformin"
+   ],
+   "no_debe": [
+    "not taking",
+    "menformin"
+   ]
+  },
+  {
+   "id": "in-23",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Are you taking any medication?",
+     "en"
+    ]
+   ],
+   "texto": "Porque sí tengo harta gripa.",
+   "debe": [
+    "flu",
+    "lot|bad"
+   ],
+   "no_debe": [
+    "enough"
+   ]
+  },
+  {
+   "id": "in-24",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Are you taking any medication?",
+     "en"
+    ]
+   ],
+   "texto": "Yo, a mi me la hicieron esa vez que fui a la clínica, ya tenía unos tres meses que fui y...",
+   "debe": [
+    "three months ago"
+   ],
+   "no_debe": [
+    "months old"
+   ]
+  },
+  {
+   "id": "in-25",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Are you taking any medication?",
+     "en"
+    ]
+   ],
+   "texto": "Yo no me pico la sangre aquí para checarme nada. Yo nomás tomaba la medicina.",
+   "debe": [
+    "finger",
+    "check"
+   ],
+   "no_debe": [
+    "drink",
+    "blood here"
+   ]
+  },
+  {
+   "id": "in-26",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Are you taking any medication?",
+     "en"
+    ]
+   ],
+   "texto": "No, pero la tengo en la casa, pero yo estaba tomando mejor mina.",
+   "debe": [
+    "metformin"
+   ],
+   "no_debe": [
+    "mine"
+   ]
+  },
+  {
+   "id": "in-27",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "Are you taking any medication?",
+     "en"
+    ]
+   ],
+   "texto": "No, no me acuerdo.",
+   "debe": [
+    "don't remember"
+   ],
+   "no_debe": []
+  },
+  {
+   "id": "in-28",
+   "tema": "medico",
+   "lang": "en",
+   "contexto": [
+    "Are you taking any medication?"
+   ],
+   "texto": "Are you having any thoughts of harming yourself or harming anyone else?",
+   "debe": [
+    "hacerse daño|hacerle daño",
+    "alguien más"
+   ],
+   "no_debe": [
+    "dañas",
+    "algunos pensamientos"
+   ]
   }
  ]
 }

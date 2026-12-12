@@ -377,7 +377,7 @@
     const terms = []; const spans = [];
     if (termRe) {
       termRe.lastIndex = 0; let m;
-      const nT = n.replace(/-/g, " ").replace(/\b(opening statements?|(?:make|making|made|give|any) (?:any |a )?statements?)\b/g, (m) => " ".repeat(m.length));
+      const nT = n.replace(/-/g, " ").replace(/\b(opening statements?|(?:make|making|made|give|any) (?:any |a )?statements?|(?:me|te|se|nos|le|les|no) acuerd[oaá]\w*|de acuerdo|ponerse de acuerdo|pongamos de acuerdo)\b/g, (m) => " ".repeat(m.length));
       while ((m = termRe.exec(nT))) {
         const e = termIndex.get(m[1]);
         if (e) { terms.push(e); spans.push({ a: m.index, b: m.index + m[0].length, kind: "term", e }); }
@@ -636,12 +636,20 @@
       const mes = /^\s*(January|February|March|April|May|June|July|August|September|October|November|December)([.!?]?)\s*$/.exec(text);
       if (mes) return { January: "Enero", February: "Febrero", March: "Marzo", April: "Abril", May: "Mayo", June: "Junio", July: "Julio",
         August: "Agosto", September: "Septiembre", October: "Octubre", November: "Noviembre", December: "Diciembre" }[mes[1]] + (mes[2] || ".");
+      // "Thank you" sin punto: el traductor inventa "Gracias por su interés / evaluación / calificación" (llamada del usuario, 0.3.18)
+      if (!/\b(for|interest|rating|evaluation|feedback|review)\b/i.test(text)) out = out.replace(/\b(Gracias|gracias) por (?:su|tu) (?:interés|evaluación|calificación|valoración|comprensión)\b/g, "$1");
+      // "allergic to any medication" → "alérgico a alguna medicación" (no "a cualquier medicación")
+      out = out.replace(/\ba cualquier (medicación|medicina|vacuna|alimento|comida)\b/g, (m, w) => (/^(alimento)$/.test(w) ? "a algún " : "a alguna ") + w).replace(/\ba cualquier (medicamento|fármaco)\b/g, "a algún $1");
+      // "What country were you born in, again?" → "¿En qué país nació?" (el "again" de recordar no es "de nuevo")
+      if (/^\s*(what|where|when|who|which|how)\b[^?]*\bagain\?\s*$/i.test(text)) out = out.replace(/,?\s+(?:de nuevo|otra vez|nuevamente)\s*\?/g, "?");
       // guion de diálogo al inicio que el traductor agrega ("- Mira.")
       if (!/^\s*[-–—]/.test(text)) out = out.replace(/^\s*[-–—]\s+/, "");
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
       if (cfg.usted !== false && window.Usted) out = Usted.usted(out);
       out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2").replace(/¿vale\?/g, "¿de acuerdo?").replace(/\bllama o humo\b/g, "llamas o humo");
-      out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada").replace(/\bvoy a ir a (tomarle|palparle|revisarle)\b/g, "voy a $1");
+      out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada").replace(/\bvoy a ir a (tomarle|palparle|revisarle)\b/g, "voy a $1")
+      // "I'm going to check" → "Voy a revisar" (no "Voy a ir a revisar"): el "ir" solo si el original dice "go"
+      if (!/\b(go|going to go|gonna go)\s+(?!to\b)/i.test(text.replace(/\bgoing to\b/gi, "").replace(/\bgonna\b/gi, ""))) out = out.replace(/\b([Vv]oy|[Vv]amos) a ir a (revisar|tomar|medir|checar|ver|hacer|poner|ponerle|tomarle|revisarle|medirle|examinar|examinarle|hablar|llamar|preguntarle|darle|sacar|sacarle)\b/g, "$1 a $2");
       // farmacia: una receta se "surte", no se "llena" ("fill it" → "surtirla"; "refill" → "resurtir")
       if (/\b(re)?fill(s|ed|ing)?\b/i.test(text)) out = out.replace(/\bvolver a (?:llenar|rellenar)(lo|la|los|las)?\b/g, "resurtir$1")
         .replace(/\b(?:re)?llenar(lo|la|los|las)?\b/g, "surtir$1").replace(/\brellen(o|a|ar)\b/g, (m, x) => (x === "ar" ? "resurtir" : "resurtid" + x));
@@ -690,6 +698,10 @@
     "good evening": "Buenas noches", "good night": "Buenas noches", "take care": "Cuídese", "yes": "Sí", "yeah": "Sí", "yep": "Sí",
     "no": "No", "nope": "No", "sure": "Claro", "perfect": "Perfecto", "great": "Excelente", "you too": "Igualmente",
     "you as well": "Igualmente", "same to you": "Igualmente", "mm-hmm": "Mm-hmm", "uh-huh": "Ajá",
+    "sure sure": "Claro, claro", "yes yes": "Sí, sí", "yeah yeah": "Sí, sí", "no no": "No, no", "okay okay": "Está bien, está bien",
+    "pardon": "Perdón", "pardon me": "Perdón", "you're right": "Tiene razón", "that's right": "Así es", "yes that's right": "Sí, así es",
+    "what was that": "Cómo dijo", "what was that again": "Me lo repite", "come again": "Cómo dijo", "thank you thank you thank you": "Gracias, gracias, gracias",
+    "oh thank you": "Ay, gracias", "all right thank you": "Está bien, gracias", "okay thank you": "Está bien, gracias", "thank you so much bye": "Muchas gracias, adiós",
   };
   function cortesia(text) {
     const parts = text.trim().match(/[^.!?]+[.!?]*/g);
@@ -773,7 +785,21 @@
   /** "¿Y si puedo comer de todo?" casi siempre es "¿Y sí puedo…?" (pide permiso), no "¿Y qué tal si…?":
    *  el traductor daba "What if I can eat everything?". Solo preguntas cortas, sin coma ni otra pregunta dentro. */
   const SI_ENF = /¿\s*(y\s+)si(\s+(?:no\s+)?(?:puedo|puede|podemos|pueden|podría|debo|debe)\s+[^,¿?]*\?)/giu;
-  const darSolo = (t) => esAcentos(t.replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
+  const darSolo = (t) => esAcentos(esModismos(t).replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
+  /** Modismos del español hablado que el traductor entendía al revés (solo para el traductor; la fila no cambia).
+   *  "yo nomás estoy tomando…" = "solo" (salía "I'm not taking"); "tengo harta gripa" = "mucha" (salía "enough flu");
+   *  "ya tenía unos tres meses que fui" = "hacía tres meses" (salía "I was three months old");
+   *  "me pico la sangre / el dedo" = medirse el azúcar (salía "drink my blood"). */
+  function esModismos(t) {
+    return t.replace(/(?<![\p{L}])nom[aá]s(?![\p{L}])(?!\s+que)/giu, (m) => (m[0] === "N" ? "Solamente" : "solamente"))
+      .replace(/(?<![\p{L}])((?:tengo|tiene|tenía|tenia|tenemos|tienen|hay|había|habia|con|me da|me dio|le da)\s+)hart([oa]s?)(?=\s+[\p{L}])/giu, "$1much$2")
+      .replace(/(?<![\p{L}])(?:ya\s+)?(tengo|tiene|tenemos|tienen|tenía|tenia|teníamos)\s+((?:unos|unas|como|más de|casi)\s+)?([\p{L}\d]+)\s+(meses|años|días|dias|semanas|horas)\s+que(?![\p{L}])/giu,
+        (m, v, q, n, u) => (/^ten[ií]a/i.test(v) ? "hacía " : "hace ") + (q || "") + n + " " + u + " que")
+      // "hacía unos tres meses que fui" → "fui hace unos tres meses" (así el traductor da "I went about three months ago")
+      .replace(/(?<![\p{L}])(?:hac[ií]a|hace)\s+((?:(?:unos|unas|como|más de|casi)\s+)?[\p{L}\d]+\s+(?:meses|años|días|dias|semanas|horas))\s+que\s+(fui|vine|fuimos|vinimos|[\p{L}]+(?:é|ió|ó))(?![\p{L}])/giu, (m, t, v) => v + " hace " + t)
+      .replace(/(?<![\p{L}])(me|se|le)\s+pic(o|a|aba|ó)\s+(?:la\s+sangre|el\s+dedo)/giu, (m, p, e) => `${p} pinch${e === "ó" ? "ó" : e} el dedo`)
+      .replace(/((?:sangre|dedo)(?:\s+[\p{L}]+){0,3}\s+para\s+)ducharme/giu, "$1checarme");
+  }
   /** Preguntas en español que el reconocimiento escribe sin acento ni "¿": "y que cree que este causando estos síntomas"
    *  se traducía "and you think it's causing…" (perdía el "what"). Solo combinaciones que siempre son pregunta. */
   const Q_START = "(^|[,.;¿¡]\\s*|(?<![\\p{L}])(?:y|pero|entonces|oh|ok|okay|bueno|ah|pues|doctor|doctora)[,]?\\s+)";
@@ -1180,7 +1206,11 @@
       // "road" dicho con acento en español se escribe "SOAT", "roud" o "rout" ("SOAT 5864" → "Road 5864")
       .replace(/\b(?:soat|roud|rout|rod|rood)\s+(\d{2,5})\b/gi, "Road $1")
       // "el bra" (brasier) que el reconocimiento escribe "BRAB" / "brah"
-      .replace(/\b(el|en el|del|mi|su|al)\s+(?:brab|brah|braa)\b/gi, "$1 bra");
+      .replace(/\b(el|en el|del|mi|su|al)\s+(?:brab|brah|braa)\b/gi, "$1 bra")
+      // "metformina" que el reconocimiento escribe "menformina", "metformin" o "mejor mina" (llamada del usuario, 0.3.18)
+      .replace(/\b(?:menformina|metformin|metfomina|metformida)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + "etformina")
+      .replace(/\b(tomando|tomo|tomaba|tomé|tome|la|mi|su|de)\s+(?:la\s+)?mejor\s+mina\b/gi, "$1 metformina")
+      .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?");
     if (lang !== "en") return text;
     // "Thank you Okay." sin pausa: el traductor lo convertía en otra cosa ("Gracias por su evaluación")
     text = text.replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright)\b/g, "$1. $2");
@@ -1203,6 +1233,19 @@
     if (vax) text = text.replace(/\b[BDT]\.?\s?T\.?\s?A\.?\s?P\b|\bD\.?\s?TAP\b/gi, "DTaP").replace(/\bT\.?\s?DAP\b/gi, "Tdap")
       .replace(/\bM\.\s?M\.\s?R\.?(?=\W|$)/g, "MMR").replace(/\bI\.\s?P\.\s?V\.?(?=\W|$)/g, "IPV");
     if (med || /\b(throat|tonsils?|swab|fever)\b/i.test(text)) text = text.replace(/\b(rapid\s+)?(strap|strapped|strip)(\s+(?:test|throat|culture|infection|bacteria))\b/gi, (m, r, w, rest) => (r || "") + (w[0] === "S" ? "Strep" : "strep") + rest);
+    // intake médico (llamada del usuario, 0.3.18): "bio signs" / "your Bible" → "vital signs" / "vitals"; "a tampon of urine" →
+    // "a sample of urine"; "check your bloodstream" → "blood sugar"; "quite hay" → "quite high"; "I just needed a sign here"
+    if (med) text = text.replace(/\b(?:bio|vile|vial|vitle)\s+signs\b/gi, "vital signs")
+      .replace(/\b(check|checking|take|taking|get|getting|do|doing)\s+(your|his|her|the)\s+(?:Bibles?|vital|vitas|vidals?)\b(?!\s+signs)/gi, "$1 $2 vitals")
+      .replace(/\b(check|checking|test|testing)\s+(your|his|her|the)\s+bloodstream\b/gi, "$1 $2 blood sugar")
+      .replace(/\b(quite|very|too|a little|a bit|really|kind of|pretty|so)\s+hay\b/gi, "$1 high");
+    text = text.replace(/\b(?:tampons?|tampa)\s+of\s+(?:a\s+)?(your\s+)?urine\b/gi, (m, y) => "sample of " + (y || "") + "urine")
+      .replace(/\burine\s+tampons?\b/gi, "urine sample")
+      .replace(/\bI (?:just )?need(?:ed)? a sign (here|right here|there|at the bottom)\b/gi, (m) => m.replace(/need(?:ed)? a sign/i, "need you to sign"));
+    // "He's just going to the bathroom interpreter." → "…bathroom, interpreter." (le hablan al intérprete al final de la frase)
+    text = text.replace(/\b([a-z][\w']*)\s+(interpreter)(\s*[.?!]|\s*$)/g, (m, w, i, end) => (/^(the|a|an|your|my|our|medical|spanish|phone|video|language|certified|court|sign)$/i.test(w) ? m : `${w}, ${i}${end}`));
+    // "What country were you born again?" → "…born in, again?"
+    text = text.replace(/\b(were you|was he|was she) born again\?/gi, "$1 born in, again?");
     // "lid" (tapa) se oye como "list": solo donde "list" no tiene sentido ("close the list", "the list of the bottle")
     text = text.replace(/\b(eye)\s?lists?\b/gi, (m, e) => e + "lid" + (/s$/i.test(m) ? "s" : ""))
       .replace(/\b(put|close|open|twist|screw|take off|took off|remove|removed|tighten|loosen|pop|lift|snap|press down on|push down on|keep|kept)(\s+(?:the|a|its|this|that|your|his|her)\s+)list\b(?!\s+of\s+(?:all|your|the\s+(?:medications|names|items|things|documents)|medications|names|documents|items|questions|people))/gi, "$1$2lid")

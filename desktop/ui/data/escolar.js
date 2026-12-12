@@ -72,6 +72,23 @@ window.ESCOLAR = [
   ["School year", "año escolar, ciclo escolar", "From fall to spring."],
   ["PTA / Parent Teacher Association", "PTA, Asociación de Padres y Maestros", "Group of parents and teachers that supports the school."],
   ["Student ID / student ID number", "número de estudiante, número de identificación del estudiante", "Number that identifies the student."],
+  // más vocabulario escolar (pedido del usuario, 0.3.18)
+  ["Lockdown drill", "simulacro de encierro", "Practice for staying hidden and locked in during a threat."],
+  ["Fire drill", "simulacro de incendio", "Practice for leaving the building in a fire."],
+  ["Early dismissal / half day", "salida temprano, medio día", "Day when school ends early."],
+  ["Nurse's office", "enfermería", "Room where the school nurse sees students."],
+  ["Behavior plan / behavior intervention plan", "plan de conducta, plan de intervención conductual", "Plan to help a student improve behavior."],
+  ["Suspension hearing / expulsion hearing", "audiencia de suspensión, audiencia de expulsión", "Meeting to decide a long suspension or expulsion."],
+  ["Parent portal", "portal para padres", "Website to see grades, attendance and messages."],
+  ["Lunch account", "cuenta del almuerzo", "Money on file to pay for school meals."],
+  ["School laptop / Chromebook", "computadora de la escuela, Chromebook", "Device the school lends to the student."],
+  ["Bus pass", "pase de autobús", "Card or pass to ride the bus."],
+  ["Learning disability", "discapacidad de aprendizaje", "Condition that makes reading, writing or math harder."],
+  ["Reading level", "nivel de lectura", "How well the student reads for their grade."],
+  ["School social worker", "trabajador social escolar", "Staff who helps families with needs at home and at school."],
+  ["School psychologist", "psicólogo escolar", "Staff who evaluates learning and emotional needs."],
+  ["Home visit", "visita domiciliaria", "Staff visit to the family's home."],
+  ["Chronic absenteeism", "ausentismo crónico", "Missing 10% or more of school days."],
 ];
 
 /* Palabras clave para detectar que la llamada es de la escuela (sin acentos y en minúsculas). */

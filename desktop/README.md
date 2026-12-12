@@ -76,6 +76,46 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.18 (tras tu llamada médica de admisión)
+
+- **"Gracias por su interés"** ya no aparece: "Thank you" sin punto ahora sale siempre "Gracias".
+- **Examen médico:** "bio signs" y "your Bible" ahora salen como *signos vitales*. "Quite hay" sale como *bastante
+  alta*. "A tampon of urine" sale como *una muestra de orina*. "Drug screen" sale como *prueba de drogas* (no
+  "pantalla"). "I just needed a sign here" sale como *Solo necesito que firme aquí*. "Check your bloodstream" sale
+  como *revisar su azúcar*.
+- **BCG:** "Did you get a BCG vaccine…?" sale como *¿Le pusieron la vacuna BCG de niño?*. "Have you had a TB skin
+  test…?" sale como *¿Le han hecho una prueba cutánea de tuberculosis…?*.
+- **Más usted y mejor gramática:** *¿Recuerda…?* (antes "¿Recuerde…?"), *¿Fuma o vapea?*, *¿Dónde consigue…?*,
+  *¿En qué país nació?*, *desintoxicarse* y *alguna medicación* (antes "cualquier medicación"). "Voy a revisar"
+  ya no sale como "Voy a ir a revisar".
+- **"…to the bathroom interpreter"** sale como *va al baño, intérprete* (antes "el intérprete del baño").
+- **"What was that again?"** sale como *¿Me lo repite?*. "Sure, sure" sale como *Claro, claro*.
+- **Español hablado:**
+  - "Yo nomás estoy tomando…" sale como *I'm just taking…* (antes "I'm **not** taking", que era lo contrario).
+  - "Tengo harta gripa" sale como *a lot of flu*.
+  - "Ya tenía tres meses que fui" sale como *I went three months ago* (antes "I was three months old").
+  - "Me pico la sangre / el dedo" sale como *stick my finger* (antes "drink my blood").
+- **Metformina:** "menformina" y "mejor mina" se corrigen a *metformina*.
+- **"No me acuerdo"** ya no marca la llamada como de seguros.
+- **Vocabulario nuevo** (lo pediste): unos 400 términos en Terminology, que también le sirven de pista al
+  reconocimiento de voz.
+  - **Vacunas:** BCG, MMRV, Prevnar, Shingrix, Gardasil, FluMist, rabia, fiebre amarilla, refuerzos, cartilla de
+    vacunación y exenciones.
+  - **Enfermedades:** tuberculosis latente y activa, hepatitis C, VIH, infección urinaria, piedras en el riñón,
+    EPOC, fibrilación auricular, hipoglucemia, neuropatía, salud mental, adicciones y más.
+  - **Examen y admisión:** signos vitales, oxígeno, A1C, glucómetro, prueba de drogas, muestras, electrocardiograma
+    y consentimiento.
+  - **Medicamentos:** unos 100 más, entre ellos tuberculosis (isoniazida, rifampicina), VIH, Paxlovid, antibióticos,
+    antiparasitarios, insulinas, presión, salud mental, inhaladores, anticonceptivos, ojos y piel.
+  - **Otras áreas:**
+    - Legal y policía: libertad condicional, orden de arresto judicial, arresto domiciliario, acoso, verificación de
+      bienestar, etc.
+    - 911: bomberos, servicios médicos de emergencia, control de envenenamientos, línea de crisis.
+    - Inmigración: visa U, visa T, VAWA, formularios I-130/I-485/I-765/I-589/N-400, cita con ICE, fianza.
+    - Banco: orden de no pago, cuenta congelada, código de verificación, estafa, pago automático.
+    - Seguros: página de declaraciones, título de salvamento, pérdida de valor, tubería reventada, incapacidad.
+    - Gobierno, vivienda y escuela: simulacros, portal para padres, ausentismo crónico y otros.
+
 ## Novedades de 0.3.17 (tras tu visita de la escuela)
 
 - **Menos "Thank you." inventados:** con ruido de fondo, el reconocimiento escribía "Thank you." (o "Gracias.") una y

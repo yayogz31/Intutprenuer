@@ -286,4 +286,20 @@ window.FRASES_HECHAS = [
   { en: "those exact ones / those same ones / that same one", es: "esas mismas, esos mismos, ese mismo", dir: "es" },
   // la clave "MMR" (no "MMR vaccine") para no tapar la entrada del glosario de vacunas en inglés → español
   { en: "MMR / MMR vaccine", es: "triple viral, vacuna triple viral", dir: "es" },
+  // intake médico (llamada del usuario, 0.3.18)
+  { en: "your vitals / the vitals / his vitals / her vitals", es: "sus signos vitales, los signos vitales, sus signos vitales, sus signos vitales", dir: "en", mal: "sus vitales, sus señales vitales / los vitales / sus vitales / sus vitales" },
+  { en: "your drug screen are all negative / your drug screen is all negative / your drug screen is negative / your drug screen came back negative / your drug test came back negative", es: "su prueba de drogas salió negativa, su prueba de drogas salió negativa, su prueba de drogas salió negativa, su prueba de drogas salió negativa, su prueba de drogas salió negativa", dir: "en" },
+  { en: "this is a drug screen / it's a drug screen", es: "esta es una prueba de drogas, es una prueba de drogas", dir: "en" },
+  { en: "I just need you to sign here / I need you to sign here / you need to sign here", es: "solo necesito que firme aquí, necesito que firme aquí, necesita firmar aquí", dir: "en", mal: "señal / señal / señal" },
+  { en: "permission to treat you", es: "permiso para atenderle", dir: "en", mal: "permiso para tratarlo, permiso para tratarla, permiso para tratarle" },
+  { en: "if you need medical attention", es: "si necesita atención médica", dir: "en" },
+  { en: "I need a sample of urine / I need a urine sample / a sample of urine", es: "necesito una muestra de orina, necesito una muestra de orina, una muestra de orina", dir: "en", mal: "tampón / tampón / tampón" },
+  { en: "detox from", es: "desintoxicarse de", dir: "en", mal: "desintoxicarte de" },
+  { en: "Have you had a TB skin test done / have you had a TB skin test", es: "le han hecho una prueba cutánea de tuberculosis, le han hecho una prueba cutánea de tuberculosis", dir: "en" },
+  { en: "Did you get a BCG vaccine / did you get the BCG vaccine", es: "le pusieron la vacuna BCG, le pusieron la vacuna BCG", dir: "en", mal: "le vacunaron contra la BCG / le vacunaron contra la BCG" },
+  { en: "when you were a kid / when you were young / when you were a child", es: "de niño, de niño, de niño", dir: "en", mal: "cuando era joven / cuando era joven" },
+  { en: "where do you get your medicine / where do you get your medications", es: "dónde consigue sus medicamentos, dónde consigue sus medicamentos", dir: "en" },
+  { en: "Are you allergic to any medication / are you allergic to any medications", es: "es alérgico a alguna medicación, es alérgico a algún medicamento", dir: "en", mal: "es alérgico a cualquier medicación / es alérgico a cualquier medicamento" },
+  { en: "going to the bathroom", es: "va al baño", dir: "en" },
+  { en: "check your blood sugar / check your sugar", es: "revisar su azúcar, revisar su azúcar", dir: "en" },
 ];
