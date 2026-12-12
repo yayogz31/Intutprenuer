@@ -191,7 +191,7 @@
  },
  "num-01": {
   "ok": true,
-  "traduccion": "El monto total adeudado es de $3,482.17.",
+  "traduccion": "El total de monto a pagar es de $3,482.17.",
   "fallas": []
  },
  "num-02": {
@@ -1021,7 +1021,7 @@
  },
  "far-18": {
   "ok": true,
-  "traduccion": "¿Es alérgico a cualesquiera medicamentos?",
+  "traduccion": "¿Es alérgico a algún medicamento?",
   "fallas": []
  },
  "far-19": {
@@ -1417,6 +1417,146 @@
  "sw-13": {
   "ok": true,
   "traduccion": "De acuerdo. Está bien. Cuídese. Adiós.",
+  "fallas": []
+ },
+ "in-01": {
+  "ok": true,
+  "traduccion": "¿Es alérgico a alguna medicación?",
+  "fallas": []
+ },
+ "in-02": {
+  "ok": true,
+  "traduccion": "Voy a revisar sus signos vitales, ¿de acuerdo?",
+  "fallas": []
+ },
+ "in-03": {
+  "ok": true,
+  "traduccion": "Vamos a ver sus signos vitales.",
+  "fallas": []
+ },
+ "in-04": {
+  "ok": true,
+  "traduccion": "Su presión arterial es bastante alta.",
+  "fallas": []
+ },
+ "in-05": {
+  "ok": true,
+  "traduccion": "Solo necesito que firme aquí. Esto es solo darnos permiso para atenderle si necesita atención médica aquí.",
+  "fallas": []
+ },
+ "in-06": {
+  "ok": true,
+  "traduccion": "Gracias.",
+  "fallas": []
+ },
+ "in-07": {
+  "ok": true,
+  "traduccion": "Ay, gracias. Gracias.",
+  "fallas": []
+ },
+ "in-08": {
+  "ok": true,
+  "traduccion": "¿Le pusieron la vacuna BCG de niño?",
+  "fallas": []
+ },
+ "in-09": {
+  "ok": true,
+  "traduccion": "Está bien, pero necesito una muestra de orina, ¿de acuerdo?",
+  "fallas": []
+ },
+ "in-10": {
+  "ok": true,
+  "traduccion": "Es sólo para fines médicos. Así que esta es una prueba de drogas.",
+  "fallas": []
+ },
+ "in-11": {
+  "ok": true,
+  "traduccion": "Está bien. Así que su prueba de drogas salió negativa.",
+  "fallas": []
+ },
+ "in-12": {
+  "ok": true,
+  "traduccion": "Es sólo para ver si va a desintoxicarse de cualquier droga.",
+  "fallas": []
+ },
+ "in-13": {
+  "ok": true,
+  "traduccion": "Sólo va al baño, intérprete.",
+  "fallas": []
+ },
+ "in-14": {
+  "ok": true,
+  "traduccion": "¿Recuerda su último resultado A1C?",
+  "fallas": []
+ },
+ "in-15": {
+  "ok": true,
+  "traduccion": "No. ¿Fuma o vapea?",
+  "fallas": []
+ },
+ "in-16": {
+  "ok": true,
+  "traduccion": "¿Dónde consigue sus medicamentos?",
+  "fallas": []
+ },
+ "in-17": {
+  "ok": true,
+  "traduccion": "¿En qué país nació?",
+  "fallas": []
+ },
+ "in-18": {
+  "ok": true,
+  "traduccion": "Voy a revisar su azúcar. De acuerdo.",
+  "fallas": []
+ },
+ "in-19": {
+  "ok": true,
+  "traduccion": "¿Le han hecho una prueba cutánea de tuberculosis antes?",
+  "fallas": []
+ },
+ "in-20": {
+  "ok": true,
+  "traduccion": "Claro, claro.",
+  "fallas": []
+ },
+ "in-21": {
+  "ok": true,
+  "traduccion": "¿Me lo repite?",
+  "fallas": []
+ },
+ "in-22": {
+  "ok": true,
+  "traduccion": "No, I'm just taking metformin for sugar, diabetes.",
+  "fallas": []
+ },
+ "in-23": {
+  "ok": true,
+  "traduccion": "Because I do have a lot of flu.",
+  "fallas": []
+ },
+ "in-24": {
+  "ok": true,
+  "traduccion": "I, uh, I got it that time I went to the clinic, I went about three months ago and...",
+  "fallas": []
+ },
+ "in-25": {
+  "ok": true,
+  "traduccion": "I don't stick my finger in here to check anything. I was just taking the medicine.",
+  "fallas": []
+ },
+ "in-26": {
+  "ok": true,
+  "traduccion": "No, but I have it in the house, but I was taking metformin.",
+  "fallas": []
+ },
+ "in-27": {
+  "ok": true,
+  "traduccion": "No, I don't remember.",
+  "fallas": []
+ },
+ "in-28": {
+  "ok": true,
+  "traduccion": "¿Tiene pensamientos de hacerle daño o dañar a alguien más?",
   "fallas": []
  }
 }
