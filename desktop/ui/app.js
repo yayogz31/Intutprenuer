@@ -657,6 +657,8 @@
         August: "Agosto", September: "Septiembre", October: "Octubre", November: "Noviembre", December: "Diciembre" }[mes[1]] + (mes[2] || ".");
       // "Thank you" sin punto: el traductor inventa "Gracias por su interés / evaluación / calificación" (llamada del usuario, 0.3.18)
       if (!/\b(for|interest|rating|evaluation|feedback|review)\b/i.test(text)) out = out.replace(/\b(Gracias|gracias) por (?:su|tu) (?:interés|evaluación|calificación|valoración|comprensión)\b/g, "$1");
+      // "Can I get the address…?" → "¿Me puede dar la dirección…?" (no "¿Puedo obtener…?")
+      out = out.replace(/¿Puedo obtener (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1").replace(/\bla dirección a la ubicación\b/g, "la dirección del lugar");
       // "allergic to any medication" → "alérgico a alguna medicación" (no "a cualquier medicación")
       out = out.replace(/\ba cualquier (medicación|medicina|vacuna|alimento|comida)\b/g, (m, w) => (/^(alimento)$/.test(w) ? "a algún " : "a alguna ") + w).replace(/\ba cualquier (medicamento|fármaco)\b/g, "a algún $1");
       // "What country were you born in, again?" → "¿En qué país nació?" (el "again" de recordar no es "de nuevo")
@@ -720,7 +722,7 @@
     "sure sure": "Claro, claro", "yes yes": "Sí, sí", "yeah yeah": "Sí, sí", "no no": "No, no", "okay okay": "Está bien, está bien",
     "pardon": "Perdón", "pardon me": "Perdón", "you're right": "Tiene razón", "that's right": "Así es", "yes that's right": "Sí, así es",
     "what was that": "Cómo dijo", "what was that again": "Me lo repite", "come again": "Cómo dijo", "thank you thank you thank you": "Gracias, gracias, gracias",
-    "oh thank you": "Ay, gracias", "all right thank you": "Está bien, gracias", "okay thank you": "Está bien, gracias", "thank you so much bye": "Muchas gracias, adiós",
+    "oh thank you": "Ay, gracias", "hello caller": "Hola, ¿sigue en la línea?", "caller": "¿Sigue en la línea?", "hello hello": "Hola, hola", "beep": "Bip", "all right thank you": "Está bien, gracias", "okay thank you": "Está bien, gracias", "thank you so much bye": "Muchas gracias, adiós",
   };
   function cortesia(text) {
     const parts = text.trim().match(/[^.!?]+[.!?]*/g);
@@ -731,7 +733,7 @@
       const v = CORTESIA[k];
       if (!v) return null;
       const end = (p.match(/[.!?]+$/) || ["."])[0][0];
-      out.push(end === "!" ? `¡${v}!` : end === "?" ? `¿${v}?` : v + ".");
+      out.push(/[?!]$/.test(v) ? v : end === "!" ? `¡${v}!` : end === "?" ? `¿${v}?` : v + ".");
     }
     return out.join(" ");
   }
@@ -1220,7 +1222,14 @@
   /** Arreglos comunes del motor rápido: "three d" → "3D", "two d" → "2D". */
   // Confusiones típicas del motor rápido que se corrigen según el contexto de la llamada
   const INS_CTX = /\b(insurance|policy|claim|accident|car|vehicle|adjuster|coverage|deductible|damage|tow|crash|agent|seguro|poliza|reclamo)\b/i;
+  // dígitos dictados uno por uno ("seven, seven, six, zero" / "siete, siete, seis, cero") → "7, 7, 6, 0" (3 o más seguidos)
+  const DIG_W = { en: { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 },
+    es: { cero: 0, uno: 1, dos: 2, tres: 3, cuatro: 4, cinco: 5, seis: 6, siete: 7, ocho: 8, nueve: 9 } };
+  const DIG_SEQ = {};
+  for (const l of ["en", "es"]) { const w = Object.keys(DIG_W[l]).filter((x) => x !== "oh" && x !== "uno").join("|"); DIG_SEQ[l] = new RegExp(`(?<![\\p{L}])(?:${w}|\\d)(?:[\\s,-]+(?:${w}|oh|uno|\\d)(?![\\p{L}])){2,}`, "giu"); }
+  const digitWords = (t, l) => t.replace(DIG_SEQ[l], (m) => (m.match(new RegExp(`[\\p{L}]+`, "gu")) || []).length < 2 ? m : m.replace(/[\p{L}]+/gu, (w) => { const d = DIG_W[l][w.toLowerCase()]; return d === undefined ? w : String(d); }));
   function contextFixes(text, lang) {
+    if (lang === "en" || lang === "es") text = digitWords(text, lang);
     // dígitos dictados que el reconocimiento junta con punto ("5.8, 24, 11" → "5, 8, 24, 11"): en español un
     // decimal de un dígito seguido de una lista de números es un dictado
     if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3")
@@ -1282,6 +1291,11 @@
       .replace(/\bwith you or while you are being questioned\b/gi, "with you while you are being questioned")
       .replace(/(\bquestioned\.)\s*You cannot afford to hire (?:a )?lawyer\b/gi, "$1 If you cannot afford to hire a lawyer")
       .replace(/\bprimeiro\s+(?:numero|nome|nombre)\b/gi, "first name");
+    // 911 (llamada del usuario, 0.3.19): "callback nine 9-2-1" = "callback number 9-2-1"; "house, department, or business"
+    // = "apartment"; "hungover, would you…" = "Hang on, would you…"
+    text = text.replace(/\b(call\s?back|phone|telephone|contact|cell)\s+nine\b(?=[\s,.:-]*\d)/gi, "$1 number")
+      .replace(/\b(house|home),?\s+(a\s+)?department\b(?=,?\s+(?:or\s+)?(?:a\s+)?(?:business|condo|townhouse|trailer|mobile home))/gi, "$1, $2apartment")
+      .replace(/(^|[.!?]\s+)(?:hungover|hang over|hangover),/gi, "$1Hang on,");
     text = text.replace(/\bno emergency needed\b/gi, "no emergency")
       // "Franklin Dry" → "Franklin Drive" (calle); "her partners told me" → "her partner told me"
       .replace(/\b([A-Z][a-z]+),?\s+Dry\b/g, "$1 Drive").replace(/\b(her|his|my|your) partners (told|said)\b/gi, "$1 partner $2");

@@ -4856,6 +4856,116 @@
     "tire de",
     "Puedo hacer"
    ]
+  },
+  {
+   "id": "nn-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Can I get the address to the location?",
+   "debe": [
+    "Me puede dar la dirección del lugar"
+   ],
+   "no_debe": [
+    "Puedo obtener",
+    "Puedo llevar",
+    "ubicación"
+   ]
+  },
+  {
+   "id": "nn-02",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "You said seven, seven, six, zero?",
+   "debe": [
+    "7, 7, 6, 0"
+   ],
+   "no_debe": []
+  },
+  {
+   "id": "nn-03",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Is it a house, department, or business?",
+   "debe": [
+    "casa",
+    "apartamento",
+    "negocio"
+   ],
+   "no_debe": [
+    "departamento"
+   ]
+  },
+  {
+   "id": "nn-04",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Hello, caller.",
+   "debe": [
+    "sigue en la línea"
+   ],
+   "no_debe": [
+    "llame"
+   ]
+  },
+  {
+   "id": "nn-05",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "hungover, would you be able to give them a callback nine 9-2-1 0425.",
+   "debe": [
+    "Espere",
+    "número para devolverle la llamada",
+    "9-2-1 0425"
+   ],
+   "no_debe": [
+    "resaca"
+   ]
+  },
+  {
+   "id": "nn-06",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Beep!",
+   "debe": [
+    "Bip"
+   ],
+   "no_debe": [
+    "Piano"
+   ]
+  },
+  {
+   "id": "nn-07",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    [
+     "911, what is the address of your emergency?",
+     "en"
+    ]
+   ],
+   "texto": "Es el siete, cuatro, cinco, dos.",
+   "debe": [
+    "7, 4, 5, 2"
+   ],
+   "no_debe": []
   }
  ]
 }

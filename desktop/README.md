@@ -96,6 +96,15 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "A ver, Antonio" → *Let's see, Antonio* (antes "To see").
   - "Can I have you pull your vehicle this way so this car can get out?" → *¿Puede mover su vehículo hacia acá
     para que este carro pueda salir?* (antes "¿Puedo hacer que tire de su vehículo…?").
+- **Números dictados uno por uno** se escriben con cifras: "seven, seven, six, zero" → **7, 7, 6, 0** (también en
+  español: "siete, cuatro, cinco, dos" → 7, 4, 5, 2). Así se ven mejor y no se pierden al traducir.
+- **Llamada al 911:**
+  - "callback nine 9-2-1…" → *callback number 9-2-1…* → *número para devolverle la llamada* (antes se perdía).
+  - "Can I get the address to the location?" → *¿Me puede dar la dirección del lugar?* (antes "¿Puedo obtener…?").
+  - "house, department, or business" → *casa, apartamento o negocio*.
+  - "Hello, caller." → *Hola, ¿sigue en la línea?* (antes "Hola, llame").
+  - "hungover, would you…" → *Hang on, would you…* → *Espere, ¿podría…?*
+  - "Beep!" → *¡Bip!* (antes "¡Piano!").
 
 ## Novedades de 0.3.18 (tras tu llamada médica de admisión)
 
