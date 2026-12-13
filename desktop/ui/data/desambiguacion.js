@@ -306,6 +306,8 @@ window.FRASES_HECHAS = [
   { en: "pull your vehicle forward / pull your car forward / pull forward", es: "mueva su vehículo hacia adelante, mueva su carro hacia adelante, avance", dir: "en" },
   { en: "this car here can get out", es: "este carro pueda salir", dir: "en", mal: "este coche aquí pueda salir" },
   { en: "police, fire, or medical / police, fire or medical / police, fire, medical", es: "policía, bomberos o ambulancia, policía, bomberos o ambulancia, policía, bomberos o ambulancia", dir: "en" },
+  { en: "noise disturbance / noise complaint", es: "disturbio por ruido, queja por ruido", dir: "en", mal: "perturbación de ruido, perturbación por ruido / queja de ruido" },
+  { en: "add your information on it / add your information to it / added your information", es: "agregar su información al reporte, agregar su información al reporte, agregué su información", dir: "en", mal: "añadir su información en él / añadir su información a él / añadido su información" },
   { en: "my operator number / operator number", es: "mi número de operador, número de operador", dir: "en", mal: "el número de operador, número de operación / número de operación" },
   { en: "callback number / call back number / a callback number / good callback number", es: "número para devolverle la llamada, número para devolverle la llamada, un número para devolverle la llamada, buen número para devolverle la llamada", dir: "en" },
   { en: "Can I get the address to the location / can I get the address of the location / can I get the address / can I have the address / can I get your address", es: "me puede dar la dirección del lugar, me puede dar la dirección del lugar, me puede dar la dirección, me puede dar la dirección, me puede dar su dirección", dir: "en" },

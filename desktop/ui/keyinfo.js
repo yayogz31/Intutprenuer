@@ -287,6 +287,7 @@
    */
   // estados de EE. UU. (en inglés y como se dicen en español), los de dos palabras primero
   const STATE_RE = new RegExp("\\b(?:carolina del norte|carolina del sur|north carolina|south carolina|massachusetts|new hampshire|west virginia|north dakota|pennsylvania|rhode island|south dakota|nueva jersey|nuevo mexico|connecticut|mississippi|puerto rico|california|new jersey|new mexico|washington|nueva york|louisiana|minnesota|tennessee|wisconsin|arkansas|colorado|delaware|illinois|kentucky|maryland|michigan|missouri|nebraska|new york|oklahoma|virginia|alabama|arizona|florida|georgia|indiana|montana|vermont|wyoming|alaska|hawaii|kansas|nevada|oregon|idaho|maine|texas|iowa|ohio|utah)\\b");
+  const STREET_RE = /(?<![\w-])(\d{1,6})\s+((?:[a-z][a-z'.-]*\s+){1,3})(street|st|avenue|ave|road|rd|boulevard|blvd|drive|dr|lane|ln|court|ct|way|place|pl|parkway|pkwy|highway|hwy|circle|cir|terrace|trail|plaza|square)\b\.?/g;
   const STOP_CITY = new Set("the a an is es in en of de to a my mi su your his her and y or o at from desde city ciudad state estado zip code codigo postal its it's que".split(" "));
   function extract(text, n, ctx) {
     const now = ctx.now || Date.now();
@@ -326,6 +327,18 @@
 
     // zonas reservadas (dirección, correo, identificadores alfanuméricos) para que sus números no salgan sueltos
     const reserved = [];
+    // dirección sin decir "address": número + nombre + tipo de calle ("dispatched to 2828 Hayes Road", "7760 McCollum
+    // Boulevard"). Así la repetición del operador también queda en Key info (y corrige lo mal oído antes).
+    const streets = [];
+    if (!mentions.some((m) => m.f.address)) {
+      STREET_RE.lastIndex = 0; let sm;
+      while ((sm = STREET_RE.exec(n))) {
+        const words = sm[2].trim().split(/\s+/);
+        if (words.some((w) => /^(the|a|an|to|at|on|in|is|and|my|your|of|de|la|el|en|que|for)$/.test(w))) continue;
+        streets.push({ a: sm.index + sm[0].indexOf(sm[1]), b: sm.index + sm[0].length });
+        reserved.push([streets[streets.length - 1].a, streets[streets.length - 1].b]);
+      }
+    }
     for (const m of mentions) {
       if (m.f.address) { const tail = n.slice(m.b); const zip = tail.search(/\b\d{5}\b/); reserved.push([m.b, m.b + (zip >= 0 && zip < 120 ? zip + 5 : Math.min(tail.length, 90))]); }
       if (m.f.email) reserved.push([m.b, m.b + 80]);
@@ -486,6 +499,13 @@
         val = val.replace(/\b(\d+)(st|nd|rd|th)\b/g, "$1$2");
         add({ type: "address", label: "Address", value: cap(val), raw: n.slice(a, b), a, b, check: true, note: "Confirm spelling of street and city", read: cap(val) });
       }
+    }
+
+    for (const st of streets) {
+      // como se escribió (mayúsculas: "McCollum"), sin el punto final
+      const orig = text.slice(ctx.map ? ctx.map[st.a] : st.a, ctx.map ? ctx.map[st.b] : st.b);
+      const val = (orig.length === st.b - st.a ? orig : n0.slice(st.a, st.b)).replace(/\.$/, "").replace(/\b(\d+)(ST|ND|RD|TH)\b/g, (m, d, x) => d + x.toLowerCase());
+      add({ type: "address", label: "Address", value: cap(val), raw: n.slice(st.a, st.b), street: true, a: st.a, b: st.b, check: true, note: "Confirm spelling of street and city", read: cap(val) });
     }
 
     // ── correo

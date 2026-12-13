@@ -5084,6 +5084,100 @@
    "no_debe": [
     "brother"
    ]
+  },
+  {
+   "id": "nz-01",
+   "tema": "legal",
+   "lang": "en",
+   "texto": "Is it for a house apartment or business?",
+   "debe": [
+    "casa",
+    "apartamento",
+    "negocio"
+   ],
+   "no_debe": []
+  },
+  {
+   "id": "nz-02",
+   "tema": "legal",
+   "lang": "es",
+   "contexto": [
+    [
+     "Is it a house, apartment, or business?",
+     "en"
+    ]
+   ],
+   "texto": "No aportamento.",
+   "debe": [
+    "apartment"
+   ],
+   "no_debe": [
+    "aport"
+   ]
+  },
+  {
+   "id": "nz-03",
+   "tema": "legal",
+   "lang": "es",
+   "texto": "Los vecinos están haciendo mucha huya.",
+   "debe": [
+    "noise"
+   ],
+   "no_debe": [
+    "huya",
+    "run"
+   ]
+  },
+  {
+   "id": "nz-04",
+   "tema": "legal",
+   "lang": "en",
+   "texto": "We already have a call on the same page disturbance. I'm going to go ahead and add your information on it.",
+   "debe": [
+    "ruido",
+    "agregar su información"
+   ],
+   "no_debe": [
+    "seguir adelante",
+    "página"
+   ]
+  },
+  {
+   "id": "nz-05",
+   "tema": "legal",
+   "lang": "en",
+   "texto": "The music is still going right.",
+   "debe": [
+    "sigue sonando",
+    "verdad"
+   ],
+   "no_debe": [
+    "yendo"
+   ]
+  },
+  {
+   "id": "nz-06",
+   "tema": "legal",
+   "lang": "en",
+   "texto": "Okay. I'm going ahead and added your information.",
+   "debe": [
+    "agregué su información"
+   ],
+   "no_debe": [
+    "seguir adelante"
+   ]
+  },
+  {
+   "id": "nz-07",
+   "tema": "legal",
+   "lang": "en",
+   "texto": "Okay, I'll go ahead and let them know.",
+   "debe": [
+    "avisar"
+   ],
+   "no_debe": [
+    "seguir adelante"
+   ]
   }
  ]
 }

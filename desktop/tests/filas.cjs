@@ -71,6 +71,21 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   check("B de burro, A de Ana… → BAR", ph[3] === "Spelled:BAR", ph[3]);
   check("Nombres como Victor y Oscar no se toman por deletreo", ph[4] === "", ph[4]);
 
+  // 3c) direcciones sin "address" y memoria de la dirección (0.3.19)
+  const st = await page.evaluate(() => {
+    const ex = (t) => { const n = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return (window.KeyInfo.extract(t, n, { now: Date.now() }).items || []).filter((i) => i.type === "address").map((i) => i.value).join("|"); };
+    return [ex("A unit will be dispatched to 4417 Mabel Road."), ex("Take 2 pills a day.")];
+  });
+  check("\"dispatched to 4417 Mabel Road\" → Address", st[0] === "4417 Mabel Road", st[0]);
+  check("\"Take 2 pills a day\" no es dirección", st[1] === "", st[1]);
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("La dirección es 4417 Maple Road.", "es", { group: 1 });
+  await sleep(2700);
+  await say("A unit will be dispatched to 4417 Mabel Road.", "en", { group: 2 });
+  await sleep(2700);
+  const ak = await page.evaluate(() => [...document.querySelectorAll(".key")].map((e) => e.textContent.replace(/\s+/g, " ").trim()).filter((t) => /^Address/.test(t)));
+  check("La dirección corregida reemplaza a la anterior y avisa (sin duplicar)", ak.length === 1 && /4417 Mabel Road/.test(ak[0]) && /Earlier: 4417 Maple Road/.test(ak[0]), ak);
+
   // 4) oraciones cortas aparte para el traductor
   const sp = await page.evaluate(() => window.__inturp.splitSentences("Could you open your mouth for me, please? Say ah. Very nice job."));
   check("\"Say ah.\" va en su propia oración", sp.length === 3 && sp[1] === "Say ah.", sp);

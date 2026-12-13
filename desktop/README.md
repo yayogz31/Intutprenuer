@@ -112,6 +112,15 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "Mano, me duele…" → *Brother, it hurts…* (antes "Hand").
   - "no me puedo parar" → *I can't get up* (antes "I can't stop").
   - "el estombo" → *el estómago*; "me doli" → *me dolió*.
+  - "mucha huya" → *mucha bulla* → *a lot of noise*; "No aportamento" → *No, apartamento*.
+- **La dirección ya no se pierde en Key info:**
+  - Se detecta aunque nadie diga "address": "dispatched to 2828 Hayes Road" → **Address: 2828 Hayes Road**.
+  - Si la misma dirección se oye distinta ("2828 Highest Road" y luego "2828 Hayes Road"), queda **una sola** con la
+    versión más reciente y el aviso **"Earlier: 2828 Highest Road — confirm"**, para que confirmes con quien llama.
+- **Más frases del 911:** "house apartment or business" ya conserva *casa*; "same page disturbance" → *noise
+  disturbance* → *disturbio por ruido*; "The music is still going right." → *La música sigue sonando, ¿verdad?*;
+  "I'm going to go ahead and add your information" → *Voy a agregar su información al reporte* (antes "Voy a seguir
+  adelante y…"); "I'll go ahead and let them know" → *Les voy a avisar*.
 
 ## Novedades de 0.3.18 (tras tu llamada médica de admisión)
 

@@ -547,7 +547,20 @@
   /** Guarda los datos de una frase: si llega el resto de un número dictado en partes, actualiza el mismo dato. */
   function storeKeys(items, rowId) {
     const now = Date.now();
+    const houseNo = (v) => (String(v || "").match(/^\s*(\d{1,6})\b/) || [])[1];
     for (const it of items) {
+      // la misma dirección repetida (el operador la confirma: "dispatched to 2828 Hayes Road"): se actualiza la que ya
+      // estaba con la versión más reciente y se anota la anterior ("Earlier: 2828 Highest Road"), sin duplicarla
+      if (it.type === "address" && houseNo(it.value)) {
+        const same = session.keys.find((k) => k.type === "address" && houseNo(k.value) === houseNo(it.value));
+        if (same) {
+          if (strip(same.value) !== strip(it.value)) {
+            const earlier = same.earlier || same.value;
+            Object.assign(same, it, { id: same.id, t: now, rows: [...new Set([...(same.rows || []), rowId])], earlier, note: `Earlier: ${earlier} — confirm`, before: { ...same } });
+          } else same.rows = [...new Set([...(same.rows || []), rowId])];
+          continue;
+        }
+      }
       const prev = session.keys.find((k) => k.type === it.type && k.digits && it.digits && it.digits.startsWith(k.digits) && it.digits !== k.digits && now - k.t < 30000)
         || session.keys.find((k) => k.type === it.type && k.value === it.value);
       // dato dictado en partes: se guarda cómo estaba antes, por si luego se corrige la frase que lo completó
@@ -657,6 +670,12 @@
         August: "Agosto", September: "Septiembre", October: "Octubre", November: "Noviembre", December: "Diciembre" }[mes[1]] + (mes[2] || ".");
       // "Thank you" sin punto: el traductor inventa "Gracias por su interés / evaluación / calificación" (llamada del usuario, 0.3.18)
       if (!/\b(for|interest|rating|evaluation|feedback|review)\b/i.test(text)) out = out.replace(/\b(Gracias|gracias) por (?:su|tu) (?:interés|evaluación|calificación|valoración|comprensión)\b/g, "$1");
+      // "I'm going to go ahead and add…" → "Voy a agregar…" (no "Voy a seguir adelante y añadir")
+      if (/\bgo(?:ing)? ahead and\b/i.test(text)) out = out.replace(/\b([Vv]oy|[Vv]amos) a seguir adelante y (\p{L}+r(?:le|les|lo|la|los|las)?)\b/gu, "$1 a $2")
+        .replace(/\b([Vv]oy|[Vv]amos) a seguir adelante y les haré saber\b/g, (m, v) => (v[0] === "V" ? "Les" : "les") + " voy a avisar")
+        .replace(/\b([Vv]oy) a seguir adelante y (?:agrego|añado|agregué|añadí|he añadido|he agregado)(?![\p{L}])/gu, "Ya agregué").replace(/\b[Ss]eguiré adelante y /g, "");
+      // "the music is still going" → "sigue sonando" (no "sigue yendo")
+      if (/\b(music|radio|tv|alarm)\b[^.?!]*\bstill going\b/i.test(text)) out = out.replace(/\bsigue yendo\b/g, "sigue sonando");
       // "Can I get the address…?" → "¿Me puede dar la dirección…?" (no "¿Puedo obtener…?")
       out = out.replace(/¿Puedo obtener (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1").replace(/\bla dirección a la ubicación\b/g, "la dirección del lugar");
       // "allergic to any medication" → "alérgico a alguna medicación" (no "a cualquier medicación")
@@ -816,6 +835,8 @@
     t = t.replace(/(^|[.!?¿¡]\s*)Mano(?=,)/g, "$1Hermano").replace(/(,\s*)mano(?=\s*[,.!?]|\s*$)/g, "$1hermano")
       .replace(/(?<![\p{L}])(me|te|nos)\s+(puedo|puede|puedes|podía|podia|pude|podemos|pudo)\s+parar(?![\p{L}])/giu, "$1 $2 levantar")
       .replace(/(?<![\p{L}])pararme(?![\p{L}])/giu, "levantarme");
+    // "bulla" = ruido (salía "run")
+    t = t.replace(/(?<![\p{L}])bulla(?![\p{L}])/giu, "ruido");
     // "A ver, …" = "Let's see" (salía "To see")
     t = t.replace(/(^|[.!?¿¡]\s*)(a ver)(?=[,.!?]|\s*$)/giu, (m, p, w) => p + (w[0] === "A" ? "Veamos" : "veamos"));
     return t.replace(/(?<![\p{L}])nom[aá]s(?![\p{L}])(?!\s+que)/giu, (m) => (m[0] === "N" ? "Solamente" : "solamente"))
@@ -1245,6 +1266,9 @@
       .replace(/\b(?:menformina|metformin|metfomina|metformida)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + "etformina")
       .replace(/\b(tomando|tomo|tomaba|tomé|tome|la|mi|su|de)\s+(?:la\s+)?mejor\s+mina\b/gi, "$1 metformina")
       .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?")
+      // "apartamento" mal escrito ("No aportamento" = "No, apartamento"); "mucha huya" = "mucha bulla" (ruido)
+      .replace(/(^|[.!?¿¡]\s*)No\s+(?:aportamento|apartamiento|apartamento)\b/g, "$1No, apartamento").replace(/\b(?:aportamento|apartamiento)\b/gi, "apartamento")
+      .replace(/\b(mucha|una|la|tanta|esa)\s+(?:huya|buya|bulla|guya)\b/gi, "$1 bulla")
       // "estómago" mal escrito ("el estombo"), "me doli" = "me dolió"
       .replace(/\b(el|mi|su|del|al)\s+(?:estombo|estomo|estóbago|estomago)\b/gi, (m, a) => a + " estómago").replace(/\b(me|le|te|nos)\s+doli\b/gi, "$1 dolió")
       // "A ver, Antonio" que el reconocimiento escribe "Para ver, Antonio" (al inicio, con coma)
@@ -1301,6 +1325,11 @@
     // = "apartment"; "hungover, would you…" = "Hang on, would you…"
     // "Do you need police, fire, or medical?" que el reconocimiento escribe "police via medical"; "operating number" = "operator number"
     text = text.replace(/\bpolice,?\s+(?:via|fire|five|fly),?\s+(?:or\s+)?medical\b/gi, "police, fire, or medical").replace(/\b(my|the|his|her)\s+operating\s+number\b/gi, "$1 operator number");
+    // "a house apartment or business" (sin coma: el traductor perdía "casa"); "same page disturbance" = "noise disturbance";
+    // "The music is still going right." = "…still going, right?"
+    text = text.replace(/\b(house|home)\s+(apartment|condo)\s+or\s+(business)\b/gi, "$1, $2, or $3")
+      .replace(/\b(?:page|pays|peace|niece)\s+disturbance\b/gi, "noise disturbance")
+      .replace(/\b(still going|still playing|still happening|still there|still on)\s+right\s*\.?\s*$/i, "$1, right?");
     text = text.replace(/\b(call\s?back|phone|telephone|contact|cell)\s+nine\b(?=[\s,.:-]*\d)/gi, "$1 number")
       .replace(/\b(house|home),?\s+(a\s+)?department\b(?=,?\s+(?:or\s+)?(?:a\s+)?(?:business|condo|townhouse|trailer|mobile home))/gi, "$1, $2apartment")
       .replace(/(^|[.!?]\s+)(?:hungover|hang over|hangover),/gi, "$1Hang on,");
