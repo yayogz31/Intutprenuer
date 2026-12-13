@@ -1593,5 +1593,75 @@
   "ok": true,
   "traduccion": "Está bien. ¿Puede mover su vehículo hacia acá para que este carro pueda salir?",
   "fallas": []
+ },
+ "nn-01": {
+  "ok": true,
+  "traduccion": "¿Me puede dar la dirección del lugar?",
+  "fallas": []
+ },
+ "nn-02": {
+  "ok": true,
+  "traduccion": "¿Dijo 7, 7, 6, 0?",
+  "fallas": []
+ },
+ "nn-03": {
+  "ok": true,
+  "traduccion": "¿Es una casa, apartamento o negocio?",
+  "fallas": []
+ },
+ "nn-04": {
+  "ok": true,
+  "traduccion": "Hola, ¿sigue en la línea?",
+  "fallas": []
+ },
+ "nn-05": {
+  "ok": true,
+  "traduccion": "Espere, ¿podría darles un número para devolverle la llamada 9-2-1 0425?",
+  "fallas": []
+ },
+ "nn-06": {
+  "ok": true,
+  "traduccion": "¡Bip!",
+  "fallas": []
+ },
+ "nn-07": {
+  "ok": true,
+  "traduccion": "It's 7, 4, 5, 2.",
+  "fallas": []
+ },
+ "nn-08": {
+  "ok": true,
+  "traduccion": "Necesita policía, bomberos o servicios médicos.",
+  "fallas": []
+ },
+ "nn-09": {
+  "ok": true,
+  "traduccion": "Brother, my stomach hurts so bad, I can't get up, it's too cold.",
+  "fallas": []
+ },
+ "nn-10": {
+  "ok": true,
+  "traduccion": "And of course, brother, my stomach hurt a lot.",
+  "fallas": []
+ },
+ "nn-11": {
+  "ok": true,
+  "traduccion": "Está bien, está bien. Mi número de operador es 1253. Enviaré ayuda lo antes posible.",
+  "fallas": []
+ },
+ "nn-12": {
+  "ok": true,
+  "traduccion": "Está bien, sé que no lo entendió. No pasa nada. Gracias.",
+  "fallas": []
+ },
+ "nn-13": {
+  "ok": true,
+  "traduccion": "¿Hola? ¿Hola?",
+  "fallas": []
+ },
+ "nn-14": {
+  "ok": true,
+  "traduccion": "My hand hurts.",
+  "fallas": []
  }
 }
