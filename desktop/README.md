@@ -105,6 +105,13 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "Hello, caller." → *Hola, ¿sigue en la línea?* (antes "Hola, llame").
   - "hungover, would you…" → *Hang on, would you…* → *Espere, ¿podría…?*
   - "Beep!" → *¡Bip!* (antes "¡Piano!").
+  - "police via medical" → *police, fire, or medical* → *policía, bomberos o servicios médicos*.
+  - "My operating number is…" → *Mi número de operador es…*.
+  - "Hello? Hello?" → *¿Hola? ¿Hola?* (antes "¿Diga?").
+- **Español de México:**
+  - "Mano, me duele…" → *Brother, it hurts…* (antes "Hand").
+  - "no me puedo parar" → *I can't get up* (antes "I can't stop").
+  - "el estombo" → *el estómago*; "me doli" → *me dolió*.
 
 ## Novedades de 0.3.18 (tras tu llamada médica de admisión)
 

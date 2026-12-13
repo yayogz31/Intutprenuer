@@ -4966,6 +4966,124 @@
     "7, 4, 5, 2"
    ],
    "no_debe": []
+  },
+  {
+   "id": "nn-08",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "You need police via medical.",
+   "debe": [
+    "policía, bomberos"
+   ],
+   "no_debe": [
+    "a través",
+    "medicina"
+   ]
+  },
+  {
+   "id": "nn-09",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "911, what is the address of your emergency?",
+     "en"
+    ]
+   ],
+   "texto": "Mano, me duele mucho mi estómago, no me puedo parar, es mucho frío.",
+   "debe": [
+    "get up|stand up",
+    "stomach"
+   ],
+   "no_debe": [
+    "Hand",
+    "can't stop"
+   ]
+  },
+  {
+   "id": "nn-10",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "911, what is the address of your emergency?",
+     "en"
+    ]
+   ],
+   "texto": "Y claro que sí, mano, me doli mucho el estombo.",
+   "debe": [
+    "stomach"
+   ],
+   "no_debe": [
+    "hand",
+    "stombo"
+   ]
+  },
+  {
+   "id": "nn-11",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Alright, it's okay. My operating number is 1253. I'll send assistance there as soon as possible.",
+   "debe": [
+    "Mi número de operador es 1253"
+   ],
+   "no_debe": [
+    "operación"
+   ]
+  },
+  {
+   "id": "nn-12",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "That's okay, I know you didn't understand him. It's okay. Thank you.",
+   "debe": [
+    "no lo entendió"
+   ],
+   "no_debe": [
+    "entendiste"
+   ]
+  },
+  {
+   "id": "nn-13",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "911, what is the address of your emergency?"
+   ],
+   "texto": "Hello? Hello?",
+   "debe": [
+    "¿Hola? ¿Hola?"
+   ],
+   "no_debe": [
+    "Diga"
+   ]
+  },
+  {
+   "id": "nn-14",
+   "tema": "medico",
+   "lang": "es",
+   "contexto": [
+    [
+     "911, what is the address of your emergency?",
+     "en"
+    ]
+   ],
+   "texto": "Me duele la mano.",
+   "debe": [
+    "hand"
+   ],
+   "no_debe": [
+    "brother"
+   ]
   }
  ]
 }

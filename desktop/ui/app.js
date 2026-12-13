@@ -718,7 +718,7 @@
     "have a good one": "Que le vaya bien", "you're welcome": "De nada", "good morning": "Buenos días", "good afternoon": "Buenas tardes",
     "good evening": "Buenas noches", "good night": "Buenas noches", "take care": "Cuídese", "yes": "Sí", "yeah": "Sí", "yep": "Sí",
     "no": "No", "nope": "No", "sure": "Claro", "perfect": "Perfecto", "great": "Excelente", "you too": "Igualmente",
-    "you as well": "Igualmente", "same to you": "Igualmente", "mm-hmm": "Mm-hmm", "uh-huh": "Ajá",
+    "you as well": "Igualmente", "hello": "Hola", "hello sir": "Hola, señor", "hello ma'am": "Hola, señora", "hello sir hello": "Hola, señor, hola", "same to you": "Igualmente", "mm-hmm": "Mm-hmm", "uh-huh": "Ajá",
     "sure sure": "Claro, claro", "yes yes": "Sí, sí", "yeah yeah": "Sí, sí", "no no": "No, no", "okay okay": "Está bien, está bien",
     "pardon": "Perdón", "pardon me": "Perdón", "you're right": "Tiene razón", "that's right": "Así es", "yes that's right": "Sí, así es",
     "what was that": "Cómo dijo", "what was that again": "Me lo repite", "come again": "Cómo dijo", "thank you thank you thank you": "Gracias, gracias, gracias",
@@ -812,6 +812,10 @@
    *  "ya tenía unos tres meses que fui" = "hacía tres meses" (salía "I was three months old");
    *  "me pico la sangre / el dedo" = medirse el azúcar (salía "drink my blood"). */
   function esModismos(t) {
+    // "Mano," / ", mano" = "hermano" (salía "Hand"); "no me puedo parar" = "levantar" (salía "I can't stop")
+    t = t.replace(/(^|[.!?¿¡]\s*)Mano(?=,)/g, "$1Hermano").replace(/(,\s*)mano(?=\s*[,.!?]|\s*$)/g, "$1hermano")
+      .replace(/(?<![\p{L}])(me|te|nos)\s+(puedo|puede|puedes|podía|podia|pude|podemos|pudo)\s+parar(?![\p{L}])/giu, "$1 $2 levantar")
+      .replace(/(?<![\p{L}])pararme(?![\p{L}])/giu, "levantarme");
     // "A ver, …" = "Let's see" (salía "To see")
     t = t.replace(/(^|[.!?¿¡]\s*)(a ver)(?=[,.!?]|\s*$)/giu, (m, p, w) => p + (w[0] === "A" ? "Veamos" : "veamos"));
     return t.replace(/(?<![\p{L}])nom[aá]s(?![\p{L}])(?!\s+que)/giu, (m) => (m[0] === "N" ? "Solamente" : "solamente"))
@@ -1241,6 +1245,8 @@
       .replace(/\b(?:menformina|metformin|metfomina|metformida)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + "etformina")
       .replace(/\b(tomando|tomo|tomaba|tomé|tome|la|mi|su|de)\s+(?:la\s+)?mejor\s+mina\b/gi, "$1 metformina")
       .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?")
+      // "estómago" mal escrito ("el estombo"), "me doli" = "me dolió"
+      .replace(/\b(el|mi|su|del|al)\s+(?:estombo|estomo|estóbago|estomago)\b/gi, (m, a) => a + " estómago").replace(/\b(me|le|te|nos)\s+doli\b/gi, "$1 dolió")
       // "A ver, Antonio" que el reconocimiento escribe "Para ver, Antonio" (al inicio, con coma)
       .replace(/(^|[.!?¿¡]\s*)Para ver,/g, "$1A ver,");
     if (lang !== "en") return text;
@@ -1293,6 +1299,8 @@
       .replace(/\bprimeiro\s+(?:numero|nome|nombre)\b/gi, "first name");
     // 911 (llamada del usuario, 0.3.19): "callback nine 9-2-1" = "callback number 9-2-1"; "house, department, or business"
     // = "apartment"; "hungover, would you…" = "Hang on, would you…"
+    // "Do you need police, fire, or medical?" que el reconocimiento escribe "police via medical"; "operating number" = "operator number"
+    text = text.replace(/\bpolice,?\s+(?:via|fire|five|fly),?\s+(?:or\s+)?medical\b/gi, "police, fire, or medical").replace(/\b(my|the|his|her)\s+operating\s+number\b/gi, "$1 operator number");
     text = text.replace(/\b(call\s?back|phone|telephone|contact|cell)\s+nine\b(?=[\s,.:-]*\d)/gi, "$1 number")
       .replace(/\b(house|home),?\s+(a\s+)?department\b(?=,?\s+(?:or\s+)?(?:a\s+)?(?:business|condo|townhouse|trailer|mobile home))/gi, "$1, $2apartment")
       .replace(/(^|[.!?]\s+)(?:hungover|hang over|hangover),/gi, "$1Hang on,");

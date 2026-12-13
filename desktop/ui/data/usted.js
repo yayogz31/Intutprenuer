@@ -16,7 +16,7 @@
     "vives": "vive", "trabajas": "trabaja", "hablas": "habla", "prefieres": "prefiere", "conoces": "conoce", "haces": "hace", "dices": "dice",
     "crees": "cree", "piensas": "piensa", "usas": "usa", "llamas": "llama", "sufres": "sufre", "padeces": "padece", "fumas": "fuma",
     "bebes": "bebe", "comes": "come", "duermes": "duerme", "ves": "ve", "pagas": "paga", "recibes": "recibe", "quedas": "queda",
-    "acuerdas": "acuerda", "vaporizas": "vapea", "vapeas": "vapea", "sacas": "saca", "consigues": "consigue", "surtes": "surte", "preocupas": "preocupa", "olvidas": "olvida", "cuidas": "cuida", "mides": "mide", "pesas": "pesa",
+    "acuerdas": "acuerda", "vaporizas": "vapea", "entendiste": "entendió", "comprendiste": "comprendió", "escuchaste": "escuchó", "oíste": "oyó", "vapeas": "vapea", "sacas": "saca", "consigues": "consigue", "surtes": "surte", "preocupas": "preocupa", "olvidas": "olvida", "cuidas": "cuida", "mides": "mide", "pesas": "pesa",
     // pasado
     "estabas": "estaba", "tenías": "tenía", "podías": "podía", "ibas": "iba", "querías": "quería", "sabías": "sabía", "eras": "era",
     "tuviste": "tuvo", "fuiste": "fue", "estuviste": "estuvo", "hiciste": "hizo", "pudiste": "pudo", "recibiste": "recibió", "tomaste": "tomó",
