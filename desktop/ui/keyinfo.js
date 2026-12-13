@@ -236,14 +236,44 @@
   const NAME_FIELD = new Set("date birth number address phone social security card account email please por favor fecha nacimiento numero direccion telefono correo tarjeta cuenta".split(" "));
   const LETTER_WORDS = { ay: "a", bee: "b", see: "c", sea: "c", dee: "d", ee: "e", ef: "f", gee: "g", aitch: "h", jay: "j", kay: "k", el: "l", em: "m", en: "n", pee: "p", cue: "q", queue: "q", ar: "r", es: "s", tee: "t", you: "u", vee: "v", ex: "x", why: "y", zee: "z", zed: "z" };
 
-  /** Junta letras deletreadas: "j o h n" / "j-o-h-n" → "john". */
+  // alfabeto fonético (OTAN / radio) que usan los agentes, la policía y el 911: "Sierra Mike India Tango Hotel" → SMITH
+  const PHONETIC = { alpha: "a", alfa: "a", bravo: "b", charlie: "c", delta: "d", echo: "e", eco: "e", foxtrot: "f", golf: "g", hotel: "h",
+    india: "i", juliet: "j", juliett: "j", julieta: "j", kilo: "k", lima: "l", mike: "m", november: "n", oscar: "o", papa: "p", quebec: "q",
+    romeo: "r", sierra: "s", tango: "t", uniform: "u", victor: "v", whiskey: "w", whisky: "w", xray: "x", yankee: "y", zulu: "z" };
+  const LINK = new Set(["and", "y", "then", "luego"]);
+  const AS_IN = new Set(["as", "like", "for", "de", "como"]);
+  /** Una unidad de deletreo en la posición i: letra suelta ("j"), palabra del alfabeto fonético ("sierra", "x ray")
+   *  o "B as in boy" / "B like boy" / "B for boy" / "B de burro" / "B como burro". Devuelve { ch, next, strong }. */
+  function unitAt(toks, i) {
+    const w = toks[i].w, nx = toks[i + 1] && toks[i + 1].w;
+    if (/^[a-z]$/.test(w) && nx && AS_IN.has(nx)) {
+      let k = i + 2;
+      if (nx === "as" && toks[k] && toks[k].w === "in") k++;
+      if (toks[k] && /^[a-zñ]{2,}$/.test(toks[k].w) && toks[k].w[0] === w) return { ch: w, next: k + 1, strong: true, asIn: true };
+    }
+    if (w === "x" && nx === "ray") return { ch: "x", next: i + 2, strong: true };
+    if (PHONETIC[w]) return { ch: PHONETIC[w], next: i + 1, strong: true };
+    if (/^[a-z]$/.test(w)) return { ch: w, next: i + 1, strong: false };
+    return null;
+  }
+  /** Junta letras deletreadas: "j o h n" / "j-o-h-n" → "john"; también con el alfabeto fonético ("Sierra Mike India…")
+   *  o "S as in Sam, M as in Mary", con números dictados en medio ("Bravo 4 7"). */
   function spelled(n) {
     const toks = tokenize(n); const out = [];
     let i = 0;
     while (i < toks.length) {
-      let j = i; let s = "";
-      while (j < toks.length && /^[a-z]$/.test(toks[j].w)) { s += toks[j].w; j++; }
-      if (j - i >= 3) { out.push({ a: toks[i].a, b: toks[j - 1].b, word: s }); i = j; } else i++;
+      let j = i, s = "", letters = 0, strong = 0, asIn = 0, nums = 0, lastB = -1, lastJ = i;
+      while (j < toks.length) {
+        const u = unitAt(toks, j);
+        if (u) { s += u.ch; letters++; if (u.strong) strong++; if (u.asIn) asIn++; lastB = toks[u.next - 1].b; j = u.next; lastJ = j; continue; }
+        // números en medio de un deletreo fonético ("Bravo 4 7 Charlie")
+        if (strong && /^\d{1,4}$/.test(toks[j].w)) { s += toks[j].w; nums++; lastB = toks[j].b; j++; lastJ = j; continue; }
+        if (letters && LINK.has(toks[j].w) && toks[j + 1] && unitAt(toks, j + 1)) { j++; continue; }
+        break;
+      }
+      // 3+ letras, o 2 con "as in" ("B as in boy, D as in dog"); dos palabras fonéticas solas pueden ser nombres ("Victor and Oscar")
+      // o 2 palabras fonéticas con números ("Bravo Charlie 4 7 2 9")
+      if (letters >= 3 || (letters >= 2 && (asIn >= 1 || (strong >= 2 && nums)))) { out.push({ a: toks[i].a, b: lastB, word: s, strong: strong > 0, nums }); i = lastJ; } else i++;
     }
     return out;
   }
@@ -384,9 +414,20 @@
     });
 
     // ── identificadores alfanuméricos dictados (póliza ABC123, placa 7XYZ123) y letras deletreadas
+    const spells = spelled(n);
+    const spellIn = (a, b) => spells.find((sp) => sp.strong && sp.a < b && sp.b > a);
     for (const m of mentions) {
       if (!m.f.id) continue;
       const tail = n.slice(m.b, m.b + 60);
+      // deletreado con el alfabeto fonético justo después ("policy number Bravo Charlie 4 7 2 9" → BC4729)
+      const spId = spells.find((sp) => sp.nums && sp.a >= m.b && sp.a - m.b <= 25 && /^[\s:]*(?:is|es|number|numero)?[\s:]*$/.test(n.slice(m.b, sp.a)));
+      if (spId && !spId.used) {
+        const id = spId.word.toUpperCase(); spId.used = true;
+        // los dígitos de ese deletreo ya no van aparte ("4729" sin las letras)
+        for (let x = items.length - 1; x >= 0; x--) if (items[x].a >= spId.a && items[x].b <= spId.b) { const it = items.splice(x, 1)[0]; const si = spans.findIndex((p) => p.a === it.a && p.b === it.b); if (si >= 0) spans.splice(si, 1); }
+        add({ type: m.f.type, label: m.f.label, value: id, raw: n.slice(spId.a, spId.b), a: spId.a, b: spId.b, check: false, read: `${m.f.read}: ${spaced(id)}`, readEs: `${m.f.readEs}: ${spaced(id)}`, replaceKey: m.f.type });
+        expect = null; continue;
+      }
       const mm = tail.match(/^\s*(?:is|es|number|numero|:)?\s*((?:[a-z]{1,4}[\s-]?)?\d(?:[\d-]|\s(?=\d))*\d(?:[a-z]{1,3}\b)?)/);
       if (mm && !items.some((it) => it.replaceKey === m.f.type)) {
         const id = mm[1].replace(/[\s-]/g, "").toUpperCase();
@@ -415,12 +456,15 @@
       }
       if (ws.length) {
         const a = m.b + ws[0].a, b = m.b + ws[ws.length - 1].b;
+        // "my last name is Sierra Mike India…": el nombre es lo deletreado (abajo), no las palabras fonéticas
+        if (spellIn(a, b)) { expect = { type: "name", until: now + 15000 }; continue; }
         add({ type: "name", label: "Name", value: cap(text.slice(ctx.map ? ctx.map[a] : a, ctx.map ? ctx.map[b] : b)), raw: n.slice(a, b), a, b, check: false, read: cap(n.slice(a, b)), note: "Ask to spell if unsure" });
         expect = { type: "name", until: now + 15000 };
       }
     }
     // letras deletreadas → nombre (si se esperaba) o identificador
-    for (const sp of spelled(n)) {
+    for (const sp of spells) {
+      if (sp.used) continue;
       const t = expect && expect.type === "name" ? "name" : (expect && BY_TYPE[expect.type] && BY_TYPE[expect.type].id ? expect.type : "spelled");
       add({ type: t, label: t === "spelled" ? "Spelled" : BY_TYPE[t].label, value: t === "name" ? cap(sp.word) : sp.word.toUpperCase(), raw: n.slice(sp.a, sp.b), a: sp.a, b: sp.b, check: false, read: sp.word.toUpperCase().split("").join("-"), note: "Spelled out" });
     }

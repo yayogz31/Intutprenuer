@@ -60,6 +60,17 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   check("\"555\" + \"555 1234\" se conserva (se dijo dos veces)", d[1] === "555 1234", d[1]);
   check("Palabras normales repetidas se conservan", d[2] === "No, I don't", d[2]);
 
+  // 3b) alfabeto fonético (0.3.19): deletreos en Key info
+  const ph = await page.evaluate(() => {
+    const ex = (t) => { const n = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return (window.KeyInfo.extract(t, n, { now: Date.now() }).items || []).map((i) => i.label + ":" + i.value).join("|"); };
+    return [ex("My last name is Sierra Mike India Tango Hotel."), ex("It's S as in Sam, M as in Mary, I as in Ida."), ex("Policy is Bravo Charlie 4 7 2 9."), ex("B de burro, A de Ana, R de Roberto."), ex("My sons are Victor and Oscar.")];
+  });
+  check("Alfabeto fonético: Sierra Mike India Tango Hotel → Smith", ph[0] === "Name:Smith", ph[0]);
+  check("S as in Sam, M as in Mary… → SMI", ph[1] === "Spelled:SMI", ph[1]);
+  check("Póliza Bravo Charlie 4 7 2 9 → BC4729", ph[2] === "Policy #:BC4729", ph[2]);
+  check("B de burro, A de Ana… → BAR", ph[3] === "Spelled:BAR", ph[3]);
+  check("Nombres como Victor y Oscar no se toman por deletreo", ph[4] === "", ph[4]);
+
   // 4) oraciones cortas aparte para el traductor
   const sp = await page.evaluate(() => window.__inturp.splitSentences("Could you open your mouth for me, please? Say ah. Very nice job."));
   check("\"Say ah.\" va en su propia oración", sp.length === 3 && sp[1] === "Say ah.", sp);

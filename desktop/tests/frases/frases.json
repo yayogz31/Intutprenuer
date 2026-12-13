@@ -4737,6 +4737,125 @@
     "dañas",
     "algunos pensamientos"
    ]
+  },
+  {
+   "id": "ph-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Can I get your name, please?"
+   ],
+   "texto": "It is S as in Sam, M as in Mary, I as in Ida.",
+   "debe": [
+    "S de Sam",
+    "M de Mary",
+    "I de Ida"
+   ],
+   "no_debe": [
+    "como en",
+    "yo como"
+   ]
+  },
+  {
+   "id": "ph-02",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    [
+     "Can I get your name, please?",
+     "en"
+    ]
+   ],
+   "texto": "Mi apellido es B de burro, A de Ana, R de Roberto.",
+   "debe": [
+    "B as in burro",
+    "A as in Ana",
+    "R as in Roberto"
+   ],
+   "no_debe": [
+    "donkey"
+   ]
+  },
+  {
+   "id": "ph-03",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Can I get your name, please?"
+   ],
+   "texto": "Echo, Golf, Hotel, Lima, November.",
+   "debe": [
+    "Echo",
+    "November"
+   ],
+   "no_debe": [
+    "Eco",
+    "Noviembre"
+   ]
+  },
+  {
+   "id": "ph-04",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Can I get your name, please?"
+   ],
+   "texto": "My last name is Sierra Mike India Tango Hotel.",
+   "debe": [
+    "Sierra Mike India Tango Hotel"
+   ],
+   "no_debe": []
+  },
+  {
+   "id": "pk-01",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Can I get your name, please?"
+   ],
+   "texto": "What's your name one more time?",
+   "debe": [
+    "Cómo se llama"
+   ],
+   "no_debe": [
+    "una vez más"
+   ]
+  },
+  {
+   "id": "pk-02",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    [
+     "Can I get your name, please?",
+     "en"
+    ]
+   ],
+   "texto": "Para ver, Antonio.",
+   "debe": [
+    "Let's see",
+    "Antonio"
+   ],
+   "no_debe": [
+    "To see"
+   ]
+  },
+  {
+   "id": "pk-03",
+   "tema": "general",
+   "lang": "en",
+   "contexto": [
+    "Can I get your name, please?"
+   ],
+   "texto": "All right. Can I have you pull your vehicle this way so that this car here can get out?",
+   "debe": [
+    "mover su vehículo",
+    "pueda salir"
+   ],
+   "no_debe": [
+    "tire de",
+    "Puedo hacer"
+   ]
   }
  ]
 }

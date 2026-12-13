@@ -77,6 +77,13 @@ window.TARJETAS = [
   { cat: "Clarification", titulo: "Interpreter correction",
     es: "El intérprete desea corregir una interpretación anterior.",
     en: "The interpreter would like to correct a previous rendition." },
+  // alfabeto fonético para deletrear (pedido del usuario, 0.3.19)
+  { cat: "Clarification", titulo: "Phonetic alphabet (spelling)", claves: "as in, spell, spelling, deletree, deletrear, alpha, bravo, charlie, sierra, como en",
+    en: "A Alpha · B Bravo · C Charlie · D Delta · E Echo · F Foxtrot · G Golf · H Hotel · I India · J Juliet · K Kilo · L Lima · M Mike · N November · O Oscar · P Papa · Q Quebec · R Romeo · S Sierra · T Tango · U Uniform · V Victor · W Whiskey · X X-ray · Y Yankee · Z Zulu",
+    es: "A de Ana · B de burro · C de casa · D de dedo · E de Elena · F de Francia · G de gato · H de hotel · I de Italia · J de Juan · K de kilo · L de Luis · M de María · N de Nicolás · Ñ de ñandú · O de Óscar · P de Pedro · Q de queso · R de Roma · S de Sara · T de Toledo · U de uva · V de vaca · W de Washington · X de xilófono · Y de yo-yo · Z de zapato" },
+  { cat: "Clarification", titulo: "Ask to spell with examples", claves: "spell, deletree, deletrear, letra por letra, letter by letter",
+    en: "Could you please spell it, letter by letter, with a word for each letter? For example: B as in Bravo.",
+    es: "¿Me lo puede deletrear, letra por letra, con una palabra para cada letra? Por ejemplo: B de burro." },
 
   // Espera
   { cat: "Hold", titulo: "One moment",

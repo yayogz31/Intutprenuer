@@ -301,5 +301,9 @@ window.FRASES_HECHAS = [
   { en: "where do you get your medicine / where do you get your medications", es: "dónde consigue sus medicamentos, dónde consigue sus medicamentos", dir: "en" },
   { en: "Are you allergic to any medication / are you allergic to any medications", es: "es alérgico a alguna medicación, es alérgico a algún medicamento", dir: "en", mal: "es alérgico a cualquier medicación / es alérgico a cualquier medicamento" },
   { en: "going to the bathroom", es: "va al baño", dir: "en" },
+  // estacionamiento / tránsito (llamada del usuario, 0.3.19)
+  { en: "Can I have you pull your vehicle this way / can I have you pull your car this way / can you pull your vehicle this way / can you pull your car this way", es: "puede mover su vehículo hacia acá, puede mover su carro hacia acá, puede mover su vehículo hacia acá, puede mover su carro hacia acá", dir: "en", mal: "puedo hacer que tire de su vehículo de esta manera / puedo hacer que tire de su coche de esta manera" },
+  { en: "pull your vehicle forward / pull your car forward / pull forward", es: "mueva su vehículo hacia adelante, mueva su carro hacia adelante, avance", dir: "en" },
+  { en: "this car here can get out", es: "este carro pueda salir", dir: "en", mal: "este coche aquí pueda salir" },
   { en: "check your blood sugar / check your sugar", es: "revisar su azúcar, revisar su azúcar", dir: "en" },
 ];

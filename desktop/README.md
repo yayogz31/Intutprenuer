@@ -76,6 +76,27 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.19 (alfabeto fonético)
+
+- **Deletreos con el alfabeto fonético:** cuando alguien deletrea en **Key info** aparece la palabra ya armada.
+  - "Sierra Mike India Tango Hotel" → **Smith**.
+  - "S as in Sam, M as in Mary…" → **SMI…**.
+  - "Policy number Bravo Charlie 4 7 2 9" → póliza **BC4729**.
+  - En español: "B de burro, A de Ana, R de Roberto" → **BAR**.
+  - Dos nombres sueltos como "Victor and Oscar" no se toman por deletreo.
+- **Traducción de deletreos:**
+  - "S as in Sam" → *S de Sam* (antes "S como en Sam", y "I as in Ida" salía "yo como en Ida").
+  - "B de burro" → *B as in burro* (se conserva la palabra; antes "as in donkey").
+  - Las palabras del alfabeto se dicen igual: *Echo*, no "Eco".
+- **Tarjetas nuevas** (Clarification):
+  - **Phonetic alphabet**: Alpha, Bravo, Charlie… y en español A de Ana, B de burro, C de casa…
+  - **Ask to spell with examples**: para pedir el deletreo con una palabra por letra.
+- **Correcciones de tu llamada:**
+  - "What's your name one more time?" → *¿Cómo se llama?* (sin "una vez más").
+  - "A ver, Antonio" → *Let's see, Antonio* (antes "To see").
+  - "Can I have you pull your vehicle this way so this car can get out?" → *¿Puede mover su vehículo hacia acá
+    para que este carro pueda salir?* (antes "¿Puedo hacer que tire de su vehículo…?").
+
 ## Novedades de 0.3.18 (tras tu llamada médica de admisión)
 
 - **"Gracias por su interés"** ya no aparece: "Thank you" sin punto ahora sale siempre "Gracias".

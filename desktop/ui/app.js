@@ -631,6 +631,25 @@
     if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
     if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
+    // la palabra de cada letra se conserva como se dijo ("B de burro" → "B as in burro", no "B as in donkey")
+    if (from === "es") {
+      const ws = [...text.matchAll(/(?:^|[\s,.])[A-ZÑ] de ([\p{L}-]+)/gu)].map((m) => m[1]);
+      let k = 0;
+      if (ws.length) out = out.replace(/\b([A-Z]) as in ([\p{L}-]+)/gu, (m, L) => (k < ws.length ? `${L} as in ${ws[k++]}` : m));
+    }
+    if (from === "en") {
+      // "S as in Sam" → "S de Sam" (no "S como en Sam"; "I as in Ida" no es "yo")
+      if (/\b[A-Z] (?:as in|like|for) [A-Z]/.test(text)) {
+        const ls = [...text.matchAll(/\b([A-Z]) (?:as in|like|for) ([\p{L}-]+)/gu)];
+        let k = 0;
+        out = out.replace(/(^|[\s,¿¡])(?:[A-ZÑ]|yo|Yo) (?:como(?: en)?|de|para|por) ([\p{L}-]+)/gu, (m, p) => (k < ls.length ? `${p}${ls[k][1]} de ${ls[k++][2]}` : m));
+      }
+      // alfabeto fonético: las palabras se dicen igual ("Echo", no "Eco")
+      if (window.KeyInfo && /\b(Alpha|Bravo|Charlie|Delta|Echo|Foxtrot|Golf|Hotel|India|Juliet|Kilo|Lima|Mike|November|Oscar|Papa|Quebec|Romeo|Sierra|Tango|Uniform|Victor|Whiskey|X-ray|Yankee|Zulu)\b.*\b(Alpha|Bravo|Charlie|Delta|Echo|Foxtrot|Golf|Hotel|India|Juliet|Kilo|Lima|Mike|November|Oscar|Papa|Quebec|Romeo|Sierra|Tango|Uniform|Victor|Whiskey|X-ray|Yankee|Zulu)\b/.test(text)) {
+        const PH = { Eco: "Echo", Julieta: "Juliet", Uniforme: "Uniform", "Papá": "Papa", "Rayos X": "X-ray", "Rayos x": "X-ray", "Rayo X": "X-ray", "Noviembre": "November", "Golfo": "Golf", "Whisky": "Whiskey" };
+        out = out.replace(/\b(Eco|Julieta|Uniforme|Papá|Rayos? [Xx]|Noviembre|Golfo|Whisky)\b/g, (m) => PH[m] || m);
+      }
+    }
     if (from === "en") {
       // un mes suelto ("March.") no es un verbo ("Marcha")
       const mes = /^\s*(January|February|March|April|May|June|July|August|September|October|November|December)([.!?]?)\s*$/.exec(text);
@@ -641,7 +660,7 @@
       // "allergic to any medication" → "alérgico a alguna medicación" (no "a cualquier medicación")
       out = out.replace(/\ba cualquier (medicación|medicina|vacuna|alimento|comida)\b/g, (m, w) => (/^(alimento)$/.test(w) ? "a algún " : "a alguna ") + w).replace(/\ba cualquier (medicamento|fármaco)\b/g, "a algún $1");
       // "What country were you born in, again?" → "¿En qué país nació?" (el "again" de recordar no es "de nuevo")
-      if (/^\s*(what|where|when|who|which|how)\b[^?]*\bagain\?\s*$/i.test(text)) out = out.replace(/,?\s+(?:de nuevo|otra vez|nuevamente)\s*\?/g, "?");
+      if (/^\s*(what|where|when|who|which|how)\b[^?]*\b(again|one more time)\?\s*$/i.test(text)) out = out.replace(/,?\s+(?:de nuevo|otra vez|nuevamente|una vez más|una vez mas)\s*\?/g, "?");
       // guion de diálogo al inicio que el traductor agrega ("- Mira.")
       if (!/^\s*[-–—]/.test(text)) out = out.replace(/^\s*[-–—]\s+/, "");
       // trato de "usted" con el paciente o cliente (data/usted.js), como un intérprete profesional
@@ -791,6 +810,8 @@
    *  "ya tenía unos tres meses que fui" = "hacía tres meses" (salía "I was three months old");
    *  "me pico la sangre / el dedo" = medirse el azúcar (salía "drink my blood"). */
   function esModismos(t) {
+    // "A ver, …" = "Let's see" (salía "To see")
+    t = t.replace(/(^|[.!?¿¡]\s*)(a ver)(?=[,.!?]|\s*$)/giu, (m, p, w) => p + (w[0] === "A" ? "Veamos" : "veamos"));
     return t.replace(/(?<![\p{L}])nom[aá]s(?![\p{L}])(?!\s+que)/giu, (m) => (m[0] === "N" ? "Solamente" : "solamente"))
       .replace(/(?<![\p{L}])((?:tengo|tiene|tenía|tenia|tenemos|tienen|hay|había|habia|con|me da|me dio|le da)\s+)hart([oa]s?)(?=\s+[\p{L}])/giu, "$1much$2")
       .replace(/(?<![\p{L}])(?:ya\s+)?(tengo|tiene|tenemos|tienen|tenía|tenia|teníamos)\s+((?:unos|unas|como|más de|casi)\s+)?([\p{L}\d]+)\s+(meses|años|días|dias|semanas|horas)\s+que(?![\p{L}])/giu,
@@ -1210,7 +1231,9 @@
       // "metformina" que el reconocimiento escribe "menformina", "metformin" o "mejor mina" (llamada del usuario, 0.3.18)
       .replace(/\b(?:menformina|metformin|metfomina|metformida)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + "etformina")
       .replace(/\b(tomando|tomo|tomaba|tomé|tome|la|mi|su|de)\s+(?:la\s+)?mejor\s+mina\b/gi, "$1 metformina")
-      .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?");
+      .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?")
+      // "A ver, Antonio" que el reconocimiento escribe "Para ver, Antonio" (al inicio, con coma)
+      .replace(/(^|[.!?¿¡]\s*)Para ver,/g, "$1A ver,");
     if (lang !== "en") return text;
     // "Thank you Okay." sin pausa: el traductor lo convertía en otra cosa ("Gracias por su evaluación")
     text = text.replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright)\b/g, "$1. $2");
