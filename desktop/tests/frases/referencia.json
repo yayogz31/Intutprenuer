@@ -886,7 +886,7 @@
  },
  "cl9-12": {
   "ok": true,
-  "traduccion": "License plate number C19-380. B as in Victor and D as in finger.",
+  "traduccion": "License plate number C19-380. B as in Víctor and D as in dedo.",
   "fallas": []
  },
  "cl10-01": {
@@ -1557,6 +1557,41 @@
  "in-28": {
   "ok": true,
   "traduccion": "¿Tiene pensamientos de hacerle daño o dañar a alguien más?",
+  "fallas": []
+ },
+ "ph-01": {
+  "ok": true,
+  "traduccion": "Es S de Sam, M de Mary, I de Ida.",
+  "fallas": []
+ },
+ "ph-02": {
+  "ok": true,
+  "traduccion": "My last name is B as in burro, A as in Ana, R as in Roberto.",
+  "fallas": []
+ },
+ "ph-03": {
+  "ok": true,
+  "traduccion": "Echo, Golf, Hotel, Lima, November.",
+  "fallas": []
+ },
+ "ph-04": {
+  "ok": true,
+  "traduccion": "Mi apellido es Sierra Mike India Tango Hotel.",
+  "fallas": []
+ },
+ "pk-01": {
+  "ok": true,
+  "traduccion": "¿Cómo se llama?",
+  "fallas": []
+ },
+ "pk-02": {
+  "ok": true,
+  "traduccion": "Let's see, Antonio.",
+  "fallas": []
+ },
+ "pk-03": {
+  "ok": true,
+  "traduccion": "Está bien. ¿Puede mover su vehículo hacia acá para que este carro pueda salir?",
   "fallas": []
  }
 }
