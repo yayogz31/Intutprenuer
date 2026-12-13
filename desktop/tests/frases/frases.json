@@ -5087,7 +5087,7 @@
   },
   {
    "id": "nz-01",
-   "tema": "legal",
+   "tema": "general",
    "lang": "en",
    "texto": "Is it for a house apartment or business?",
    "debe": [
@@ -5099,7 +5099,7 @@
   },
   {
    "id": "nz-02",
-   "tema": "legal",
+   "tema": "general",
    "lang": "es",
    "contexto": [
     [
@@ -5117,7 +5117,7 @@
   },
   {
    "id": "nz-03",
-   "tema": "legal",
+   "tema": "general",
    "lang": "es",
    "texto": "Los vecinos están haciendo mucha huya.",
    "debe": [
@@ -5130,7 +5130,7 @@
   },
   {
    "id": "nz-04",
-   "tema": "legal",
+   "tema": "general",
    "lang": "en",
    "texto": "We already have a call on the same page disturbance. I'm going to go ahead and add your information on it.",
    "debe": [
@@ -5144,7 +5144,7 @@
   },
   {
    "id": "nz-05",
-   "tema": "legal",
+   "tema": "general",
    "lang": "en",
    "texto": "The music is still going right.",
    "debe": [
@@ -5157,7 +5157,7 @@
   },
   {
    "id": "nz-06",
-   "tema": "legal",
+   "tema": "general",
    "lang": "en",
    "texto": "Okay. I'm going ahead and added your information.",
    "debe": [
@@ -5169,7 +5169,7 @@
   },
   {
    "id": "nz-07",
-   "tema": "legal",
+   "tema": "general",
    "lang": "en",
    "texto": "Okay, I'll go ahead and let them know.",
    "debe": [

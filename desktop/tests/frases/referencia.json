@@ -1663,5 +1663,40 @@
   "ok": true,
   "traduccion": "My hand hurts.",
   "fallas": []
+ },
+ "nz-01": {
+  "ok": true,
+  "traduccion": "¿Es para una casa, apartamento o negocio?",
+  "fallas": []
+ },
+ "nz-02": {
+  "ok": true,
+  "traduccion": "No, apartment.",
+  "fallas": []
+ },
+ "nz-03": {
+  "ok": true,
+  "traduccion": "Neighbors are making a lot of noise.",
+  "fallas": []
+ },
+ "nz-04": {
+  "ok": true,
+  "traduccion": "Ya tenemos una llamada sobre el mismo disturbio por ruido. Voy a agregar su información al reporte.",
+  "fallas": []
+ },
+ "nz-05": {
+  "ok": true,
+  "traduccion": "La música sigue sonando, ¿verdad?",
+  "fallas": []
+ },
+ "nz-06": {
+  "ok": true,
+  "traduccion": "De acuerdo. Ya agregué su información.",
+  "fallas": []
+ },
+ "nz-07": {
+  "ok": true,
+  "traduccion": "Bien, les voy a avisar.",
+  "fallas": []
  }
 }
