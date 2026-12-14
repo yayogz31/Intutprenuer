@@ -420,6 +420,12 @@
         expect = lastFour || (ok && L >= expectedMax) ? null : { type: f.type, until: now + 20000, digits };
         return;
       }
+      // teléfono dictado sin decir "phone" ("va a ser 970-379-9854"): 10 dígitos en grupos 3-3-4
+      if (g.digits.length === 10 && /^\(?\d{3}\)?[\s.-]*\d{3}[\s.-]+\d{4}$/.test(String(g.raw || "").trim())) {
+        add({ type: "phone", label: "Phone", value: formatDigits("phone", g.digits), raw: g.raw, a: g.a, b: g.b, digits: g.digits, check: true, note: "Confirm it's a phone number",
+          read: `phone number: ${spaced(g.digits)}`, readEs: `número de teléfono: ${spaced(g.digits)}`, replaceKey: "phone" });
+        return;
+      }
       // número suelto (sin contexto)
       if (g.digits.length >= 3) {
         add({ type: "number", label: "Number", value: g.value !== null && g.chunks.length === 1 && g.chunks[0].digits === undefined ? g.value.toLocaleString("en-US") : (g.chunks.length === 1 ? g.digits : spaced(g.digits)), raw: g.raw, a: g.a, b: g.b, check: false, read: spaced(g.digits) });
@@ -521,6 +527,11 @@
         if (mm) val = (mm[1].replace(/\s+/g, "") + "@" + mm[2].replace(/\s+/g, "")).replace(/^(is|es)/, "");
       }
       if (val) add({ type: "email", label: "Email", value: val, raw: val, check: !direct, note: direct ? "" : "Built from spoken words — confirm", read: val });
+    }
+    // correo dicho sin "email" antes (respuesta a "And his email?"): "mariarmz5529@gmail.com"
+    if (!items.some((i) => i.type === "email")) {
+      for (const m of n.matchAll(/(?<![a-z0-9._-])[a-z0-9._-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:com|net|org|edu|gov|mx|es|us)\b/g))
+        add({ type: "email", label: "Email", value: m[0], raw: m[0], check: true, note: "Confirm spelling", read: m[0] });
     }
 
     // si se mencionó un campo y no llegó su dato, se espera en las siguientes frases

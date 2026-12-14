@@ -5204,6 +5204,180 @@
    "no_debe": [
     "Yeah"
    ]
+  },
+  {
+   "id": "vh-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "There on the other end, let me get them conferenced in one moment.",
+   "debe": [
+    "agregarlos a la llamada"
+   ],
+   "no_debe": [
+    "conferencia"
+   ]
+  },
+  {
+   "id": "vh-02",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Puse los 8 números del BIN y me dice que hablara con un agente.",
+   "debe": [
+    "VIN"
+   ],
+   "no_debe": [
+    "BIN"
+   ]
+  },
+  {
+   "id": "vh-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can I get his name?",
+   "debe": [
+    "Me puede dar su nombre"
+   ],
+   "no_debe": [
+    "conseguir"
+   ]
+  },
+  {
+   "id": "vh-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "If the vehicle was stolen, he would need to give a call to the police.",
+   "debe": [
+    "fue robado"
+   ],
+   "no_debe": [
+    "era robado"
+   ]
+  },
+  {
+   "id": "vh-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Keep going.",
+   "debe": [
+    "Continúe"
+   ],
+   "no_debe": [
+    "Siga adelante"
+   ]
+  },
+  {
+   "id": "vh-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay I do have that here just bear with me to get everything pulled up very quick.",
+   "debe": [
+    "lo tengo aquí",
+    "toda la información"
+   ],
+   "no_debe": [
+    "soportar",
+    "detenga"
+   ]
+  },
+  {
+   "id": "vh-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And this is for the 19 Black Ford Explorer.",
+   "debe": [
+    "Ford Explorer negro 2019"
+   ],
+   "no_debe": [
+    "2019 Ford"
+   ]
+  },
+  {
+   "id": "vh-08",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can I get a good phone number for him?",
+   "debe": [
+    "Me puede dar",
+    "localizar"
+   ],
+   "no_debe": [
+    "buen número"
+   ]
+  },
+  {
+   "id": "vh-09",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ok, va a ser este 555. 201 33.44",
+   "debe": [
+    "555-201-3344"
+   ],
+   "no_debe": [
+    "this"
+   ]
+  },
+  {
+   "id": "vh-10",
+   "tema": "general",
+   "lang": "es",
+   "texto": "lupita gmz4417 arroba gmail punto com",
+   "debe": [
+    "lupitagmz4417@gmail.com"
+   ],
+   "no_debe": [
+    "arroba"
+   ]
+  },
+  {
+   "id": "vh-11",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Arfer Romeo, M. for Mike, Z. for Zulu.",
+   "debe": [
+    "R de Romeo",
+    "M de Mike",
+    "Z de Zulu"
+   ],
+   "no_debe": [
+    "para"
+   ]
+  },
+  {
+   "id": "vh-12",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Rifle colorado 81-650.",
+   "debe": [
+    "Rifle, Colorado 81650"
+   ],
+   "no_debe": [
+    "Red"
+   ]
+  },
+  {
+   "id": "vh-13",
+   "tema": "general",
+   "lang": "en",
+   "texto": "We would not be able to get him enrolled until 7 a.m.",
+   "debe": [
+    "no podríamos"
+   ],
+   "no_debe": [
+    "capaces"
+   ]
+  },
+  {
+   "id": "vh-14",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I can assist with sending the proof of ownership to him.",
+   "debe": [
+    "el comprobante de propiedad"
+   ],
+   "no_debe": [
+    "prueba de propiedad",
+    "la comprobante"
+   ]
   }
  ]
 }

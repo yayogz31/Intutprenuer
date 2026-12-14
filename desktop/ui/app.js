@@ -294,7 +294,7 @@
     const x = strip(w.split(/\s+/)[0]);
     if (/^(problema|sistema|programa|dia|mapa|idioma|tema|clima)s?$/.test(x)) return "m";
     // terminados en -e (o excepciones) cuyo género no se deduce de la terminación
-    if (/^(informe|reporte|accidente|incidente|expediente|cheque|coche|nombre|deducible|ajuste|aceite|puente|diente|pie|viaje|paquete|importe|transporte|vehiculo|cliente|agente|presidente|juez)s?$/.test(x)) return "m";
+    if (/^(informe|reporte|accidente|incidente|expediente|cheque|coche|nombre|deducible|ajuste|aceite|puente|diente|pie|viaje|paquete|importe|transporte|vehiculo|cliente|agente|presidente|juez|comprobante|documento|titulo|registro|contrato)s?$/.test(x)) return "m";
     if (/^(orden|mano|foto|moto|radio|imagen|razon|piel|ley|parte|sangre|clave|fuente|muerte|noche|calle|tarde|gente|suerte|llave|base|fase|frase|leche|clase|carne|corte|tos|fiebre|vez|cruz|voz|luz|nariz|raiz|sal|col|miel|carcel|labor|flor)(es|s)?$/.test(x)) return "f";
     if (/(cion|sion|dad|tad|tud|umbre|ez|a)s?$/.test(x)) return "f";
     if (/(o|or|ento|aje|an)s?$/.test(x)) return "m";
@@ -642,6 +642,11 @@
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
     let out = await applyTopic(text, out0, from, call);
+    // "tengo la del registro" en una llamada de un carro = la tarjeta de circulación (registration), no "log/record"
+    if (from === "es" && /\bregistro\b/i.test(text) && (/\b(carro|vehículo|vehiculo|título|titulo|grúa|grua|placas|troca)\b/i.test(text)
+      || (session && session.recent.some((a) => /\b(vehicle|car|title|registration|tow|towed|vehiculo|carro|titulo|grua|placas)\b/.test(a.n || ""))))) {
+      out = out.replace(/\bthe one from the (?:log|record|registry|register)\b/gi, "the registration").replace(/\bthe (?:log|registry|register)\b/g, "the registration");
+    }
     if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // "Sí" → "Yes" (no "Yeah"/"Yep": suena informal en una llamada profesional); "Nope" → "No"
     if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no");
@@ -681,6 +686,13 @@
       if (/\b(music|radio|tv|alarm)\b[^.?!]*\bstill going\b/i.test(text)) out = out.replace(/\bsigue yendo\b/g, "sigue sonando");
       // "Can I get the address…?" → "¿Me puede dar la dirección…?" (no "¿Puedo obtener…?")
       out = out.replace(/¿Puedo obtener (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1").replace(/\bla dirección a la ubicación\b/g, "la dirección del lugar");
+      // "Can I get his name?" → "¿Me puede dar su nombre?" (no "¿Puedo conseguir…?")
+      out = out.replace(/¿Puedo conseguir(?:le)? (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1")
+        // "if the vehicle was stolen" → "fue robado" (no "era robado"); "we would not be able to" → "no podríamos"
+        .replace(/\b(era|eran) robad(o|a|os|as)\b/g, (m, v, e) => (v === "era" ? "fue" : "fueron") + " robad" + e)
+        // "el 2021 Dodge Charger blanco" → "el Dodge Charger blanco 2021"
+        .replace(/\b(el|un|su|mi|ese|este)\s+((?:19|20)\d\d)\s+((?:[A-Z][\w-]*)(?:\s+[A-Z][\w-]*){0,2})((?:\s+(?:blanco|negro|gris|plateado|rojo|azul|verde|dorado|café|marrón|beige|anaranjado|amarillo|morado|guinda))?)\b/g, "$1 $3$4 $2")
+        .replace(/\bseríamos capaces de\b/g, "podríamos").replace(/\bsería capaz de\b/g, "podría").replace(/\bserían capaces de\b/g, "podrían");
       // "allergic to any medication" → "alérgico a alguna medicación" (no "a cualquier medicación")
       out = out.replace(/\ba cualquier (medicación|medicina|vacuna|alimento|comida)\b/g, (m, w) => (/^(alimento)$/.test(w) ? "a algún " : "a alguna ") + w).replace(/\ba cualquier (medicamento|fármaco)\b/g, "a algún $1");
       // "What country were you born in, again?" → "¿En qué país nació?" (el "again" de recordar no es "de nuevo")
@@ -744,7 +756,7 @@
     "sure sure": "Claro, claro", "yes yes": "Sí, sí", "yeah yeah": "Sí, sí", "no no": "No, no", "okay okay": "Está bien, está bien",
     "pardon": "Perdón", "pardon me": "Perdón", "you're right": "Tiene razón", "that's right": "Así es", "yes that's right": "Sí, así es",
     "what was that": "Cómo dijo", "what was that again": "Me lo repite", "come again": "Cómo dijo", "thank you thank you thank you": "Gracias, gracias, gracias",
-    "oh thank you": "Ay, gracias", "hello caller": "Hola, ¿sigue en la línea?", "caller": "¿Sigue en la línea?", "hello hello": "Hola, hola", "beep": "Bip", "all right thank you": "Está bien, gracias", "okay thank you": "Está bien, gracias", "thank you so much bye": "Muchas gracias, adiós",
+    "oh thank you": "Ay, gracias", "hello caller": "Hola, ¿sigue en la línea?", "caller": "¿Sigue en la línea?", "hello hello": "Hola, hola", "beep": "Bip", "keep going": "Continúe", "go ahead": "Adelante", "please go ahead": "Adelante, por favor", "all right thank you": "Está bien, gracias", "okay thank you": "Está bien, gracias", "thank you so much bye": "Muchas gracias, adiós",
   };
   function cortesia(text) {
     const parts = text.trim().match(/[^.!?]+[.!?]*/g);
@@ -884,6 +896,12 @@
     t = t.replace(/(^|[.!?¿¡]\s*)Mano(?=,)/g, "$1Hermano").replace(/(,\s*)mano(?=\s*[,.!?]|\s*$)/g, "$1hermano")
       .replace(/(?<![\p{L}])(me|te|nos)\s+(puedo|puede|puedes|podía|podia|pude|podemos|pudo)\s+parar(?![\p{L}])/giu, "$1 $2 levantar")
       .replace(/(?<![\p{L}])pararme(?![\p{L}])/giu, "levantarme");
+    // muletillas: "ok este pues yo tengo el cómo se llama" (el traductor ponía "this one" y "the name of it");
+    // "va a ser este 970" → "va a ser 970"
+    t = t.replace(/(?<![\p{L}])(ok|okay|pues|bueno|y|sí|si|entonces)(,?)\s+este(,?)\s+(?=[\p{L}\d])/giu, "$1$2 ")
+      .replace(/(?<![\p{L}])(ser|es|son|sería|seria|fue)\s+este,?\s+(?=\d)/giu, "$1 ")
+      .replace(/(^|[.!?¿¡]\s*)(?:Esa|Ese)\s+(?=\d)/g, "$1Es ")
+      .replace(/(?<![\p{L}])(tengo|tiene|traigo|es|son|necesito)\s+(?:el|la|los|las)\s+c[oó]mo se llama,?\s+/giu, "$1, eh, ");
     // "bulla" = ruido (salía "run")
     t = t.replace(/(?<![\p{L}])bulla(?![\p{L}])/giu, "ruido");
     // "A ver, …" = "Let's see" (salía "To see")
@@ -961,6 +979,9 @@
         // hacia español: se acepta (el worker ya exigió margen); hacia inglés: solo si el texto no era claramente español
         if (m.lang === "en" && (fastLang === "es" || (fastLang === job.lang && fastConf >= 0.8 && (m.margin || 0) < 5))) { job.keepLang = true; }
         else { flipRowLang(job.row, true); job.lang = m.lang; job.forced = true; }
+      } else if (m.text && job.row._lang === "en" && job.lang === "en" && !job.unclear && job.row._parts && job.row._parts.length === 1 && detectTextLang(m.text) === "es" && fastLang !== "en") {
+        // el texto corregido es claramente español aunque la fila se marcó inglés ("ok va a ser a María"): se pasa a español
+        flipRowLang(job.row); job.lang = "es"; job.forced = true;
       }
       if (job.unclear) {
         if (m.text && session && job.row.isConnected) { session.count--; handleFinal(m.text, m.lang || job.lang, null, 1, { replace: job.row, refined: true }); }
@@ -972,7 +993,7 @@
   }
   const words = (t) => strip(t).replace(/[^\p{L}\p{N}\s']/gu, " ").split(/\s+/).filter(Boolean);
   /** Idioma de un texto por palabras frecuentes (para detectar cuando Whisper "oyó" el otro idioma). */
-  const ES_W = new Set("el la los las de del que y en un una es por con para mi su no se lo me le al pero como muy tambien tengo esta estoy fue hay porque cuando donde usted senor senora gracias hola si ya mas yo nos les sus este esto eso ella".split(" "));
+  const ES_W = new Set("el la los las de del que y en un una es por con para mi su no se lo me le al pero como muy tambien tengo esta estoy fue hay porque cuando donde usted senor senora gracias hola si ya mas yo nos les sus este esto eso ella va van ser son era estaba voy vamos quiero puedo tiene tienen hace ahorita bueno pues entonces nada todo aqui ahi ahora bien dijo digo sea".split(" "));
   const EN_W = new Set("the and to of a in is it you i my that for on with have was this are be your me we he she they not do did can will would what when where there here hello thank thanks yes no please an at as but so if or from just".split(" "));
   function detectTextLang(t) {
     let es = 0, en = 0;
@@ -1304,8 +1325,22 @@
   const DIG_SEQ = {};
   for (const l of ["en", "es"]) { const w = Object.keys(DIG_W[l]).filter((x) => x !== "oh" && x !== "uno").join("|"); DIG_SEQ[l] = new RegExp(`(?<![\\p{L}])(?:${w}|\\d)(?:[\\s,-]+(?:${w}|oh|uno|\\d)(?![\\p{L}])){2,}`, "giu"); }
   const digitWords = (t, l) => t.replace(DIG_SEQ[l], (m) => (m.match(new RegExp(`[\\p{L}]+`, "gu")) || []).length < 2 ? m : m.replace(/[\p{L}]+/gu, (w) => { const d = DIG_W[l][w.toLowerCase()]; return d === undefined ? w : String(d); }));
+  /** Datos dictados que el reconocimiento parte (llamada del usuario, 0.3.19), en los dos idiomas:
+   *  - teléfono con puntos: "970. 379 98.54" → "970-379-9854"
+   *  - correo dictado: "maria rmz5529 arroba gmail punto com" → "mariarmz5529@gmail.com"
+   *  - ciudad, estado y ZIP: "Rifle colorado 81-650" → "Rifle, Colorado 81650" */
+  const US_STATES = "alabama|alaska|arizona|arkansas|california|colorado|connecticut|delaware|florida|georgia|hawaii|idaho|illinois|indiana|iowa|kansas|kentucky|louisiana|maine|maryland|massachusetts|michigan|minnesota|mississippi|missouri|montana|nebraska|nevada|new hampshire|new jersey|new mexico|nuevo méxico|nuevo mexico|new york|nueva york|north carolina|carolina del norte|north dakota|ohio|oklahoma|oregon|pennsylvania|pensilvania|rhode island|south carolina|carolina del sur|south dakota|tennessee|texas|utah|vermont|virginia|washington|west virginia|wisconsin|wyoming";
+  const STATE_ZIP = new RegExp(`(?<![\\p{L}])([\\p{L}][\\p{L}'.-]*)\\s+(${US_STATES})[,.]?\\s+(\\d{2})[-\\s.]?(\\d{3})(?!\\d)`, "giu");
+  const EMAIL_SP = /(?<![\p{L}\d@])((?:[a-z][\p{L}\d._-]*|\d+)(?:\s+(?:[a-z][\p{L}\d._-]*\d[\p{L}\d._-]*|\d+))?)\s+(?:arroba|at)\s+(gmail|yahoo|hotmail|outlook|icloud|aol|live|msn|protonmail)\s*(?:punto|dot|\.)\s*(com|net|org|edu|es|mx)\b/giu;
+  const cap1 = (w) => w.split(/\s+/).map((x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join(" ");
+  function commonFixes(text) {
+    return text
+      .replace(/(?<![\d.,$])(\d{3})\.?\s+(\d{3})[\s.-]+(\d{2})[.\s]?(\d{2})(?![\d.,]*\d)/g, "$1-$2-$3$4")
+      .replace(EMAIL_SP, (m, user, dom, tld) => user.replace(/\s+/g, "").toLowerCase() + "@" + dom.toLowerCase() + "." + tld.toLowerCase())
+      .replace(STATE_ZIP, (m, city, st, a, b) => (/^(en|in|de|of|to|a|the|el|la)$/i.test(city) ? `${city} ${cap1(st)} ${a}${b}` : `${cap1(city)}, ${cap1(st)} ${a}${b}`));
+  }
   function contextFixes(text, lang) {
-    if (lang === "en" || lang === "es") text = digitWords(text, lang);
+    if (lang === "en" || lang === "es") text = commonFixes(digitWords(text, lang));
     // dígitos dictados que el reconocimiento junta con punto ("5.8, 24, 11" → "5, 8, 24, 11"): en español un
     // decimal de un dígito seguido de una lista de números es un dictado
     if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3")
@@ -1317,6 +1352,8 @@
       .replace(/\b(?:menformina|metformin|metfomina|metformida)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + "etformina")
       .replace(/\b(tomando|tomo|tomaba|tomé|tome|la|mi|su|de)\s+(?:la\s+)?mejor\s+mina\b/gi, "$1 metformina")
       .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?")
+      // número de serie del carro: "los 8 números del BIN" = VIN
+      .replace(/\b(del|el|al|su|mi|tu|número|numero|números|numeros)\s+BIN\b/gi, "$1 VIN")
       // "apartamento" mal escrito ("No aportamento" = "No, apartamento"); "mucha huya" = "mucha bulla" (ruido)
       .replace(/(^|[.!?¿¡]\s*)No\s+(?:aportamento|apartamiento|apartamento)\b/g, "$1No, apartamento").replace(/\b(?:aportamento|apartamiento)\b/gi, "apartamento")
       .replace(/\b(mucha|una|la|tanta|esa)\s+(?:huya|buya|bulla|guya)\b/gi, "$1 bulla")
@@ -1384,6 +1421,15 @@
     text = text.replace(/\b(call\s?back|phone|telephone|contact|cell)\s+nine\b(?=[\s,.:-]*\d)/gi, "$1 number")
       .replace(/\b(house|home),?\s+(a\s+)?department\b(?=,?\s+(?:or\s+)?(?:a\s+)?(?:business|condo|townhouse|trailer|mobile home))/gi, "$1, $2apartment")
       .replace(/(^|[.!?]\s+)(?:hungover|hang over|hangover),/gi, "$1Hang on,");
+    // deletreo: "M. for Mike" → "M for Mike"; "Arfer Romeo" = "R for Romeo" (llamada del usuario, 0.3.19)
+    text = text.replace(/\b([A-Z])\.\s+(as in|for|like)\s+(?=[A-Z])/g, "$1 $2 ").replace(/\b(?:Arfer|Arefor|Are for|Our for)\s+(?=Romeo|Robert|Roger)/gi, "R for ")
+      // "I do have that here just bear with me" → "…here. Just bear with me"
+      .replace(/\b(here|that|it)\s+just bear with me\b/gi, "$1. Just bear with me")
+      // "Can I give a two-spot number one more time?" = "Can I get a good phone number…"
+      .replace(/\b(?:a\s+)?two[-\s]spot\s+number\b/gi, "a good phone number").replace(/\bCan I give (a good (?:phone|callback|contact) number)\b/gi, "Can I get $1")
+      // "the 21 White Dodge Charger" = modelo 2021, color en minúscula (el traductor lo tomaba por nombre)
+      .replace(/\b(the|a|an|his|her|my|your)\s+'?(\d{2})\s+(?:(White|Black|Silver|Gray|Grey|Red|Blue|Green|Gold|Brown|Beige|Maroon|Orange|Yellow|Purple)\s+)?(?=(?:Dodge|Ford|Toyota|Honda|Chevy|Chevrolet|Nissan|Hyundai|Kia|Jeep|GMC|Ram|Tesla|BMW|Mercedes|Audi|Volkswagen|VW|Subaru|Mazda|Lexus|Acura|Infiniti|Buick|Cadillac|Chrysler|Lincoln|Mitsubishi|Volvo)\b)/g,
+        (m, d, yy, col) => `${d} ${+yy <= 30 ? "20" : "19"}${yy} ${col ? col.toLowerCase() + " " : ""}`);
     text = text.replace(/\bno emergency needed\b/gi, "no emergency")
       // "Franklin Dry" → "Franklin Drive" (calle); "her partners told me" → "her partner told me"
       .replace(/\b([A-Z][a-z]+),?\s+Dry\b/g, "$1 Drive").replace(/\b(her|his|my|your) partners (told|said)\b/gi, "$1 partner $2");

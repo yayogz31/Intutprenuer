@@ -78,6 +78,12 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   });
   check("\"dispatched to 4417 Mabel Road\" → Address", st[0] === "4417 Mabel Road", st[0]);
   check("\"Take 2 pills a day\" no es dirección", st[1] === "", st[1]);
+  const pe = await page.evaluate(() => {
+    const ex = (t) => { const n = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return (window.KeyInfo.extract(t, n, { now: Date.now() }).items || []).map((i) => i.label + ":" + i.value).join("|"); };
+    return [ex("Ok, va a ser 555-201-3344"), ex("lupitagmz4417@gmail.com")];
+  });
+  check("Teléfono dictado sin decir \"phone\" → Phone", pe[0] === "Phone:(555) 201-3344", pe[0]);
+  check("Correo dictado sin decir \"email\" → Email", pe[1] === "Email:lupitagmz4417@gmail.com", pe[1]);
   await page.evaluate(() => window.__inturp.wipe());
   await say("La dirección es 4417 Maple Road.", "es", { group: 1 });
   await sleep(2700);

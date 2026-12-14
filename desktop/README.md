@@ -116,6 +116,25 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - **La traducción aparece más rápido:** la frase, sus oraciones y tus términos preferidos se traducen juntos en una
   sola pasada (antes iban una tras otra, hasta 4 por frase, y cada una esperaba su turno). Si un término ya se
   cambió antes en la llamada, se protege desde el principio. Mismas traducciones, menos espera.
+- **Llamada del carro (tu reporte):**
+  - "let me get them conferenced in" → *déjenme agregarlos a la llamada* (antes "hacerles una conferencia").
+  - "Can I get his name?" → *¿Me puede dar su nombre?* (antes "¿Puedo conseguir…?").
+  - "I do have that here just bear with me to get everything pulled up" → *Sí lo tengo aquí. Permítame un momento
+    para abrir toda la información* (antes "tengo que soportarlo… que todo se detenga").
+  - "the 21 White Dodge Charger" → *el Dodge Charger blanco 2021*.
+  - "a good phone number" → *un número de teléfono donde se le pueda localizar*; "Keep going" → *Continúe*;
+    "was stolen" → *fue robado*; "we would not be able to" → *no podríamos*; "proof of ownership" → *el comprobante
+    de propiedad*.
+  - "los 8 números del BIN" → *VIN*; "tengo la del registro" (de un carro) → *I have the registration*.
+  - Muletillas: "ok este pues…", "va a ser este 970", "el cómo se llama" ya no se traducen como "this one".
+- **Datos dictados:**
+  - Teléfono partido con puntos "970. 379 98.54" → **970-379-9854**, y Key info lo muestra como **Phone** aunque
+    nadie diga "phone".
+  - Correo dictado "nombre1234 arroba gmail punto com" → **nombre1234@gmail.com** (también en Key info).
+  - "Rifle colorado 81-650" → **Rifle, Colorado 81650** (antes "Red rifle").
+  - Deletreo con puntos "M. for Mike, Z. for Zulu" → *M de Mike, Z de Zulu*; "Arfer Romeo" → *R de Romeo*.
+- **Fila en español marcada como inglés** ("ok va a ser a María" en la columna EN y sin traducir): si el texto
+  corregido es claramente español, la fila pasa a ES y se traduce.
 - **"Sí" se traduce "Yes", nunca "Yeah"** (sonaba informal). Lo mismo "Yep" → *Yes* y "Nope" → *No*.
 - **La dirección ya no se pierde en Key info:**
   - Se detecta aunque nadie diga "address": "dispatched to 2828 Hayes Road" → **Address: 2828 Hayes Road**.
