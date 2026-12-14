@@ -5178,6 +5178,32 @@
    "no_debe": [
     "seguir adelante"
    ]
+  },
+  {
+   "id": "ye-01",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Sí, y a mi hermana también se lo dan.",
+   "debe": [
+    "Yes"
+   ],
+   "no_debe": [
+    "Yeah",
+    "Yep"
+   ]
+  },
+  {
+   "id": "ye-02",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Sí, el número es 3, 6, 41, 22.",
+   "debe": [
+    "Yes",
+    "3, 6, 41, 22"
+   ],
+   "no_debe": [
+    "Yeah"
+   ]
   }
  ]
 }

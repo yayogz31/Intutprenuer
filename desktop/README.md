@@ -113,6 +113,7 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "no me puedo parar" → *I can't get up* (antes "I can't stop").
   - "el estombo" → *el estómago*; "me doli" → *me dolió*.
   - "mucha huya" → *mucha bulla* → *a lot of noise*; "No aportamento" → *No, apartamento*.
+- **"Sí" se traduce "Yes", nunca "Yeah"** (sonaba informal). Lo mismo "Yep" → *Yes* y "Nope" → *No*.
 - **La dirección ya no se pierde en Key info:**
   - Se detecta aunque nadie diga "address": "dispatched to 2828 Hayes Road" → **Address: 2828 Hayes Road**.
   - Si la misma dirección se oye distinta ("2828 Highest Road" y luego "2828 Hayes Road"), queda **una sola** con la

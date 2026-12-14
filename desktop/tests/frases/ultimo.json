@@ -1698,5 +1698,15 @@
   "ok": true,
   "traduccion": "Bien, les voy a avisar.",
   "fallas": []
+ },
+ "ye-01": {
+  "ok": true,
+  "traduccion": "Yes, and my sister gets it, too.",
+  "fallas": []
+ },
+ "ye-02": {
+  "ok": true,
+  "traduccion": "Yes, the number is 3, 6, 41, 22.",
+  "fallas": []
  }
 }
