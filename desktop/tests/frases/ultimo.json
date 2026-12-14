@@ -1708,5 +1708,75 @@
   "ok": true,
   "traduccion": "Yes, the number is 3, 6, 41, 22.",
   "fallas": []
+ },
+ "vh-01": {
+  "ok": true,
+  "traduccion": "Allí, en el otro extremo, déjenme agregarlos a la llamada en un momento.",
+  "fallas": []
+ },
+ "vh-02": {
+  "ok": true,
+  "traduccion": "I put the 8 numbers on the VIN and he tells me to talk to an agent.",
+  "fallas": []
+ },
+ "vh-03": {
+  "ok": true,
+  "traduccion": "¿Me puede dar su nombre?",
+  "fallas": []
+ },
+ "vh-04": {
+  "ok": true,
+  "traduccion": "Si el vehículo fue robado, tendría que llamar a la policía.",
+  "fallas": []
+ },
+ "vh-05": {
+  "ok": true,
+  "traduccion": "Continúe.",
+  "fallas": []
+ },
+ "vh-06": {
+  "ok": true,
+  "traduccion": "Está bien, sí lo tengo aquí. Solo permítame un momento para abrir toda la información muy rápido.",
+  "fallas": []
+ },
+ "vh-07": {
+  "ok": true,
+  "traduccion": "Y esto es para el Ford Explorer negro 2019.",
+  "fallas": []
+ },
+ "vh-08": {
+  "ok": true,
+  "traduccion": "¿Me puede dar un número de teléfono donde se le pueda localizar?",
+  "fallas": []
+ },
+ "vh-09": {
+  "ok": true,
+  "traduccion": "Okay, it's gonna be 555-201-3344.",
+  "fallas": []
+ },
+ "vh-10": {
+  "ok": true,
+  "traduccion": "lupitagmz4417@gmail.com",
+  "fallas": []
+ },
+ "vh-11": {
+  "ok": true,
+  "traduccion": "R de Romeo, M de Mike, Z de Zulu.",
+  "fallas": []
+ },
+ "vh-12": {
+  "ok": true,
+  "traduccion": "Rifle, Colorado 81650.",
+  "fallas": []
+ },
+ "vh-13": {
+  "ok": true,
+  "traduccion": "No podríamos inscribirlo hasta las 7 a.m.",
+  "fallas": []
+ },
+ "vh-14": {
+  "ok": true,
+  "traduccion": "Puedo ayudarle a enviarle el comprobante de propiedad.",
+  "fallas": []
  }
 }
