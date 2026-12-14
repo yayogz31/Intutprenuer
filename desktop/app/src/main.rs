@@ -73,6 +73,13 @@ async fn translate(state: tauri::State<'_, AppState>, text: String, from: String
     tauri::async_runtime::spawn_blocking(move || e.translate(&text, &from, quick.unwrap_or(false), call.unwrap_or(false))).await.map_err(|e| e.to_string())?
 }
 
+/// Varias frases del mismo sentido en una sola pasada (la frase y sus términos): la traducción aparece antes.
+#[tauri::command]
+async fn translate_many(state: tauri::State<'_, AppState>, texts: Vec<String>, from: String, call: Option<bool>) -> Res<Vec<String>> {
+    let e = state.engine.clone();
+    tauri::async_runtime::spawn_blocking(move || e.translate_many(&texts, &from, false, call.unwrap_or(false))).await.map_err(|e| e.to_string())?
+}
+
 #[tauri::command]
 fn diagnostics(state: tauri::State<'_, AppState>) -> String {
     let d = state.engine.diagnostics();
@@ -492,7 +499,7 @@ fn main() {
 
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
-            start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, translate, diagnostics, prepare_models, models_ready, storage, cleanup, save_config,
+            start, pause, resume, end, free_gpu, set_lang, set_hints, retranscribe, translate, translate_many, diagnostics, prepare_models, models_ready, storage, cleanup, save_config,
             list_devices, retry_gpu, check_update, install_update, test_report
         ])
         .setup(move |app| {

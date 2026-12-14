@@ -490,14 +490,19 @@ impl Engine {
     /// cargar el traductor (las que quedaban en cola no deben seguir trabajando ni volver a ocupar memoria).
     /// Las que se piden después de End (buscador del glosario, "Test without audio") se traducen normal.
     pub fn translate(&self, text: &str, from: &str, quick: bool, in_call: bool) -> Result<String, String> {
+        self.translate_many(&[text.to_string()], from, quick, in_call).map(|v| v.into_iter().next().unwrap_or_default())
+    }
+
+    /// Varias frases del mismo sentido en una sola pasada del traductor (ver `Mt::translate_many_if`).
+    pub fn translate_many(&self, texts: &[String], from: &str, quick: bool, in_call: bool) -> Result<Vec<String>, String> {
         // pedazo de una traducción de la llamada que ya terminó (llegó un instante después de End): se descarta
         if in_call && self.sh.call_over.load(Ordering::SeqCst) {
-            return Ok(String::new());
+            return Ok(vec![String::new(); texts.len()]);
         }
         let epoch = self.end_epoch.load(Ordering::SeqCst);
         let ee = self.end_epoch.clone();
         let wanted = move || !in_call || ee.load(Ordering::SeqCst) == epoch;
-        let r = self.mt.translate_if(text, from, quick, &wanted);
+        let r = self.mt.translate_many_if(texts, from, quick, &wanted);
         // fuera de una llamada (p. ej. el buscador del glosario) el traductor se libera tras 60 s sin uso
         if self.sh.ended.load(Ordering::Relaxed) {
             let n = self.mt_uses.fetch_add(1, Ordering::SeqCst) + 1;

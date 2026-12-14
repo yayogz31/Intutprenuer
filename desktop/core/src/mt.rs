@@ -90,9 +90,16 @@ impl Mt {
     /// Igual que `translate`, pero al llegar su turno (después de esperar a las frases anteriores) solo traduce si
     /// `still_wanted()`; si no (p. ej. se presionó End mientras esperaba), no hace nada y no carga el modelo.
     pub fn translate_if(&self, text: &str, from: &str, quick: bool, still_wanted: &dyn Fn() -> bool) -> Result<String, String> {
-        let text = text.trim();
-        if text.is_empty() {
-            return Ok(String::new());
+        self.translate_many_if(&[text.to_string()], from, quick, still_wanted).map(|v| v.into_iter().next().unwrap_or_default())
+    }
+
+    /// Varias frases del mismo sentido en UNA sola pasada del traductor (la frase y sus términos preferidos):
+    /// una sola espera y un solo turno, en vez de 2–4 traducciones seguidas (0.3.20: la traducción tardaba en aparecer).
+    pub fn translate_many_if(&self, texts: &[String], from: &str, quick: bool, still_wanted: &dyn Fn() -> bool) -> Result<Vec<String>, String> {
+        let n = texts.len();
+        let empty = || -> Result<Vec<String>, String> { Ok(vec![String::new(); n]) };
+        if texts.iter().all(|t| t.trim().is_empty()) {
+            return empty();
         }
         let slot = if from == "es" { &self.es_en } else { &self.en_es };
         // la frase final tiene prioridad: avisa (la traducción en vivo en curso se detiene) y espera su turno
@@ -105,11 +112,11 @@ impl Mt {
         let _w = if quick { None } else { self.finals.fetch_add(1, Ordering::SeqCst); Some(Waiting(&self.finals)) };
         // en vivo con una frase final esperando: no se traduce (sin resultado, no es un error)
         if quick && self.finals.load(Ordering::SeqCst) > 0 {
-            return Ok(String::new());
+            return empty();
         }
         let mut g = slot.lock().unwrap();
         if !still_wanted() {
-            return Ok(String::new());
+            return empty();
         }
         if g.is_none() {
             if !Mt::ready() {
@@ -123,7 +130,7 @@ impl Mt {
         // en Windows se estorban y TODO se vuelve varias veces más lento (medido en la laptop del usuario).
         let asr = crate::engine::asr_busy;
         if quick && asr() {
-            return Ok(String::new()); // en vivo no compite con el reconocimiento
+            return empty(); // en vivo no compite con el reconocimiento
         }
         let tw = Instant::now();
         // espera máxima al motor rápido por frase, en total (antes y durante la traducción): 0.5 s (antes 3 s). Con habla continua el motor rápido casi nunca
@@ -139,7 +146,13 @@ impl Mt {
         let beam = std::env::var("INTURP_MT_BEAM").ok().and_then(|v| v.parse().ok()).unwrap_or(if quick || from != "es" { 1 } else { 2 });
         let opts = TranslationOptions { beam_size: beam, max_decoding_length: 256, max_input_length: 512, ..Default::default() };
         // frases largas: se traducen por oraciones (mejor calidad y nada se corta)
-        let parts = split_sentences(text);
+        let mut parts: Vec<String> = Vec::new();
+        let mut counts: Vec<usize> = Vec::with_capacity(n);
+        for t in texts {
+            let p = if t.trim().is_empty() { Vec::new() } else { split_sentences(t.trim()) };
+            counts.push(p.len());
+            parts.extend(p);
+        }
         let r = if quick {
             // en vivo: se interrumpe en cuanto llega una frase final o el reconocimiento necesita el procesador
             let finals = &self.finals;
@@ -152,7 +165,7 @@ impl Mt {
             q.1 += t0.elapsed().as_millis();
             if r.is_err() || self.finals.load(Ordering::SeqCst) > 0 {
                 q.2 += 1;
-                return Ok(String::new()); // interrumpida para dar paso a una frase final
+                return empty(); // interrumpida para dar paso a una frase final
             }
             r
         } else {
@@ -178,8 +191,8 @@ impl Mt {
             r
         };
         let r = r.map_err(|e| format!("translation failed: {e}"))?;
-        let out = r.into_iter().map(|(s, _)| s.trim().to_string()).collect::<Vec<_>>().join(" ");
-        Ok(tidy(&out))
+        let mut it = r.into_iter().map(|(s, _)| s.trim().to_string());
+        Ok(counts.iter().map(|&c| tidy(&it.by_ref().take(c).collect::<Vec<_>>().join(" "))).collect())
     }
 
     /// Para el diagnóstico: "translation: N sentences, avg X ms" (sin texto).

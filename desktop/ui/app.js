@@ -495,6 +495,7 @@
     recent: [],             // últimas frases (contexto para sugerencias)
     keys: [], keySeq: 0, rowSeq: 0, partSeq: 0, expect: null,   // información clave (solo memoria)
     liveTerms: new Set(),   // términos ya contados en la frase en curso
+    zx: new Set(),          // términos que el traductor cambió en esta llamada: se piden ya protegidos (más rápido)
     quick: new Map(),       // correcciones rápidas de esta llamada: "oído→correcto|tema" → { heard, correct, dom, n, re }
     gender: { m: 0, f: 0 }, // ¿de quién se habla: "él" o "ella"? (solo contadores; para los pronombres al traducir)
     count: 0,
@@ -773,6 +774,25 @@
     // inglés dentro de una frase en español ("el adjuster dijo"): ya está en el idioma de destino y se conserva;
     // y los nombres propios nunca se traducen ("mi nombre es Elizabeth Ríos" → no "Rivers")
     const mixed = (from === "es" ? mixedWords(text, from) : []).concat(nameWords(text), from === "en" ? placeNames(text) : []);
+    // cómo traduce la máquina cada término preferido de la frase: se pide junto con la frase (una sola pasada)
+    if (!quick) {
+      let k = 0;
+      for (const c of prefCandidates(from)) {
+        if (k >= 8) break;
+        if (c.src !== "topic" && ctxOk(c, text) && looseRe(c.v).test(text)) { mtRendering(c.v, from, call); k++; }
+      }
+    }
+    // términos que en esta llamada el traductor ya cambió: a la vez se pide la versión con el término protegido
+    // (ZX1…); si vuelve a cambiarlo se usa esa y no hay que esperar una segunda traducción
+    const zx = !quick && session && session.zx ? session.zx : null;
+    const known = zx ? terms.filter((c) => zx.has(strip(c.v))) : [];
+    const mask = (list) => {
+      const holders = []; let src = text;
+      for (const c of list) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want, c }); }
+      return { src, holders };
+    };
+    const spec = known.length ? mask(known) : null;
+    const specP = spec ? translateRaw(spec.src, from, quick, call) : null;
     let out = await translateRaw(text, from, quick, call);
     if (!out) return out;
     // 1) la frase se traduce completa y solo se cambia la palabra (así se conserva la gramática del traductor)
@@ -781,14 +801,21 @@
     const missing = terms.filter((c) => !has(c.want));
     const lost = mixed.filter((w) => !has(w));
     if ((!missing.length && !lost.length) || quick) return out;
+    if (zx) missing.forEach((c) => zx.add(strip(c.v)));
     // 2) si algún término no quedó: se traduce otra vez con esos términos protegidos por una marca (ZX1, ZX2…)
-    const holders = []; let src = text;
-    for (const c of missing) { const tok = "ZX" + (holders.length + 1); src = src.replace(looseRe(c.v), tok); holders.push({ tok, want: c.want }); }
-    for (const w of lost) {
-      const tok = "ZX" + (holders.length + 1);
-      src = src.replace(new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu"), tok); holders.push({ tok, want: w });
+    let holders, src, out2;
+    if (spec && !lost.length && missing.every((c) => known.includes(c))) {
+      // ya se pidió a la vez (términos que el traductor cambia en esta llamada)
+      ({ holders, src } = spec); out2 = await specP;
     }
-    let out2 = await translateRaw(src, from, quick, call);
+    if (!holders || !out2 || !holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out2))) {
+      ({ holders, src } = mask(missing));
+      for (const w of lost) {
+        const tok = "ZX" + (holders.length + 1);
+        src = src.replace(new RegExp(`(?<![\\p{L}])${reEsc(w)}(?![\\p{L}])`, "gu"), tok); holders.push({ tok, want: w });
+      }
+      out2 = await translateRaw(src, from, quick, call);
+    }
     if (!out2 || !holders.every((h) => new RegExp(`\\b${h.tok}\\b`, "i").test(out2))) return out;
     for (const h of holders) out2 = out2.replace(new RegExp(`\\b${h.tok}\\b`, "gi"), h.want);
     out2 = from === "es" ? fixEnArticles(out2, holders) : fixArticles(out2, holders);
@@ -801,7 +828,27 @@
     if (call === undefined) call = session ? callSeq : 0;
     if (call && call !== callSeq) return null;   // su llamada ya terminó
     // call: frase de la llamada (el núcleo la descarta si se presiona End mientras espera)
-    try { return await window.Native.invoke("translate", { text, from, quick: !!quick, call: !!call }); } catch { return null; }
+    if (quick) { try { return await window.Native.invoke("translate", { text, from, quick: true, call: !!call }); } catch { return null; } }
+    // las traducciones pedidas al mismo tiempo (las oraciones de una fila y sus términos preferidos) van juntas en UNA
+    // sola pasada del traductor: antes iban una tras otra y cada una esperaba su turno (la traducción tardaba en salir)
+    return new Promise((resolve) => {
+      const k = from + "|" + (call ? 1 : 0);
+      let q = mtQueue.get(k);
+      if (!q) { q = []; mtQueue.set(k, q); setTimeout(() => flushMt(k, from, !!call), 0); }
+      q.push({ text, resolve });
+    });
+  }
+  const mtQueue = new Map();
+  async function flushMt(k, from, call) {
+    const q = mtQueue.get(k) || []; mtQueue.delete(k);
+    const texts = [...new Set(q.map((x) => x.text))];
+    let outs = null;
+    try {
+      outs = texts.length === 1 ? [await window.Native.invoke("translate", { text: texts[0], from, quick: false, call })]
+        : await window.Native.invoke("translate_many", { texts, from, call });
+    } catch { outs = null; }
+    if (!Array.isArray(outs) || outs.length !== texts.length) outs = null;
+    for (const x of q) x.resolve(outs ? outs[texts.indexOf(x.text)] ?? null : null);
   }
   /** Números: el traductor nunca puede perder, cambiar ni inventar cifras. Se comparan los dígitos de la frase
    *  original y de la traducción; si no coinciden, se traduce otra vez con cada número protegido por una marca
@@ -1219,6 +1266,8 @@
         if (!job) break;
         const cell = row.querySelector(".cell.xl");
         const parts = splitSentences(job.text, job.lang);
+        // todas las oraciones de la fila se piden a la vez (van juntas al traductor); se muestran en orden
+        parts.forEach((p) => translateSentence(p, job.lang));
         const outs = [];
         let done = true;
         for (let i = 0; i < parts.length; i++) {
