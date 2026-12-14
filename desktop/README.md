@@ -113,6 +113,9 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "no me puedo parar" → *I can't get up* (antes "I can't stop").
   - "el estombo" → *el estómago*; "me doli" → *me dolió*.
   - "mucha huya" → *mucha bulla* → *a lot of noise*; "No aportamento" → *No, apartamento*.
+- **La traducción aparece más rápido:** la frase, sus oraciones y tus términos preferidos se traducen juntos en una
+  sola pasada (antes iban una tras otra, hasta 4 por frase, y cada una esperaba su turno). Si un término ya se
+  cambió antes en la llamada, se protege desde el principio. Mismas traducciones, menos espera.
 - **"Sí" se traduce "Yes", nunca "Yeah"** (sonaba informal). Lo mismo "Yep" → *Yes* y "Nope" → *No*.
 - **La dirección ya no se pierde en Key info:**
   - Se detecta aunque nadie diga "address": "dispatched to 2828 Hayes Road" → **Address: 2828 Hayes Road**.
