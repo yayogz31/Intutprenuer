@@ -704,6 +704,8 @@
         .replace(/\b(era|eran) robad(o|a|os|as)\b/g, (m, v, e) => (v === "era" ? "fue" : "fueron") + " robad" + e)
         // "el 2021 Dodge Charger blanco" → "el Dodge Charger blanco 2021"
         .replace(/\b(el|un|su|mi|ese|este)\s+((?:19|20)\d\d)\s+((?:[A-Z][\w-]*)(?:\s+[A-Z][\w-]*){0,2})((?:\s+(?:blanco|negro|gris|plateado|rojo|azul|verde|dorado|café|marrón|beige|anaranjado|amarillo|morado|guinda))?)\b/g, "$1 $3$4 $2")
+        .replace(/\b(su|tu) (?:identificación|ID)(?= de intérprete|\?|\.|,|$)(?: de intérprete)?/g, (m, p) => (/\binterpreter\b/i.test(text) && /\bID\b/.test(text) ? `${p} número de intérprete` : m))
+        .replace(/\b([Ss])erá capaz de\b/g, (m, S) => (S === "S" ? "P" : "p") + "odrá").replace(/\bserán capaces de\b/g, "podrán")
         .replace(/\bseríamos capaces de\b/g, "podríamos").replace(/\bsería capaz de\b/g, "podría").replace(/\bserían capaces de\b/g, "podrían");
       // "allergic to any medication" → "alérgico a alguna medicación" (no "a cualquier medicación")
       out = out.replace(/\ba cualquier (medicación|medicina|vacuna|alimento|comida)\b/g, (m, w) => (/^(alimento)$/.test(w) ? "a algún " : "a alguna ") + w).replace(/\ba cualquier (medicamento|fármaco)\b/g, "a algún $1");
@@ -951,9 +953,15 @@
   const DIG = { zero: 0, oh: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9 };
   const DIG_RE = new RegExp(`\\b(?:${Object.keys(DIG).join("|")})(?:[\\s-]+(?:${Object.keys(DIG).join("|")}))+\\b`, "gi");
   const spokenDigits = (t) => t.replace(DIG_RE, (m) => (/^oh\b/i.test(m) ? m : m.split(/[\s-]+/).map((w) => DIG[w.toLowerCase()]).join("")));
+  const LETTER_RE = /\b(said|says|say|is|it's|not|letter|one|an|the|with|with an?)\s+([B-HJ-Z])\b(?![.'-]|\s+(?:as in|for|like [A-Z]|de)\b)/g;
   async function translateRaw(text, from, quick, call) {
-    const src = from === "en" ? spokenDigits(spokenHundreds(text)) : darSolo(text);
-    const out = await mtCall(src, from, quick, call);
+    let src = from === "en" ? spokenDigits(spokenHundreds(text)) : darSolo(text);
+    // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
+    // traductor y después se quitan las comillas
+    const quoted = from === "en" && new RegExp(LETTER_RE.source).test(src);
+    if (quoted) src = src.replace(LETTER_RE, '$1 "$2"');
+    let out = await mtCall(src, from, quick, call);
+    if (out && quoted) out = out.replace(/[“"«]\s?([A-Z])\s?[”"»]/g, "$1");
     if (!out || sameNumbers(src, out)) return out;
     const nums = [];
     const masked = src.replace(NUM_TOKEN, (m) => { nums.push(m); return "NUM" + nums.length; });

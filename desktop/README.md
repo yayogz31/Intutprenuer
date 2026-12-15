@@ -89,6 +89,10 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   - "Is he being violent?" → *¿Está violento?*; "How is he being violent?" → *¿Qué está haciendo? ¿Cómo está violento?*
   - "slim, medium, or heavy" → *delgada, mediana o robusta* (no "pesada"); "private house" → *casa particular*.
   - "I'm going to play some on a quick hold" → *Voy a ponerlo en espera un momento* (antes "Voy a tocar un poco…").
+- **Letras sueltas** ya no se pierden: "He said E like five times" → *Dijo E como cinco veces* (antes "Dijo que como
+  cinco veces").
+- "Will you be able to…?" → *¿Podrá…?* (no "¿Será capaz de…?"); "Interpreter, what's your ID?" → *¿cuál es su número
+  de intérprete?*
 - **Otros:** "Ok, atienda" → *Okay, listen*; "trae a los toditos" → *todos*; "Juan Evautista" → *Juan Bautista* (sin
   "John the Baptist"); teléfono dictado "9.17 5.64" → *917 564*.
 

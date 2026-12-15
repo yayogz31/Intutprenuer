@@ -5502,6 +5502,40 @@
    "no_debe": [
     "siendo"
    ]
+  },
+  {
+   "id": "le-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "He said B like five times.",
+   "debe": [
+    "B"
+   ],
+   "no_debe": []
+  },
+  {
+   "id": "le-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Will you be able to reopen the case?",
+   "debe": [
+    "Podrá"
+   ],
+   "no_debe": [
+    "capaz"
+   ]
+  },
+  {
+   "id": "le-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Interpreter, what is your ID?",
+   "debe": [
+    "número de intérprete"
+   ],
+   "no_debe": [
+    "identificación"
+   ]
   }
  ]
 }

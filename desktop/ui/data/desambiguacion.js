@@ -306,6 +306,7 @@ window.FRASES_HECHAS = [
   { en: "pull your vehicle forward / pull your car forward / pull forward", es: "mueva su vehículo hacia adelante, mueva su carro hacia adelante, avance", dir: "en" },
   { en: "this car here can get out", es: "este carro pueda salir", dir: "en", mal: "este coche aquí pueda salir" },
   { en: "police, fire, or medical / police, fire or medical / police, fire, medical", es: "policía, bomberos o ambulancia, policía, bomberos o ambulancia, policía, bomberos o ambulancia", dir: "en" },
+  { en: "interpreter, what's your ID / interpreter ID / what's your interpreter ID", es: "intérprete, ¿cuál es su número de intérprete, número de intérprete, cuál es su número de intérprete", dir: "en", mal: "intérprete, ¿cuál es su identificación / identificación del intérprete, identificación de intérprete / cuál es su identificación de intérprete" },
   { en: "slim, medium, or heavy / slim, medium or heavy", es: "delgada, mediana o robusta, delgada, mediana o robusta", dir: "en", mal: "delgada, mediana o pesada / delgada, mediana o pesada" },
   { en: "are there any weapons / is there a weapon", es: "hay alguna arma, hay un arma", dir: "en", mal: "existe la alguna arma, existe alguna arma / existe un arma" },
   { en: "place you on a quick hold / place you on a brief hold / put you on a quick hold", es: "ponerlo en espera un momento, ponerlo en espera un momento, ponerlo en espera un momento", dir: "en", mal: "colocarlo en una espera rápida / colocarlo en una breve espera / ponerlo en una espera rápida" },
