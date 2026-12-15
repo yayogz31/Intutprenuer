@@ -1778,5 +1778,55 @@
   "ok": true,
   "traduccion": "Puedo ayudarle a enviarle el comprobante de propiedad.",
   "fallas": []
+ },
+ "ps-01": {
+  "ok": true,
+  "traduccion": "My cousin is bipolar and has schizophrenia, he doesn't sleep at all.",
+  "fallas": []
+ },
+ "ps-02": {
+  "ok": true,
+  "traduccion": "He drinks rum and alcohol every day.",
+  "fallas": []
+ },
+ "ps-03": {
+  "ok": true,
+  "traduccion": "He's got a knife or a gun.",
+  "fallas": []
+ },
+ "ps-04": {
+  "ok": true,
+  "traduccion": "We have to put the cuffs on him with restraints.",
+  "fallas": []
+ },
+ "ps-05": {
+  "ok": true,
+  "traduccion": "¿Hay alguna arma?",
+  "fallas": []
+ },
+ "ps-06": {
+  "ok": true,
+  "traduccion": "¿Es la persona delgada, mediana o robusta?",
+  "fallas": []
+ },
+ "ps-07": {
+  "ok": true,
+  "traduccion": "Voy a ponerlo en espera un momento.",
+  "fallas": []
+ },
+ "ps-08": {
+  "ok": true,
+  "traduccion": "Okay, okay, listen. One, six.",
+  "fallas": []
+ },
+ "ps-09": {
+  "ok": true,
+  "traduccion": "His name is Juan Bautista.",
+  "fallas": []
+ },
+ "ps-10": {
+  "ok": true,
+  "traduccion": "¿Está violento?",
+  "fallas": []
  }
 }
