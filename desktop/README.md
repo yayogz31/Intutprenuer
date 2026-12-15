@@ -76,6 +76,22 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.20 (tras tu llamada del 911)
+
+- **Frases en español en la columna EN** ("Yo soy driver", "No duerme nada"): si la frase es claramente español, va a
+  la columna ES desde el principio y se traduce al inglés (antes se "traducía" al español).
+- **Salud mental y emergencias:**
+  - "psicofenia", "enciclofenia", "sincrofénico" → *esquizofrenia / esquizofrénico*; "bipolo", "baipolo" → *bipolar*.
+  - "bebiendo roma y alicoy" → *ron y alcohol*; "un brevoy" → *un revólver*; "no dueme" → *no duerme*.
+  - "ponerle las esposas con grillo" → *handcuffs… restraints* (antes "wife… cricket").
+- **Preguntas del operador:**
+  - "Are there any weapons?" → *¿Hay alguna arma?* (antes "¿Existe la alguna arma?").
+  - "Is he being violent?" → *¿Está violento?*; "How is he being violent?" → *¿Qué está haciendo? ¿Cómo está violento?*
+  - "slim, medium, or heavy" → *delgada, mediana o robusta* (no "pesada"); "private house" → *casa particular*.
+  - "I'm going to play some on a quick hold" → *Voy a ponerlo en espera un momento* (antes "Voy a tocar un poco…").
+- **Otros:** "Ok, atienda" → *Okay, listen*; "trae a los toditos" → *todos*; "Juan Evautista" → *Juan Bautista* (sin
+  "John the Baptist"); teléfono dictado "9.17 5.64" → *917 564*.
+
 ## Novedades de 0.3.19 (alfabeto fonético)
 
 - **Deletreos con el alfabeto fonético:** cuando alguien deletrea en **Key info** aparece la palabra ya armada.

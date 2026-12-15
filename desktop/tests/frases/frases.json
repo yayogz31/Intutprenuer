@@ -5378,6 +5378,130 @@
     "prueba de propiedad",
     "la comprobante"
    ]
+  },
+  {
+   "id": "ps-01",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mi primo es bipolar y tiene psicofenia, no duerme nada.",
+   "debe": [
+    "schizophrenia",
+    "bipolar"
+   ],
+   "no_debe": [
+    "psycho"
+   ]
+  },
+  {
+   "id": "ps-02",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Se la pasa bebiendo roma y alicoy todos los días.",
+   "debe": [
+    "rum",
+    "alcohol"
+   ],
+   "no_debe": [
+    "rome"
+   ]
+  },
+  {
+   "id": "ps-03",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Tiene un cuchillo o un brevoy.",
+   "debe": [
+    "revolver|gun"
+   ],
+   "no_debe": [
+    "brevoy"
+   ]
+  },
+  {
+   "id": "ps-04",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Hay que ponerle las esposas con grillo.",
+   "debe": [
+    "cuffs"
+   ],
+   "no_debe": [
+    "wife",
+    "cricket",
+    "a restraints"
+   ]
+  },
+  {
+   "id": "ps-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Are there any weapons?",
+   "debe": [
+    "Hay alguna arma"
+   ],
+   "no_debe": [
+    "Existe"
+   ]
+  },
+  {
+   "id": "ps-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Is the person slim, medium, or heavy?",
+   "debe": [
+    "robusta"
+   ],
+   "no_debe": [
+    "pesada"
+   ]
+  },
+  {
+   "id": "ps-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I'm going to play some on a quick hold.",
+   "debe": [
+    "en espera"
+   ],
+   "no_debe": [
+    "tocar"
+   ]
+  },
+  {
+   "id": "ps-08",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ok, ok, atienda. Uno, seis.",
+   "debe": [
+    "listen"
+   ],
+   "no_debe": [
+    "get it"
+   ]
+  },
+  {
+   "id": "ps-09",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Se llama Juan Evautista.",
+   "debe": [
+    "Juan Bautista"
+   ],
+   "no_debe": [
+    "Baptist"
+   ]
+  },
+  {
+   "id": "ps-10",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Is he being violent?",
+   "debe": [
+    "Está violento"
+   ],
+   "no_debe": [
+    "siendo"
+   ]
   }
  ]
 }

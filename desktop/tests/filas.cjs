@@ -92,6 +92,13 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   const ak = await page.evaluate(() => [...document.querySelectorAll(".key")].map((e) => e.textContent.replace(/\s+/g, " ").trim()).filter((t) => /^Address/.test(t)));
   check("La dirección corregida reemplaza a la anterior y avisa (sin duplicar)", ak.length === 1 && /4417 Mabel Road/.test(ak[0]) && /Earlier: 4417 Maple Road/.test(ak[0]), ak);
 
+  // 3d) en Auto, una frase marcada inglés que es claramente español va a la columna ES (llamada del usuario)
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Yo soy el chofer, yo manejo el carro.", "en", { group: 1, auto: true });
+  await say("Thank you, I will check that for you.", "en", { group: 2, auto: true });
+  const lg = await page.evaluate(() => [...document.querySelectorAll("#transcript .trow")].map((r) => r._lang));
+  check("Frase claramente en español marcada EN → columna ES; la inglesa sigue en EN", lg[0] === "es" && lg[1] === "en", lg);
+
   // 4) oraciones cortas aparte para el traductor
   const sp = await page.evaluate(() => window.__inturp.splitSentences("Could you open your mouth for me, please? Say ah. Very nice job."));
   check("\"Say ah.\" va en su propia oración", sp.length === 3 && sp[1] === "Say ah.", sp);

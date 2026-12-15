@@ -647,6 +647,14 @@
       || (session && session.recent.some((a) => /\b(vehicle|car|title|registration|tow|towed|vehiculo|carro|titulo|grua|placas)\b/.test(a.n || ""))))) {
       out = out.replace(/\bthe one from the (?:log|record|registry|register)\b/gi, "the registration").replace(/\bthe (?:log|registry|register)\b/g, "the registration");
     }
+    // "hay que ponerle las esposas / pararlo con grillo" (policía): esposas = handcuffs, grillos = restraints (no "wife", "cricket")
+    if (from === "es" && /\bgrillos?\b/i.test(text)) {
+      out = out.replace(/\bcrickets?\b/gi, "restraints");
+      if (/\besposas?\b/i.test(text)) out = out.replace(/\b(?:the |a |his |her )?wi(?:fe|ves)\b/gi, "handcuffs");
+      out = out.replace(/\bhandcuffs (?:in|with|on) (?:a |the )?restraints\b/gi, "handcuffs and restraints").replace(/\b(with|in) a restraints\b/gi, "$1 restraints").replace(/\bgotta stick handcuffs\b/gi, "gotta put handcuffs");
+    }
+    // nombres con significado: "Juan Bautista" no es "John the Baptist"
+    if (from === "es" && /\bJuan Bautista\b/.test(text)) out = out.replace(/\bJohn the Baptist\b/g, "Juan Bautista");
     if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // "Sí" → "Yes" (no "Yeah"/"Yep": suena informal en una llamada profesional); "Nope" → "No"
     if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no");
@@ -686,6 +694,10 @@
       if (/\b(music|radio|tv|alarm)\b[^.?!]*\bstill going\b/i.test(text)) out = out.replace(/\bsigue yendo\b/g, "sigue sonando");
       // "Can I get the address…?" → "¿Me puede dar la dirección…?" (no "¿Puedo obtener…?")
       out = out.replace(/¿Puedo obtener (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1").replace(/\bla dirección a la ubicación\b/g, "la dirección del lugar");
+      // "Are there any weapons?" → "¿Hay alguna arma?" (no "¿Existe la alguna arma?"); "Is he being violent?" → "¿Está violento?"
+      out = out.replace(/¿Existen? (?:la |el |las |los )?(algun[oa]s?|algún)\b/g, "¿Hay $1").replace(/¿Está siendo (violent[oa]|agresiv[oa])\b/g, "¿Está $1")
+        .replace(/¿Cómo es que es (violent[oa]|agresiv[oa])\?/g, "¿Qué está haciendo? ¿Cómo está $1?")
+        .replace(/\b(una?|la|el) casa privada\b/g, "$1 casa particular").replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");
       // "Can I get his name?" → "¿Me puede dar su nombre?" (no "¿Puedo conseguir…?")
       out = out.replace(/¿Puedo conseguir(?:le)? (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1")
         // "if the vehicle was stolen" → "fue robado" (no "era robado"); "we would not be able to" → "no podríamos"
@@ -704,7 +716,9 @@
       out = out.replace(/(^|[.!?¿¡]\s*)Vale([,.])/g, "$1Está bien$2").replace(/¿vale\?/g, "¿de acuerdo?").replace(/\bllama o humo\b/g, "llamas o humo");
       out = out.replace(/\bno me aparece nada para mí\b/g, "no me aparece nada").replace(/\bvoy a ir a (tomarle|palparle|revisarle)\b/g, "voy a $1")
       // "I'm going to check" → "Voy a revisar" (no "Voy a ir a revisar"): el "ir" solo si el original dice "go"
-      if (!/\b(go|going to go|gonna go)\s+(?!to\b)/i.test(text.replace(/\bgoing to\b/gi, "").replace(/\bgonna\b/gi, ""))) out = out.replace(/\b([Vv]oy|[Vv]amos) a ir a (revisar|tomar|medir|checar|ver|hacer|poner|ponerle|tomarle|revisarle|medirle|examinar|examinarle|hablar|llamar|preguntarle|darle|sacar|sacarle)\b/g, "$1 a $2");
+      if (!/\b(go|going to go|gonna go)\s+(?!to\b)/i.test(text.replace(/\bgoing to\b/gi, "").replace(/\bgonna\b/gi, ""))) out = out.replace(/\b([Vv]oy|[Vv]amos) a ir a (revisar|tomar|medir|checar|ver|hacer|poner|ponerle|tomarle|revisarle|medirle|examinar|examinarle|hablar|llamar|preguntarle|darle|sacar|sacarle|ponerlo|ponerla|ponerle|ponerlos|transferirlo|transferirla|comunicarlo|comunicarla)\b/g, "$1 a $2");
+      // "slim, medium, or heavy" (complexión) → "delgada, mediana o robusta" (no "pesada")
+      if (/\b(slim|thin|skinny|medium)\b/i.test(text) && /\bheavy\b/i.test(text)) out = out.replace(/\bpesad([oa]s?)\b/g, "robust$1");
       // farmacia: una receta se "surte", no se "llena" ("fill it" → "surtirla"; "refill" → "resurtir")
       if (/\b(re)?fill(s|ed|ing)?\b/i.test(text)) out = out.replace(/\bvolver a (?:llenar|rellenar)(lo|la|los|las)?\b/g, "resurtir$1")
         .replace(/\b(?:re)?llenar(lo|la|los|las)?\b/g, "surtir$1").replace(/\brellen(o|a|ar)\b/g, (m, x) => (x === "ar" ? "resurtir" : "resurtid" + x));
@@ -902,6 +916,8 @@
       .replace(/(?<![\p{L}])(ser|es|son|sería|seria|fue)\s+este,?\s+(?=\d)/giu, "$1 ")
       .replace(/(^|[.!?¿¡]\s*)(?:Esa|Ese)\s+(?=\d)/g, "$1Es ")
       .replace(/(?<![\p{L}])(tengo|tiene|traigo|es|son|necesito)\s+(?:el|la|los|las)\s+c[oó]mo se llama,?\s+/giu, "$1, eh, ");
+    // "trae a los toditos" = todos; "Ok, atienda" = escuche (salía "get it")
+    t = t.replace(/(?<![\p{L}])todit([oa]s)(?![\p{L}])/giu, "tod$1").replace(/(^|[.!?¿¡,]\s*)(atienda|atiéndame|atiendame)(?=[,.!?])/giu, (m, p, w) => p + (w[0] === "A" ? "Escuche" : "escuche"));
     // "bulla" = ruido (salía "run")
     t = t.replace(/(?<![\p{L}])bulla(?![\p{L}])/giu, "ruido");
     // "A ver, …" = "Let's see" (salía "To see")
@@ -993,8 +1009,14 @@
   }
   const words = (t) => strip(t).replace(/[^\p{L}\p{N}\s']/gu, " ").split(/\s+/).filter(Boolean);
   /** Idioma de un texto por palabras frecuentes (para detectar cuando Whisper "oyó" el otro idioma). */
-  const ES_W = new Set("el la los las de del que y en un una es por con para mi su no se lo me le al pero como muy tambien tengo esta estoy fue hay porque cuando donde usted senor senora gracias hola si ya mas yo nos les sus este esto eso ella va van ser son era estaba voy vamos quiero puedo tiene tienen hace ahorita bueno pues entonces nada todo aqui ahi ahora bien dijo digo sea".split(" "));
+  const ES_W = new Set("el la los las de del que y en un una es por con para mi su no se lo me le al pero como muy tambien tengo esta estoy fue hay porque cuando donde usted senor senora gracias hola si ya mas yo nos les sus este esto eso ella va van ser son era estaba voy vamos quiero puedo tiene tienen hace ahorita bueno pues entonces nada todo aqui ahi ahora bien dijo digo sea soy eres somos duerme nada todos todo esta estan".split(" "));
   const EN_W = new Set("the and to of a in is it you i my that for on with have was this are be your me we he she they not do did can will would what when where there here hello thank thanks yes no please an at as but so if or from just".split(" "));
+  /** Claramente español: 3+ palabras frecuentes del español y ninguna del inglés (o acentos/ñ/¿ y 2+). */
+  function clearlySpanish(t) {
+    let es = 0, en = 0;
+    for (const w of strip(t).replace(/[^\p{L}\s']/gu, " ").split(/\s+/)) { if (ES_W.has(w)) es++; if (EN_W.has(w)) en++; }
+    return en === 0 && (es >= 3 || (es >= 2 && /[ñáéíóú¿¡]/i.test(t)));
+  }
   function detectTextLang(t) {
     let es = 0, en = 0;
     for (const w of strip(t).replace(/[^\p{L}\s']/gu, " ").split(/\s+/)) { if (ES_W.has(w)) es++; if (EN_W.has(w)) en++; }
@@ -1352,6 +1374,16 @@
       .replace(/\b(?:menformina|metformin|metfomina|metformida)\b/gi, (m) => (m[0] === "M" ? "M" : "m") + "etformina")
       .replace(/\b(tomando|tomo|tomaba|tomé|tome|la|mi|su|de)\s+(?:la\s+)?mejor\s+mina\b/gi, "$1 metformina")
       .replace(/¿\s*A[ií]\s*\?/g, "¿Ah, sí?")
+      // 911 (llamada del usuario): "psicofenia / enciclofenia / sincrofénico" = esquizofrenia; "bipolo / baipolo" = bipolar;
+      // "bebiendo roma y alicoy" = ron y alcohol; "brevoy / revolve" = revólver; "no dueme" = no duerme; "Evautista" = Bautista
+      .replace(/\b(?:psicofenia|sicofenia|psicofrenia|sicofrenia|esquizofenia|esquisofrenia|enciclofenia|sincrofenia|psychophenia|eskizofrenia)\b/gi, "esquizofrenia")
+      .replace(/\b(?:sincrof[eé]nic|psicof[eé]nic|sicofr[eé]nic|esquizof[eé]nic|esquisofr[eé]nic)(o|a|os|as)\b/gi, "esquizofrénic$1")
+      .replace(/\b(?:bipolo|baipolo|baipolar|bipola)\b/gi, "bipolar")
+      .replace(/\b(bebiendo|tomando|toma|bebe|tomaba|bebía|tomó)\s+roma\b/gi, "$1 ron").replace(/\b(?:alicoy|alcol|alcól|alicol)\b/gi, "alcohol")
+      .replace(/\b(un|el|su|con)\s+(?:brevoy|brevol|revolve|rebolber|revolber|revólve)\b/gi, "$1 revólver")
+      .replace(/\bno\s+dueme\b/gi, "no duerme").replace(/\b(Juan|San)\s+Evautista\b/g, "$1 Bautista")
+      // teléfono dictado como "9.17 5.64" = 917 564
+      .replace(/(?<![\d.,$])(\d)\.(\d{2})\s+(\d)\.(\d{2})(?![\d.,]*\d)/g, "$1$2 $3$4")
       // número de serie del carro: "los 8 números del BIN" = VIN
       .replace(/\b(del|el|al|su|mi|tu|número|numero|números|numeros)\s+BIN\b/gi, "$1 VIN")
       // "apartamento" mal escrito ("No aportamento" = "No, apartamento"); "mucha huya" = "mucha bulla" (ruido)
@@ -1421,6 +1453,8 @@
     text = text.replace(/\b(call\s?back|phone|telephone|contact|cell)\s+nine\b(?=[\s,.:-]*\d)/gi, "$1 number")
       .replace(/\b(house|home),?\s+(a\s+)?department\b(?=,?\s+(?:or\s+)?(?:a\s+)?(?:business|condo|townhouse|trailer|mobile home))/gi, "$1, $2apartment")
       .replace(/(^|[.!?]\s+)(?:hungover|hang over|hangover),/gi, "$1Hang on,");
+    // "I'm going to play some on a quick hold" = "place you on a quick hold"
+    text = text.replace(/\b(play|plays|plate|place)\s+(?:some|someone|you|them|him|her)\s+on\s+(a\s+)?(quick|brief|short)?\s*hold\b/gi, (m, v, a, q) => `place you on ${a || "a "}${q ? q + " " : ""}hold`);
     // deletreo: "M. for Mike" → "M for Mike"; "Arfer Romeo" = "R for Romeo" (llamada del usuario, 0.3.19)
     text = text.replace(/\b([A-Z])\.\s+(as in|for|like)\s+(?=[A-Z])/g, "$1 $2 ").replace(/\b(?:Arfer|Arefor|Are for|Our for)\s+(?=Romeo|Robert|Roger)/gi, "R for ")
       // "I do have that here just bear with me" → "…here. Just bear with me"
@@ -1474,6 +1508,9 @@
     text = tidy(text.trim(), lang || langOf());
     if (!text || !session) return;
     lang = lang || langOf();
+    // en Auto, una frase marcada inglés que es claramente español ("Yo soy driver. Yo soy driver.", "No duerme nada")
+    // va a la columna ES desde el principio (antes quedaba en EN y se "traducía" al español)
+    if (opts.auto && lang === "en" && clearlySpanish(text)) lang = "es";
     // audio poco claro (el motor rápido no está seguro): se muestra atenuado y Whisper lo revisa primero
     const nWords = text.split(/\s+/).length;
     if (conf !== undefined && conf !== null && conf < UNCLEAR_CONF && !opts.replace && !numericMostly(text)) {
