@@ -1828,5 +1828,20 @@
   "ok": true,
   "traduccion": "¿Está violento?",
   "fallas": []
+ },
+ "le-01": {
+  "ok": true,
+  "traduccion": "Dijo B como cinco veces.",
+  "fallas": []
+ },
+ "le-02": {
+  "ok": true,
+  "traduccion": "¿Podrá reabrir el caso?",
+  "fallas": []
+ },
+ "le-03": {
+  "ok": true,
+  "traduccion": "Intérprete, ¿cuál es su número de intérprete?",
+  "fallas": []
  }
 }
