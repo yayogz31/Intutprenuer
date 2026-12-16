@@ -82,6 +82,10 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   original, traducción y tus notas— al portapapeles para pegarla donde quieras. La app no la guarda en ningún lado.
 - **Aviso al presionar End:** si hay conversación o notas, pregunta *"End the call?"* con tres botones:
   **Cancel**, **Copy transcript** y **End call**. Así no se borra por accidente.
+- **El buscador traduce siempre lo que escribes** (cuadro "Search or translate a word…"): antes, si la palabra
+  se parecía a alguna ficha del glosario, no la traducía, y una palabra sin acento ("perro") se tomaba como inglés.
+  Ahora la traducción sale arriba, en el sentido correcto (EN → ES o ES → EN), y debajo las fichas que coinciden.
+  "cita" sin más contexto sale *appointment* (no "date").
 - **Términos de tu práctica:**
   - "cosigner / co-signer" → *aval* (antes "cosignatario"); "Aval og Feador" → *aval o fiador*.
   - "the car started to fishtail" → *el carro comenzó a colearse* (antes "a cola de pescado").

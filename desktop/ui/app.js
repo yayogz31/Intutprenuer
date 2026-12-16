@@ -655,6 +655,8 @@
     }
     // nombres con significado: "Juan Bautista" no es "John the Baptist"
     if (from === "es" && /\bJuan Bautista\b/.test(text)) out = out.replace(/\bJohn the Baptist\b/g, "Juan Bautista");
+    // "cita" en una llamada de intérprete casi siempre es "appointment" (no "date"), salvo que se hable de pareja
+    if (from === "es" && /\bcitas?\b/i.test(text) && !/\b(novi[oa]|pareja|amor|romántic|romantic|fechas?)/i.test(text)) out = out.replace(/\b(a|the|my|your|his|her|our|their)\s+date\b/gi, (m, d) => (/^a$/i.test(d) ? d + "n" : d) + " appointment").replace(/\bdates\b/g, "appointments");
     if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // "Sí" → "Yes" (no "Yeah"/"Yep": suena informal en una llamada profesional); "Nope" → "No"
     if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no");
@@ -2455,14 +2457,22 @@
         return sc;
       };
       const res = glossary.map((g) => [g, scoreOf(g)]).filter((x) => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 20).map((x) => x[0]);
-      // si está en el glosario, se muestra su ficha; si no, se traduce con el traductor offline
-      const lookup = !res.length && cfg.translate;
-      box.innerHTML = res.map((g) => termHTML(g)).join("") + (lookup ? `<div id="lookupRow" class="lookup"><span class="empty">Not in the glossary — translating “${esc(raw)}”…</span></div>` : (res.length ? "" : `<p class="empty">No results.</p>`));
+      // lo escrito SIEMPRE se traduce con el traductor offline (arriba), y debajo las fichas del glosario que coinciden
+      // (antes solo se traducía si no había fichas, y una palabra sin acento se tomaba siempre como inglés)
+      const lookup = !!cfg.translate;
+      box.innerHTML = (lookup ? `<div id="lookupRow" class="lookup"><span class="empty">Translating “${esc(raw)}”…</span></div>` : "") + res.map((g) => termHTML(g)).join("") + (!lookup && !res.length ? `<p class="empty">No results.</p>` : "");
       if (!lookup) return;
       const seq = ++searchSeq;
       searchT = setTimeout(async () => {
-        const from = /[ñáéíóú¿¡]/i.test(raw) || detectTextLang(raw + " ") === "es" ? "es" : "en";
-        const t = await translate(raw, from);
+        // idioma: con acento/ñ es español; si no, se prueba el más probable y, si sale igual, el otro ("perro", "cosigner")
+        const accent = /[ñáéíóú¿¡ü]/i.test(raw);
+        const first = accent || detectTextLang(raw + " ") === "es" ? "es" : "en";
+        let from = first, t = await translate(raw, from);
+        if (!accent && (!t || strip(t).replace(/[^\p{L}\p{N}\s]/gu, "").trim() === q.replace(/[^\p{L}\p{N}\s]/gu, "").trim())) {
+          const other = first === "en" ? "es" : "en";
+          const t2 = await translate(raw, other);
+          if (t2 && strip(t2).replace(/[^\p{L}\p{N}\s]/gu, "").trim() !== q.replace(/[^\p{L}\p{N}\s]/gu, "").trim()) { from = other; t = t2; }
+        }
         const row = $("lookupRow");
         if (seq !== searchSeq || !row) return;
         if (!t || strip(t) === q) { row.innerHTML = res.length ? "" : `<p class="empty">No results.</p>`; return; }

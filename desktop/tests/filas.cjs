@@ -102,6 +102,14 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   const tt = await page.evaluate(() => window.__inturp.transcriptText());
   check("Copy transcript: hora, idioma, original y traducción de cada fila", /ES\nYo soy el chofer, yo manejo el carro\.\n\S/.test(tt) && /EN\nThank you, I will check that for you\.\n\S/.test(tt), tt.slice(0, 200));
 
+  // 3e) buscador: lo que se escribe siempre se traduce, en los dos sentidos (reporte del usuario, 0.3.21)
+  const busca = async (w) => { await page.fill("#glossSearch", w); await sleep(4000); return page.evaluate(() => { const r = document.querySelector("#lookupRow"); return r ? r.textContent.replace(/\s+/g, " ") : ""; }); };
+  const b1 = await busca("perro"), b2 = await busca("dog"), b3 = await busca("cosigner");
+  check("Buscador: \"perro\" (sin acento) → dog", /ES → EN.*dog/i.test(b1), b1);
+  check("Buscador: \"dog\" → perro", /EN → ES.*perro/i.test(b2), b2);
+  check("Buscador: traduce aunque haya fichas (\"cosigner\" → aval)", /aval/i.test(b3), b3);
+  await page.fill("#glossSearch", "");
+
   // 4) oraciones cortas aparte para el traductor
   const sp = await page.evaluate(() => window.__inturp.splitSentences("Could you open your mouth for me, please? Say ah. Very nice job."));
   check("\"Say ah.\" va en su propia oración", sp.length === 3 && sp[1] === "Say ah.", sp);
