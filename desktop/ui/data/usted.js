@@ -42,7 +42,7 @@
   };
   // imperativos sin pronombre: al inicio de una oración ("Espera un momento", "Toma una tableta") y, si la oración empieza
   // con una orden, también después de "y" ("Mire hacia adelante y sigue la pluma" → "… y siga la pluma")
-  const START = { "espera": "espere", "toma": "tome", "llama": "llame", "trae": "traiga", "ven": "venga", "mira": "mire", "escucha": "escuche",
+  const START = { "finge": "finja", "imagina": "imagine", "espera": "espere", "toma": "tome", "llama": "llame", "trae": "traiga", "ven": "venga", "mira": "mire", "escucha": "escuche",
     "recuerda": "recuerde", "repite": "repita", "deletrea": "deletree", "firma": "firme", "envía": "envíe", "paga": "pague", "presiona": "presione",
     // órdenes del examen físico ("Look straight ahead and follow the pen", "Push against my hand")
     "sigue": "siga", "empuja": "empuje", "pon": "ponga", "levanta": "levante", "abre": "abra", "cierra": "cierre", "respira": "respire",

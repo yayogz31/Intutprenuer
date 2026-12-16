@@ -74,6 +74,7 @@
             <button type="button" data-cols="orig" title="Left: what was said · Right: translation">Original → Translation</button>
             <button type="button" data-cols="lang">EN | ES</button>
           </div>
+          <button id="btnCopyTr" type="button" class="btn ghost copy-tr" title="Copy the whole conversation to your clipboard (nothing is saved)">Copy transcript</button>
           <div class="font-ctl" title="Text size">
             <button id="btnFontDown" type="button" aria-label="Smaller text">A−</button>
             <button id="btnFontUp" type="button" aria-label="Larger text">A+</button>
@@ -295,6 +296,14 @@
       <p class="hint">You corrected these words more than once in this call. Saved corrections are applied automatically in calls on the same topic. Only the word pairs are saved — never anything that was said.</p>
       <div id="learnList"></div>
       <div class="row end"><button id="btnLearnLater" type="button" class="btn ghost">Not now</button><button id="btnLearnSave" type="button" class="btn start">Save</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgEnd">
+    <form method="dialog" class="dlg">
+      <h2>End the call?</h2>
+      <p class="hint">The transcript, your notes and key info will be erased. Copy the transcript first if you want to keep it — it only goes to your clipboard.</p>
+      <div class="row end"><button id="btnEndNo" type="button" class="btn ghost">Cancel</button><button id="btnEndCopy" type="button" class="btn ghost">Copy transcript</button><button id="btnEndYes" type="button" class="btn stop">End call</button></div>
     </form>
   </dialog>
 

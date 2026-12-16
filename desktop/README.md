@@ -76,6 +76,21 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.21 (copiar la conversación y tu práctica de terminología)
+
+- **Botón "Copy transcript"** (arriba de la conversación, junto a A− A+): copia toda la llamada —hora, idioma,
+  original, traducción y tus notas— al portapapeles para pegarla donde quieras. La app no la guarda en ningún lado.
+- **Aviso al presionar End:** si hay conversación o notas, pregunta *"End the call?"* con tres botones:
+  **Cancel**, **Copy transcript** y **End call**. Así no se borra por accidente.
+- **Términos de tu práctica:**
+  - "cosigner / co-signer" → *aval* (antes "cosignatario"); "Aval og Feador" → *aval o fiador*.
+  - "the car started to fishtail" → *el carro comenzó a colearse* (antes "a cola de pescado").
+  - "disciplinary segregation" → *segregación disciplinaria*; "a 4 wheel drive" → *de tracción en las 4 ruedas*.
+  - "had held blinkers on" → *tenía puesta la direccional*; "breathing tube" → *tubo respiratorio*.
+  - "the most dangerous peril" → *el riesgo más peligroso*; "ILEP" → *LEP*; "Co-siigner" → *Co-signer*.
+  - "rest of your day" → *resto del día*; "Take care of yourself" → *Cuídese*; "I'll let you go" → *Ya lo dejo*;
+    "Pretend…" → *Finja…*
+
 ## Novedades de 0.3.20 (tras tu llamada del 911)
 
 - **Frases en español en la columna EN** ("Yo soy driver", "No duerme nada"): si la frase es claramente español, va a

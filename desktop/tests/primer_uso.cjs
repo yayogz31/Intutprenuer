@@ -40,7 +40,7 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
   const rows = await page.$$eval("#transcript .trow", (rs) => rs.map((r) => [(r.querySelector(".cell.orig") || r).textContent, (r.querySelector(".cell.xl") || {}).textContent]));
   check("llamada: hay texto", rows.length >= 2, rows.map((r) => r[0]));
   check("llamada: hay traducción (modelos de traducción recién descargados)", rows.some((r) => r[1] && r[1].trim()), rows.map((r) => r[1]));
-  page.once("dialog", (d) => d.accept()); await page.click("#btnStop"); await sleep(1500);
+  page.once("dialog", (d) => d.accept()); await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(1500);
   const diag = await page.evaluate(() => window.__TAURI__.core.invoke("diagnostics"));
   check("diagnóstico registra cada descarga verificada", (diag.match(/SHA-256 ok/g) || []).length >= 5, diag.split("\n").filter((l) => /download|setup/.test(l)).slice(0, 12));
   check("sin errores de JavaScript", errors.length === 0, errors);

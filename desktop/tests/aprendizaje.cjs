@@ -44,7 +44,7 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
   check("en la misma llamada se aplica sola", /Your adjuster approved/.test(row2), row2);
   console.log("correcciones de la llamada:", JSON.stringify(await page.evaluate(() => window.__inturp.quickStats())));
   // End → pregunta si se guarda
-  await page.click("#btnStop"); await sleep(800);
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(800);
   const dlg = await page.evaluate(() => ({ open: document.getElementById("dlgLearn").open, text: document.getElementById("learnList").textContent.replace(/\s+/g, " ").trim() }));
   check("al presionar End pregunta si guarda la corrección repetida", dlg.open && /adjustor\s*→\s*adjuster/.test(dlg.text) && /Insurance/.test(dlg.text), dlg);
   const wiped = await page.evaluate(() => document.querySelectorAll("#transcript .trow").length);
@@ -61,14 +61,14 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
   await say("The adjustor is on vacation");
   const r3 = await page.evaluate(() => [...document.querySelectorAll("#transcript .trow")].pop().querySelector(".cell.orig").textContent);
   check("en otra llamada del mismo tema se aplica sola", /The adjuster is on vacation/.test(r3), r3);
-  await page.click("#btnStop"); await sleep(600);
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(600);
   // llamada médica: no se aplica
   await say("The patient has chest pain and a fever, the doctor will see her.");
   await sleep(2800);
   await say("He works as an adjustor in another city");
   const r4 = await page.evaluate(() => [...document.querySelectorAll("#transcript .trow")].pop().querySelector(".cell.orig").textContent);
   check("en una llamada de otro tema NO se aplica", /an adjustor in/.test(r4), r4);
-  await page.click("#btnStop"); await sleep(600);
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(600);
   const noAsk = await page.evaluate(() => document.getElementById("dlgLearn").open);
   check("sin correcciones repetidas no pregunta nada", !noAsk);
   check("sin errores de JavaScript", errors.length === 0, errors);

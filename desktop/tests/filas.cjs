@@ -98,6 +98,9 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   await say("Thank you, I will check that for you.", "en", { group: 2, auto: true });
   const lg = await page.evaluate(() => [...document.querySelectorAll("#transcript .trow")].map((r) => r._lang));
   check("Frase claramente en español marcada EN → columna ES; la inglesa sigue en EN", lg[0] === "es" && lg[1] === "en", lg);
+  await sleep(4000);
+  const tt = await page.evaluate(() => window.__inturp.transcriptText());
+  check("Copy transcript: hora, idioma, original y traducción de cada fila", /ES\nYo soy el chofer, yo manejo el carro\.\n\S/.test(tt) && /EN\nThank you, I will check that for you\.\n\S/.test(tt), tt.slice(0, 200));
 
   // 4) oraciones cortas aparte para el traductor
   const sp = await page.evaluate(() => window.__inturp.splitSentences("Could you open your mouth for me, please? Say ah. Very nice job."));

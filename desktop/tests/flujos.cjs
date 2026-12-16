@@ -41,7 +41,7 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
     const after = await page.$eval("#transcript .trow .lang", (e) => e.textContent);
     check("Corregir idioma de una fila (EN⇄ES)", before !== after, [before, after]);
   }
-  await page.click("#btnStop"); await sleep(2500);
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(2500);
   check("End: todo borrado", (await rows()) === 0 && (await status()) === "Idle", [await rows(), await status()]);
   const rssEnd1 = await page.evaluate(() => window.__TAURI__.core.invoke("test_rss"));
 
@@ -52,18 +52,18 @@ const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); cons
   // Free GPU durante la llamada: la llamada sigue
   await page.evaluate(() => window.__TAURI__.core.invoke("free_gpu")); await sleep(5000);
   check("Free GPU: la llamada sigue", (await status()) === "Listening", await status());
-  await page.click("#btnStop"); await sleep(2000);
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(2000);
 
   // 3) End mientras arranca y clics rápidos
-  await page.click("#btnStart"); await sleep(50); await page.click("#btnStop").catch(() => {}); await sleep(2500);
+  await page.click("#btnStart"); await sleep(50); await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})).catch(() => {}); await sleep(2500);
   check("End justo después de Start: queda en Idle", (await status()) === "Idle" && (await rows()) === 0, [await status(), await rows()]);
-  for (let i = 0; i < 3; i++) { await page.click("#btnStart").catch(() => {}); await sleep(300); await page.click("#btnStop").catch(() => {}); await sleep(300); }
+  for (let i = 0; i < 3; i++) { await page.click("#btnStart").catch(() => {}); await sleep(300); await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})).catch(() => {}); await sleep(300); }
   await sleep(2500);
   check("Clics rápidos Start/End: sin bloqueo", (await status()) === "Idle", await status());
   await page.click("#btnStart");
   await page.waitForFunction(() => document.querySelectorAll("#transcript .trow").length >= 1, null, { timeout: 40000 }).catch(() => {});
   check("Después de los clics rápidos todavía transcribe", (await rows()) >= 1, await rows());
-  await page.click("#btnStop"); await sleep(3000);
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {})); await sleep(3000);
   const rssEnd2 = await page.evaluate(() => window.__TAURI__.core.invoke("test_rss"));
   check("Memoria tras varias llamadas no crece", rssEnd2 < rssEnd1 + 60, [rssEnd1, rssEnd2]);
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 4));

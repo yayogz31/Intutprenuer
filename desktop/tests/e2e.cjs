@@ -95,7 +95,7 @@ const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== un
   // escribe una nota y termina: todo se borra
   await page.fill("#notes", "nota de prueba 123");
   page.once("dialog", (d) => d.accept());
-  await page.click("#btnStop");
+  await page.click("#btnStop").then(() => page.click("#btnEndYes", { timeout: 1000 }).catch(() => {}));
   await sleep(3000);
   const after = await page.evaluate(async () => ({
     rows: document.querySelectorAll("#transcript .trow").length,

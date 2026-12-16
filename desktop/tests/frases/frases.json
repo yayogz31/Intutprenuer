@@ -5536,6 +5536,106 @@
    "no_debe": [
     "identificación"
    ]
+  },
+  {
+   "id": "tr-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Because of your credit history, we will require a cosigner.",
+   "debe": [
+    "aval"
+   ],
+   "no_debe": [
+    "cosignatario",
+    "cofirmante"
+   ]
+  },
+  {
+   "id": "tr-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The scariest moment was when the truck started to fishtail.",
+   "debe": [
+    "colearse"
+   ],
+   "no_debe": [
+    "cola de"
+   ]
+  },
+  {
+   "id": "tr-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "He is in disciplinary segregation because of his behavior.",
+   "debe": [
+    "segregación disciplinaria"
+   ],
+   "no_debe": [
+    "disciplinar "
+   ]
+  },
+  {
+   "id": "tr-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Is your vehicle a 4 wheel drive or a 2 wheel drive?",
+   "debe": [
+    "de tracción"
+   ],
+   "no_debe": [
+    "una tracción"
+   ]
+  },
+  {
+   "id": "tr-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Did you notice if the other driver had held blinkers on before changing lanes?",
+   "debe": [
+    "direccional"
+   ],
+   "no_debe": [
+    "sostenido"
+   ]
+  },
+  {
+   "id": "tr-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I hope you have a lovely rest of your day. Take care of yourself.",
+   "debe": [
+    "resto del día",
+    "Cuídese"
+   ],
+   "no_debe": [
+    "descanso",
+    "sí mismo"
+   ]
+  },
+  {
+   "id": "tr-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Some people can develop narrow airways as a result of using a breathing tube.",
+   "debe": [
+    "estrechas",
+    "tubo respiratorio"
+   ],
+   "no_debe": [
+    "tubo de respiración"
+   ]
+  },
+  {
+   "id": "tr-08",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Pretend that I am the client and the ILEP.",
+   "debe": [
+    "LEP"
+   ],
+   "no_debe": [
+    "ILEP"
+   ]
   }
  ]
 }

@@ -694,6 +694,16 @@
       if (/\b(music|radio|tv|alarm)\b[^.?!]*\bstill going\b/i.test(text)) out = out.replace(/\bsigue yendo\b/g, "sigue sonando");
       // "Can I get the address…?" → "¿Me puede dar la dirección…?" (no "¿Puedo obtener…?")
       out = out.replace(/¿Puedo obtener (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1").replace(/\bla dirección a la ubicación\b/g, "la dirección del lugar");
+      // términos de la práctica: cosigner = aval (no "cosignatario"); fishtail = colearse; disciplinary segregation =
+      // segregación disciplinaria; "a 4 wheel drive" = "de tracción en las 4 ruedas" (no "es una tracción");
+      // "the most dangerous peril" = "el riesgo más peligroso" (no "el peligro más peligroso")
+      if (/\bco-?signers?\b/i.test(text)) out = out.replace(/(?:\b(un|una|el|la|al|del)\s)?\b(?:co-?signatari[oa]|co-?firmante|cofiador)(s?)\b/gi, (m, a, pl) => (a ? ({ un: "un", una: "un", el: "el", la: "el", al: "al", del: "del" }[a.toLowerCase()] || a) + " " : "") + (pl ? "avales" : "aval"));
+      if (/\bfish-?\s?tail/i.test(text)) out = out.replace(/\b(comenzó|empezó|empieza|comienza|empezaba|comenzaba) a (?:hacer )?(?:la )?cola de (?:pescado|pez)\b/g, "$1 a colearse")
+        .replace(/\bhizo (?:una )?cola de (?:pescado|pez)\b/g, "se coleó").replace(/\bcolear(?:se)? de pez\b/g, "colearse");
+      out = out.replace(/\bsegregación disciplinar\b/g, "segregación disciplinaria").replace(/\b(es|o|vehículo|carro|auto) una tracción\b/g, "$1 de tracción").replace(/\b[Aa]valo fiador\b/g, (m) => m[0] + "val o fiador")
+        .replace(/\bel peligro más peligroso\b/g, "el riesgo más peligroso")
+        .replace(/\bhabía sostenido (?:los|las) (?:intermitentes|direccionales)\b/g, "tenía puestas las direccionales")
+        .replace(/\b(un|el) tubo de respiración\b/g, "$1 tubo respiratorio");
       // "Are there any weapons?" → "¿Hay alguna arma?" (no "¿Existe la alguna arma?"); "Is he being violent?" → "¿Está violento?"
       out = out.replace(/¿Existen? (?:la |el |las |los )?(algun[oa]s?|algún)\b/g, "¿Hay $1").replace(/¿Está siendo (violent[oa]|agresiv[oa])\b/g, "¿Está $1")
         .replace(/¿Cómo es que es (violent[oa]|agresiv[oa])\?/g, "¿Qué está haciendo? ¿Cómo está $1?")
@@ -1365,6 +1375,8 @@
   const cap1 = (w) => w.split(/\s+/).map((x) => x.charAt(0).toUpperCase() + x.slice(1).toLowerCase()).join(" ");
   function commonFixes(text) {
     return text
+      // "Aval og Feador", "Aval, ofiador" = "aval o fiador" (cosigner)
+      .replace(/\b(aval),?\s*(?:og?\s*|o\s+)?(?:fiador|feador|ofiador|ofeador|og\s*feador)\b/gi, "$1 o fiador")
       .replace(/(?<![\d.,$])(\d{3})\.?\s+(\d{3})[\s.-]+(\d{2})[.\s]?(\d{2})(?![\d.,]*\d)/g, "$1-$2-$3$4")
       .replace(EMAIL_SP, (m, user, dom, tld) => user.replace(/\s+/g, "").toLowerCase() + "@" + dom.toLowerCase() + "." + tld.toLowerCase())
       .replace(STATE_ZIP, (m, city, st, a, b) => (/^(en|in|de|of|to|a|the|el|la)$/i.test(city) ? `${city} ${cap1(st)} ${a}${b}` : `${cap1(city)}, ${cap1(st)} ${a}${b}`));
@@ -1461,6 +1473,12 @@
     text = text.replace(/\b(call\s?back|phone|telephone|contact|cell)\s+nine\b(?=[\s,.:-]*\d)/gi, "$1 number")
       .replace(/\b(house|home),?\s+(a\s+)?department\b(?=,?\s+(?:or\s+)?(?:a\s+)?(?:business|condo|townhouse|trailer|mobile home))/gi, "$1, $2apartment")
       .replace(/(^|[.!?]\s+)(?:hungover|hang over|hangover),/gi, "$1Hang on,");
+    // práctica de terminología (sesión del usuario): "Co-siigner" = co-signer; "the ILEP" = LEP; "had held blinkers on" =
+    // "had their blinkers on"; "birthmarks… Art harmless" = "are harmless"; "today's goals are noticed crazy as" = "calls are not as crazy as"
+    text = text.replace(/\bco-?si+gn(er|ers)\b/gi, (m, e) => (m[0] === "C" ? "C" : "c") + "o-sign" + e).replace(/\bILEP\b/g, "LEP")
+      .replace(/\bhad\s+held\s+(?:his\s+|her\s+|their\s+|the\s+)?blinkers?\s+on\b/gi, "had their blinker on")
+      .replace(/(^|[.!?]\s+)Art\s+(harmless|safe|normal|common|benign)\b/g, "$1Are $2")
+      .replace(/\b(today's|todays)\s+(?:goals|calls)\s+are\s+(?:noticed|not\s+as|noticed\s+as)\s+crazy\s+as\b/gi, "$1 calls are not as crazy as");
     // "I'm going to play some on a quick hold" = "place you on a quick hold"
     text = text.replace(/\b(play|plays|plate|place)\s+(?:some|someone|you|them|him|her)\s+on\s+(a\s+)?(quick|brief|short)?\s*hold\b/gi, (m, v, a, q) => `place you on ${a || "a "}${q ? q + " " : ""}hold`);
     // deletreo: "M. for Mike" → "M for Mike"; "Arfer Romeo" = "R for Romeo" (llamada del usuario, 0.3.19)
@@ -2044,7 +2062,13 @@
   /** Termina la llamada y BORRA todo lo relacionado con ella. */
   function stop(skipConfirm) {
     if (state === "idle" && !session) return;
-    if (!skipConfirm && $("notes").value.trim() && !confirm("Ending the call will erase the transcript and your notes. End the call?")) return;
+    // antes de borrar: aviso con la opción de copiar la conversación (solo al portapapeles; nada se guarda)
+    if (!skipConfirm && ($("notes").value.trim() || $("transcript").querySelector(".trow"))) {
+      const d = $("dlgEnd");
+      if (!d.open) d.showModal();
+      $("btnEndYes").focus();
+      return;
+    }
     stopRecognition();
     window.Native.invoke("end").catch(() => {});   // el núcleo borra audio y texto y libera la GPU
     clearInterval(tick); tick = null;
@@ -2056,6 +2080,18 @@
     offerLearned(learned);
   }
 
+  /** La conversación como texto (hora, idioma, original y traducción, y las notas) para copiarla al portapapeles.
+   *  Solo se copia cuando el usuario lo pide; la app nunca la guarda. */
+  function transcriptText() {
+    const rows = [...$("transcript").querySelectorAll(".trow")].map((r) => {
+      const o = r.querySelector(".cell.orig"), x = r.querySelector(".cell.xl");
+      const ot = o ? o.textContent.trim() : "", xt = x ? x.textContent.replace(/\s*…$/, "").trim() : "";
+      if (!ot) return "";
+      return `${r._time || ""} ${(r._lang || "").toUpperCase()}\n${ot}${xt ? "\n" + xt : ""}`.trim();
+    }).filter(Boolean);
+    const notes = $("notes").value.trim();
+    return rows.join("\n\n") + (notes ? `${rows.length ? "\n\n" : ""}Notes:\n${notes}` : "");
+  }
   function wipe() {
     $("ctxStrip").innerHTML = ""; $("prio").hidden = true;
     pinned = true; unseenRows = 0; updateJump();
@@ -2129,6 +2165,10 @@
     $("btnStart").onclick = start;
     $("btnPause").onclick = pause;
     $("btnStop").onclick = () => stop(false);
+    $("btnEndNo").onclick = () => $("dlgEnd").close();
+    $("btnEndCopy").onclick = () => copy(transcriptText());
+    $("btnEndYes").onclick = () => { $("dlgEnd").close(); stop(true); };
+    $("btnCopyTr").onclick = () => { const t = transcriptText(); if (t) copy(t); else toast("Nothing to copy yet"); };
     $("btnSwap").onclick = swapLang;
     $("selLang").onchange = (e) => { cfg.lang = e.target.value; applyLang(); };
     $("cfgPrecise").checked = cfg.precise;
@@ -2508,5 +2548,5 @@
     })();
   }
 
-  window.__inturp = { leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, capNames, nameWords, splitSentences, fixPronouns, fixHours, fixOrdinals, wipe: () => { stop(true); wipe(); } };
+  window.__inturp = { transcriptText, leadDomain, prefCandidates, applyTopic, quickStats: () => (session && session.quick ? [...session.quick.values()].map((q) => ({ heard: q.heard, correct: q.correct, dom: q.dom, n: q.n })) : null), analyze, suggestionsFor, parseGlossary, translate, translateRaw, darSolo, handleFinalRaw: (t, l, c) => { if (!session) session = freshSession(); handleFinal(t, l, null, c); }, handleFinal: (t) => { if (!session) session = freshSession(); handleFinal(t); }, handleFinalOpts: (t, l, o) => { if (!session) session = freshSession(); handleFinal(t, l, null, 0.95, o || {}); }, dropOverlap, collapseRepeatNum, capNames, nameWords, splitSentences, fixPronouns, fixHours, fixOrdinals, wipe: () => { stop(true); wipe(); } };
 })();
