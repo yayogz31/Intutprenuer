@@ -1843,5 +1843,45 @@
   "ok": true,
   "traduccion": "Intérprete, ¿cuál es su número de intérprete?",
   "fallas": []
+ },
+ "tr-01": {
+  "ok": true,
+  "traduccion": "Debido a su historial crediticio, necesitaremos un aval.",
+  "fallas": []
+ },
+ "tr-02": {
+  "ok": true,
+  "traduccion": "El momento más aterrador fue cuando el camión comenzó a colearse.",
+  "fallas": []
+ },
+ "tr-03": {
+  "ok": true,
+  "traduccion": "Está en segregación disciplinaria debido a su comportamiento.",
+  "fallas": []
+ },
+ "tr-04": {
+  "ok": true,
+  "traduccion": "¿Es su vehículo de tracción a las 4 ruedas o de tracción a las 2 ruedas?",
+  "fallas": []
+ },
+ "tr-05": {
+  "ok": true,
+  "traduccion": "¿Se dio cuenta si el otro conductor tenía puesta la direccional antes de cambiar de carril?",
+  "fallas": []
+ },
+ "tr-06": {
+  "ok": true,
+  "traduccion": "Espero que tenga un buen resto del día. Cuídese.",
+  "fallas": []
+ },
+ "tr-07": {
+  "ok": true,
+  "traduccion": "Algunas personas pueden desarrollar vías respiratorias estrechas como resultado del uso de un tubo respiratorio.",
+  "fallas": []
+ },
+ "tr-08": {
+  "ok": true,
+  "traduccion": "Finja que soy el cliente y el LEP.",
+  "fallas": []
  }
 }
