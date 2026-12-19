@@ -84,6 +84,14 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   });
   check("Teléfono dictado sin decir \"phone\" → Phone", pe[0] === "Phone:(555) 201-3344", pe[0]);
   check("Correo dictado sin decir \"email\" → Email", pe[1] === "Email:lupitagmz4417@gmail.com", pe[1]);
+  // placas con letras (0.3.22): "su placa, es K.M. 3815 RT" → KM3815RT (antes solo "3815")
+  const pl = await page.evaluate(() => {
+    const ex = (t) => { const n = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); return (window.KeyInfo.extract(t, n, { now: Date.now() }).items || []).map((i) => i.label + ":" + i.value).join("|"); };
+    return [ex("Ya veo su placa, es K.M. 3815 RT."), ex("La placa es K M 3815 R T y el carro es azul"), ex("License plate 6TRW482.")];
+  });
+  check("Placa con letras con punto → KM3815RT", pl[0] === "Plate:KM3815RT", pl[0]);
+  check("Placa deletreada letra por letra → KM3815RT", pl[1] === "Plate:KM3815RT", pl[1]);
+  check("Placa pegada → 6TRW482", pl[2] === "Plate:6TRW482", pl[2]);
   await page.evaluate(() => window.__inturp.wipe());
   await say("La dirección es 4417 Maple Road.", "es", { group: 1 });
   await sleep(2700);

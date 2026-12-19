@@ -5636,6 +5636,226 @@
    "no_debe": [
     "ILEP"
    ]
+  },
+  {
+   "id": "pq-04",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Es un Toyota Rav for gris.",
+   "debe": [
+    "RAV4"
+   ],
+   "no_debe": [
+    "Rav for"
+   ]
+  },
+  {
+   "id": "pq-05",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Siempre pago mi parqueo aquí.",
+   "debe": [
+    "pay for my parking"
+   ],
+   "no_debe": [
+    "parking lot"
+   ]
+  },
+  {
+   "id": "pq-06",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Estaban teniendo relaciones íntimas en el carro.",
+   "debe": [
+    "being intimate"
+   ],
+   "no_debe": [
+    "relationships"
+   ]
+  },
+  {
+   "id": "pq-07",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    "El carro está en el estacionamiento."
+   ],
+   "texto": "Ya veo su placa, es K.M. 3815 RT.",
+   "debe": [
+    "license plate"
+   ],
+   "no_debe": [
+    "badge"
+   ],
+   "datos": [
+    "3815"
+   ]
+  },
+  {
+   "id": "pq-08",
+   "tema": "general",
+   "lang": "en",
+   "texto": "This car has been sent out for dispatch.",
+   "debe": [
+    "llamada",
+    "despacho"
+   ],
+   "no_debe": [
+    "coche",
+    "para su envío"
+   ]
+  },
+  {
+   "id": "pq-09",
+   "tema": "general",
+   "lang": "en",
+   "texto": "If anything changes, give us a call back.",
+   "debe": [
+    "vuelva a llamarnos"
+   ],
+   "no_debe": [
+    "devuélvenos"
+   ]
+  },
+  {
+   "id": "pq-10",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I know that'll be all.",
+   "debe": [
+    "No,"
+   ],
+   "no_debe": [
+    "Sé que"
+   ]
+  },
+  {
+   "id": "pq-11",
+   "tema": "general",
+   "lang": "es",
+   "texto": "El policía me enseñó su placa.",
+   "debe": [
+    "badge"
+   ],
+   "no_debe": [
+    "license plate"
+   ]
+  },
+  {
+   "id": "pq-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Statement disclosure on this call.",
+   "debe": [
+    "aviso de intérprete"
+   ],
+   "no_debe": [
+    "Estado de cuenta",
+    "divulgación"
+   ]
+  },
+  {
+   "id": "pq-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Is this an apartment, private home or business?",
+   "debe": [
+    "un apartamento",
+    "casa particular",
+    "negocio"
+   ],
+   "no_debe": [
+    "casa privada",
+    "este un"
+   ]
+  },
+  {
+   "id": "pq-03",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Es una Toyota Rackford color azul.",
+   "debe": [
+    "RAV4",
+    "blue"
+   ],
+   "no_debe": [
+    "Rackford",
+    "colour",
+    "blue color"
+   ]
+  },
+  {
+   "id": "pq-12",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Was that apartment one, interpreter?",
+   "debe": [
+    "apartamento 1"
+   ],
+   "datos": [
+    "1"
+   ]
+  },
+  {
+   "id": "pq-13",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Intervary, could you repeat the name again?",
+   "debe": [
+    "Intérprete"
+   ],
+   "no_debe": [
+    "Intervary"
+   ]
+  },
+  {
+   "id": "pq-14",
+   "tema": "general",
+   "lang": "en",
+   "texto": "R. O. I.",
+   "debe": [
+    "R. O. I."
+   ],
+   "no_debe": [
+    "Yo"
+   ]
+  },
+  {
+   "id": "pq-15",
+   "tema": "general",
+   "lang": "en",
+   "texto": "They are outside of 412 Larkin.",
+   "debe": [
+    "Están"
+   ],
+   "no_debe": [
+    "Se encuentra fuera"
+   ],
+   "datos": [
+    "412"
+   ]
+  },
+  {
+   "id": "pq-16",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ya está aquí la policía.",
+   "debe": [
+    "police"
+   ],
+   "no_debe": [
+    "cop"
+   ]
+  },
+  {
+   "id": "pq-17",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, did anybody have weapons?",
+   "debe": [
+    "De acuerdo",
+    "armas"
+   ]
   }
  ]
 }

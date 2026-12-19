@@ -653,6 +653,23 @@
       if (/\besposas?\b/i.test(text)) out = out.replace(/\b(?:the |a |his |her )?wi(?:fe|ves)\b/gi, "handcuffs");
       out = out.replace(/\bhandcuffs (?:in|with|on) (?:a |the )?restraints\b/gi, "handcuffs and restraints").replace(/\b(with|in) a restraints\b/gi, "$1 restraints").replace(/\bgotta stick handcuffs\b/gi, "gotta put handcuffs");
     }
+    // llamada del 911 (0.3.22): "teniendo relaciones íntimas" = "being intimate" (no "having intimate relationships");
+    // "pago mi parqueo" = "pay for my parking" (no "pay my parking lot"); "color rojo" = "red" (no "red colour")
+    if (from === "es") {
+      out = out.replace(/\b(were|was|are|is|been|be)\s+having\s+intimate\s+relat(?:ionship|ion)s\b/gi, "$1 being intimate").replace(/\bhaving intimate relat(?:ionship|ion)s\b/gi, "being intimate")
+        .replace(/\bpay(s|ing)?\s+(?:for\s+)?(my|the|his|her|your|our|their)\s+parking(?:\s+lot)?\b/gi, (m, e, d) => `pay${e || ""} for ${d} parking`)
+        .replace(/\bcolour(s?)\b/g, "color$1").replace(/\bColour(s?)\b/g, "Color$1")
+        .replace(/\b(red|blue|white|black|gr[ae]y|silver|green|yellow|orange|brown|purple|gold|beige)\s+colou?r(?!s)\b/gi, "$1")
+        .replace(/\b(red|blue|white|black|gr[ae]y|silver|green|yellow|orange|brown|purple|gold|beige)\s+in\s+colou?r\b/gi, "$1");
+      // "policía" en una llamada profesional = officer / police (no "cop", que suena informal)
+      if (/\bpolic[ií]as?\b/i.test(text)) out = out.replace(/\bcops\b/g, "officers").replace(/\bcop\b/g, "officer").replace(/\bCops\b/g, "Officers").replace(/\bCop\b/g, "Officer");
+      // "placa" en una llamada de un carro = license plate (no "badge")
+      if (/\bplacas?\b/i.test(text) && /\bbadges?\b/i.test(out) && !/\b(polic[ií]a|oficial|agente|sheriff|guardia)\b/i.test(text)
+        && (/\b(carro|coche|auto|vehículo|vehiculo|troca|camioneta|toyota|honda|ford|nissan|chevy|dodge|[A-Z]{1,3}\.?\s?\d{3,})\b/i.test(text) || /\d/.test(text)
+          || (session && session.recent.some((a) => /\b(vehicle|car|truck|toyota|honda|ford|nissan|plate|carro|coche|troca|vehiculo|placas?)\b/.test(a.n || ""))))) {
+        out = out.replace(/\bbadges\b/g, "license plates").replace(/\bbadge\b/g, "license plate").replace(/\bBadge\b/g, "License plate");
+      }
+    }
     // nombres con significado: "Juan Bautista" no es "John the Baptist"
     if (from === "es" && /\bJuan Bautista\b/.test(text)) out = out.replace(/\bJohn the Baptist\b/g, "Juan Bautista");
     // "cita" en una llamada de intérprete casi siempre es "appointment" (no "date"), salvo que se hable de pareja
@@ -692,6 +709,13 @@
       if (/\bgo(?:ing)? ahead and\b/i.test(text)) out = out.replace(/\b([Vv]oy|[Vv]amos) a seguir adelante y (\p{L}+r(?:le|les|lo|la|los|las)?)\b/gu, "$1 a $2")
         .replace(/\b([Vv]oy|[Vv]amos) a seguir adelante y les haré saber\b/g, (m, v) => (v[0] === "V" ? "Les" : "les") + " voy a avisar")
         .replace(/\b([Vv]oy) a seguir adelante y (?:agrego|añado|agregué|añadí|he añadido|he agregado)(?![\p{L}])/gu, "Ya agregué").replace(/\b[Ss]eguiré adelante y /g, "");
+      // letras deletreadas sueltas: "T. E. I." no es "T. E. Yo."; una fila que solo son letras se deja igual
+      if (/^\s*(?:(?:Oh|Uh|Okay|So),?\s+)?(?:[A-Z](?:[.,-]\s*|\s+|$)){1,}\s*$/.test(text)) return text.trim();
+      out = out.replace(/((?:\b[A-Z][.,-]\s*){1,})\bYo\b(?=[.,-]|\s+[A-Z]\b|$)/g, "$1I");
+      // "Okay, did anybody…?" → no se pierde el "Okay" ("De acuerdo. ¿Alguien…?")
+      if (/^\s*(?:Okay|OK|Ok|All right|Alright)[,.]\s+\S/.test(text) && !/^\s*(?:De acuerdo|Está bien|Bien|Muy bien|Ok|Okay|Vale|Bueno)\b/i.test(out)) out = "De acuerdo. " + out.trim();
+      // "They are outside of 639 Crofton" → "Están afuera de…" (no "Se encuentra fuera de")
+      if (/^\s*(?:They are|They're)\b/i.test(text)) out = out.replace(/^(\s*)Se encuentra\s+(?:fuera|afuera)\s+de\b/, "$1Están afuera de").replace(/^(\s*)Se encuentra\b/, "$1Se encuentran");
       // "the music is still going" → "sigue sonando" (no "sigue yendo")
       if (/\b(music|radio|tv|alarm)\b[^.?!]*\bstill going\b/i.test(text)) out = out.replace(/\bsigue yendo\b/g, "sigue sonando");
       // "Can I get the address…?" → "¿Me puede dar la dirección…?" (no "¿Puedo obtener…?")
@@ -709,7 +733,13 @@
       // "Are there any weapons?" → "¿Hay alguna arma?" (no "¿Existe la alguna arma?"); "Is he being violent?" → "¿Está violento?"
       out = out.replace(/¿Existen? (?:la |el |las |los )?(algun[oa]s?|algún)\b/g, "¿Hay $1").replace(/¿Está siendo (violent[oa]|agresiv[oa])\b/g, "¿Está $1")
         .replace(/¿Cómo es que es (violent[oa]|agresiv[oa])\?/g, "¿Qué está haciendo? ¿Cómo está $1?")
-        .replace(/\b(una?|la|el) casa privada\b/g, "$1 casa particular").replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");
+        .replace(/\b(una?|la|el) casa privada\b/g, "$1 casa particular").replace(/\bcasa privada\b/g, "casa particular")
+        // "Is this an apartment, private home or business?" → "¿Es un apartamento, una casa particular o un negocio?"
+        .replace(/\bun apartamento, (?:una )?casa (?:privada|particular),? o (?:un )?negocio\b/g, "un apartamento, una casa particular o un negocio")
+        .replace(/¿Es (?:este|esto|esta) (un apartamento|una casa)\b/g, "¿Es $1")
+        // "give us a call back" = "vuelva a llamarnos" (no "devuélvenos una llamada")
+        .replace(/\b([Dd])evuélve(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c)
+        .replace(/\b([Dd])evuélva(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c).replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");
       // "Can I get his name?" → "¿Me puede dar su nombre?" (no "¿Puedo conseguir…?")
       out = out.replace(/¿Puedo conseguir(?:le)? (su|el|la|los|las|un|una|sus)\b/g, "¿Me puede dar $1")
         // "if the vehicle was stolen" → "fue robado" (no "era robado"); "we would not be able to" → "no podríamos"
@@ -1379,6 +1409,8 @@
     return text
       // "Aval og Feador", "Aval, ofiador" = "aval o fiador" (cosigner)
       .replace(/\b(aval),?\s*(?:og?\s*|o\s+)?(?:fiador|feador|ofiador|ofeador|og\s*feador)\b/gi, "$1 o fiador")
+      // "Toyota Rackford / Rav for / Rav 4" = RAV4 (llamada del usuario, 0.3.22)
+      .replace(/\b(Toyota)\s+(?:Rackford|Rack\s?ford|Rav\s?for|Rav[\s-]?4|Rab\s?for|Rav\s?four|Raff\s?for)\b/gi, (m, t) => cap1(t.toLowerCase()) + " RAV4")
       .replace(/(?<![\d.,$])(\d{3})\.?\s+(\d{3})[\s.-]+(\d{2})[.\s]?(\d{2})(?![\d.,]*\d)/g, "$1-$2-$3$4")
       .replace(EMAIL_SP, (m, user, dom, tld) => user.replace(/\s+/g, "").toLowerCase() + "@" + dom.toLowerCase() + "." + tld.toLowerCase())
       .replace(STATE_ZIP, (m, city, st, a, b) => (/^(en|in|de|of|to|a|the|el|la)$/i.test(city) ? `${city} ${cap1(st)} ${a}${b}` : `${cap1(city)}, ${cap1(st)} ${a}${b}`));
@@ -1481,6 +1513,16 @@
       .replace(/\bhad\s+held\s+(?:his\s+|her\s+|their\s+|the\s+)?blinkers?\s+on\b/gi, "had their blinker on")
       .replace(/(^|[.!?]\s+)Art\s+(harmless|safe|normal|common|benign)\b/g, "$1Are $2")
       .replace(/\b(today's|todays)\s+(?:goals|calls)\s+are\s+(?:noticed|not\s+as|noticed\s+as)\s+crazy\s+as\b/gi, "$1 calls are not as crazy as");
+    // llamada del 911 (0.3.22): "Statement disclosure on this call" = "State your disclosure…"; "I know that'll be all" (respuesta) =
+    // "No, that'll be all"; "this car has been sent out for dispatch" = "this call…"; "Do 26." (número de departamento) = "226"
+    text = text.replace(/(^|[.!?]\s+)Statement (?:of )?(?:your )?disclosure\b/g, "$1State your disclosure")
+      .replace(/^(\s*)I know,? (that'?ll|that will|that's|that is|it'?ll|it will) be (all|it)\b/i, (m, sp, v) => `${sp}No, ${v.toLowerCase()} be all`)
+      .replace(/\b(this|the|your)\s+car\s+(has been|was|is being|is|will be|'s been)\s+(sent out|sent|forwarded|transferred|put out)\s+(for|to)\s+dispatch\b/gi, (m, d, v, s2, p2) => `${d} call ${v} ${s2} ${p2} dispatch`)
+      .replace(/^\s*Do (\d{2})([.?]?)\s*$/, "2$1$2")
+      // "apartment one" → "apartment 1": el traductor se comía el número ("¿Era ese apartamento?")
+      .replace(/\b(apartment|apt\.?|unit|room|suite|building|lot|space|trailer)\s+(one|two|three|four|five|six|seven|eight|nine|ten)\b/gi, (m, w, n) => `${w} ${["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].indexOf(n.toLowerCase()) + 1}`)
+      // "Intervary / Interpeter / Inner preter" = Interpreter (cuando el operador le habla al intérprete)
+      .replace(/\b(?:Intervary|Interpeter|Interpritter|Inner\s?preter|Interpreting)(?=,)/g, "Interpreter");
     // "I'm going to play some on a quick hold" = "place you on a quick hold"
     text = text.replace(/\b(play|plays|plate|place)\s+(?:some|someone|you|them|him|her)\s+on\s+(a\s+)?(quick|brief|short)?\s*hold\b/gi, (m, v, a, q) => `place you on ${a || "a "}${q ? q + " " : ""}hold`);
     // deletreo: "M. for Mike" → "M for Mike"; "Arfer Romeo" = "R for Romeo" (llamada del usuario, 0.3.19)

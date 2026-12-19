@@ -447,6 +447,36 @@
         add({ type: m.f.type, label: m.f.label, value: id, raw: n.slice(spId.a, spId.b), a: spId.a, b: spId.b, check: false, read: `${m.f.read}: ${spaced(id)}`, readEs: `${m.f.readEs}: ${spaced(id)}`, replaceKey: m.f.type });
         expect = null; continue;
       }
+      // placa con letras sueltas o con punto ("su placa, es J.E. 4972 DC" → JE4972DC): nunca se pierden las letras
+      if (m.f.type === "plate") {
+        const pm = tail.match(/^[\s,:]*(?:(?:is|es|it's|its|number|numero|la|el|de|the)[\s,:]+)*((?:(?:[a-z]\.|[a-z0-9]{1,8})(?:[\s.-]+|(?=[,;!?]|$)))+)/);
+        if (pm) {
+          const toks = pm[1].trim().split(/[\s-]+/).map((t) => t.replace(/\./g, "")).filter(Boolean);
+          const STOP = /^(y|o|a|and|or|en|de|el|la|es|is|in|on|at|un|una|the|its|it|that|que|lo|se|si|no)$/;
+          // una letra suelta ("a", "y", "o") es parte de la placa solo si le sigue otra letra suelta o un número
+          const part = (t) => t && (/^\d+$/.test(t) || /^[a-z]$/.test(t));
+          const keep = [];
+          for (let k = 0; k < toks.length; k++) {
+            const t = toks[k];
+            if (/^[a-z]{4,}$/.test(t) || (STOP.test(t) && !(t.length === 1 && part(toks[k + 1])))) break;
+            keep.push(t);
+          }
+          const id = keep.join("").toUpperCase();
+          if (/\d/.test(id) && /[A-Z]/.test(id) && id.length >= 5 && id.length <= 8) {
+            const a = m.b + tail.indexOf(pm[1]);
+            // el texto de la placa hasta el último pedazo usado
+            let e = a, rest = keep.slice();
+            const seg = n.slice(a, a + pm[1].length);
+            for (const t of rest) { const i = seg.indexOf(t[0], e - a); if (i < 0) break; let j = i, c = 0; while (j < seg.length && c < t.length) { if (/[a-z0-9]/.test(seg[j])) c++; j++; } e = a + j; }
+            if (seg[e - a] === ".") e++;
+            for (let x = items.length - 1; x >= 0; x--) if (items[x].a >= a && items[x].b <= e) { const it = items.splice(x, 1)[0]; const si = spans.findIndex((p) => p.a === it.a && p.b === it.b); if (si >= 0) spans.splice(si, 1); }
+            if (!items.some((it) => it.replaceKey === "plate")) {
+              add({ type: "plate", label: m.f.label, value: id, raw: n.slice(a, e), a, b: e, check: false, read: `${m.f.read}: ${spaced(id)}`, readEs: `${m.f.readEs}: ${spaced(id)}`, replaceKey: "plate" });
+              expect = null; continue;
+            }
+          }
+        }
+      }
       const mm = tail.match(/^\s*(?:is|es|number|numero|:)?\s*((?:[a-z]{1,4}[\s-]?)?\d(?:[\d-]|\s(?=\d))*\d(?:[a-z]{1,3}\b)?)/);
       if (mm && !items.some((it) => it.replaceKey === m.f.type)) {
         const id = mm[1].replace(/[\s-]/g, "").toUpperCase();
@@ -484,6 +514,8 @@
     // letras deletreadas → nombre (si se esperaba) o identificador
     for (const sp of spells) {
       if (sp.used) continue;
+      // letras que ya forman parte de una placa ("J E 4972 D C") no se repiten como deletreo aparte
+      if (items.some((it) => it.type === "plate" && it.a <= sp.a && sp.a < it.b)) continue;
       const t = expect && expect.type === "name" ? "name" : (expect && BY_TYPE[expect.type] && BY_TYPE[expect.type].id ? expect.type : "spelled");
       add({ type: t, label: t === "spelled" ? "Spelled" : BY_TYPE[t].label, value: t === "name" ? cap(sp.word) : sp.word.toUpperCase(), raw: n.slice(sp.a, sp.b), a: sp.a, b: sp.b, check: false, read: sp.word.toUpperCase().split("").join("-"), note: "Spelled out" });
     }

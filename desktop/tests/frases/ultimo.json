@@ -901,7 +901,7 @@
  },
  "cl10-03": {
   "ok": true,
-  "traduccion": "Está bien, ¿me puede dar su fecha de nacimiento, Carmen?",
+  "traduccion": "De acuerdo. Está bien, ¿me puede dar su fecha de nacimiento, Carmen?",
   "fallas": []
  },
  "cl10-04": {
@@ -1882,6 +1882,91 @@
  "tr-08": {
   "ok": true,
   "traduccion": "Finja que soy el cliente y el LEP.",
+  "fallas": []
+ },
+ "pq-04": {
+  "ok": true,
+  "traduccion": "It's a gray Toyota RAV4.",
+  "fallas": []
+ },
+ "pq-05": {
+  "ok": true,
+  "traduccion": "I always pay for my parking here.",
+  "fallas": []
+ },
+ "pq-06": {
+  "ok": true,
+  "traduccion": "They were being intimate in the car.",
+  "fallas": []
+ },
+ "pq-07": {
+  "ok": true,
+  "traduccion": "I see your license plate, it's K.M. 3815 RT.",
+  "fallas": []
+ },
+ "pq-08": {
+  "ok": true,
+  "traduccion": "Esta llamada ha sido enviada a despacho.",
+  "fallas": []
+ },
+ "pq-09": {
+  "ok": true,
+  "traduccion": "Si algo cambia, vuelva a llamarnos.",
+  "fallas": []
+ },
+ "pq-10": {
+  "ok": true,
+  "traduccion": "No, eso será todo.",
+  "fallas": []
+ },
+ "pq-11": {
+  "ok": true,
+  "traduccion": "The officer showed me his badge.",
+  "fallas": []
+ },
+ "pq-01": {
+  "ok": true,
+  "traduccion": "Diga su aviso de intérprete en esta llamada.",
+  "fallas": []
+ },
+ "pq-02": {
+  "ok": true,
+  "traduccion": "¿Es un apartamento, una casa particular o un negocio?",
+  "fallas": []
+ },
+ "pq-03": {
+  "ok": true,
+  "traduccion": "It's a blue Toyota RAV4.",
+  "fallas": []
+ },
+ "pq-12": {
+  "ok": true,
+  "traduccion": "¿Era ese apartamento 1, intérprete?",
+  "fallas": []
+ },
+ "pq-13": {
+  "ok": true,
+  "traduccion": "Intérprete, ¿podría repetir el nombre?",
+  "fallas": []
+ },
+ "pq-14": {
+  "ok": true,
+  "traduccion": "R. O. I.",
+  "fallas": []
+ },
+ "pq-15": {
+  "ok": true,
+  "traduccion": "Están fuera de 412 Larkin.",
+  "fallas": []
+ },
+ "pq-16": {
+  "ok": true,
+  "traduccion": "The police are here.",
+  "fallas": []
+ },
+ "pq-17": {
+  "ok": true,
+  "traduccion": "De acuerdo. ¿Alguien tenía armas?",
   "fallas": []
  }
 }

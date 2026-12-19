@@ -76,6 +76,31 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.22 (llamada del 911 del estacionamiento)
+
+- **Placas completas en Key info:** "su placa, es J.E. 4972 DC" ahora se guarda como **JE4972DC** (antes solo
+  quedaba "4972" y se perdían las letras). También "A B C 1234" o "7XYZ123".
+- **"placa" en una llamada de un carro → *license plate*** (antes "badge"). Si se habla de un policía, sigue
+  siendo *badge*.
+- **Toyota "Rackford" / "Rav for" → *Toyota RAV4*.**
+- "color rojo" → *red* (antes "red colour"); "pago mi parqueo" → *pay for my parking*;
+  "teniendo relaciones íntimas" → *being intimate*.
+- "Statement disclosure on this call" → *State your disclosure…* → *Diga su aviso de intérprete*.
+- "Is this an apartment, private home or business?" → *¿Es un apartamento, una casa particular o un negocio?*
+- "this car has been sent out for dispatch" → *this call…* → *Esta llamada ha sido enviada a despacho*.
+- "give us a call back" → *vuelva a llamarnos* (antes "devuélvenos una llamada").
+- "I know that'll be all" (respuesta) → *No, that'll be all*; "Do 26." → *226*.
+- De la llamada del asalto (Crofton):
+  - "Was that apartment one?" → *apartment 1* → *¿Era ese apartamento 1?* (antes se perdía el "uno").
+  - "Intervary," → *Interpreter,* → *Intérprete*.
+  - Letras deletreadas sueltas ("T. E. I.") se quedan igual (antes "T. E. Yo.").
+  - "They are outside of…" → *Están afuera de…* (antes "Se encuentra fuera de").
+  - "policía" → *officer / police* (antes "cop", informal).
+  - "Okay, did anybody…?" ya no pierde el "Okay" → *De acuerdo. ¿Alguien…?*
+- **¿Dónde está el alfabeto fonético?** Panel **Cards** → categoría **Clarification** → tarjeta
+  **"Phonetic alphabet (spelling)"**. También aparece sola como sugerencia cuando alguien dice "as in",
+  "spell" o "deletree".
+
 ## Novedades de 0.3.21 (copiar la conversación y tu práctica de terminología)
 
 - **Botón "Copy transcript"** (arriba de la conversación, junto a A− A+): copia toda la llamada —hora, idioma,
