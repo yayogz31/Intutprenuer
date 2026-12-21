@@ -737,6 +737,16 @@
         // "Is this an apartment, private home or business?" → "¿Es un apartamento, una casa particular o un negocio?"
         .replace(/\bun apartamento, (?:una )?casa (?:privada|particular),? o (?:un )?negocio\b/g, "un apartamento, una casa particular o un negocio")
         .replace(/¿Es (?:este|esto|esta) (un apartamento|una casa)\b/g, "¿Es $1")
+        // "Could I get your personal code?" → "¿Me podría dar su código…?" (no "¿Podría obtener su…?")
+        .replace(/¿Podría obtener (su|el|la|los|las|un|una|sus)\b/g, "¿Me podría dar $1")
+        // "any thoughts about suicide" → "pensamientos suicidas" (no "alguna idea sobre el suicidio")
+        .replace(/\b(?:alguna idea|algún pensamiento|ideas?|pensamientos?) (?:sobre|de|acerca del?) (?:el )?suicidio\b/g, "pensamientos suicidas")
+        // "first district court" → "la corte del Primer Distrito" (no "la primera corte de distrito")
+        .replace(/\b(la|a la) primera corte (?:de|del) distrito\b/g, (m, a) => `${a} corte del Primer Distrito`).replace(/\bal primer distrito\b/g, "al Primer Distrito")
+        // "he'll be okay to stay the night until he's transported…" → "pasar la noche hasta que lo trasladen"
+        .replace(/\b(quedarse|permanecer) (?:en )?la noche\b/g, "pasar la noche").replace(/^(\s*)(?:Permanecerá|Permanezca|Quédese) (?:en )?la noche\b/, "$1Pasará la noche")
+        .replace(/^(\s*)(?:Quédese|Permanezca|Se quedará|Permanecerá) hasta\b/, (m, sp) => (/\bstay the night\b/i.test(text) ? `${sp}Pasará la noche hasta` : m))
+        .replace(/\bhasta que (?:sea|él sea|esté) (?:transportado|trasladado)\b/g, "hasta que lo trasladen").replace(/\bhasta que (?:sea|ella sea) (?:transportada|trasladada)\b/g, "hasta que la trasladen")
         // "give us a call back" = "vuelva a llamarnos" (no "devuélvenos una llamada")
         .replace(/\b([Dd])evuélve(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c)
         .replace(/\b([Dd])evuélva(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c).replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");
@@ -1066,6 +1076,14 @@
     let es = 0, en = 0;
     for (const w of strip(t).replace(/[^\p{L}\s']/gu, " ").split(/\s+/)) { if (ES_W.has(w)) es++; if (EN_W.has(w)) en++; }
     return en === 0 && (es >= 3 || (es >= 2 && /[ñáéíóú¿¡]/i.test(t)));
+  }
+  // lo contrario: una frase marcada español que es claramente inglés ("No, not any.") va a la columna EN
+  const EN_X = new Set("any none nothing never okay sure yeah all right sir don't didn't i'm it's that's".split(" "));
+  function clearlyEnglish(t) {
+    if (/[ñáéíóú¿¡]/i.test(t)) return false;
+    let es = 0, en = 0;
+    for (const w of strip(t).replace(/[^\p{L}\s']/gu, " ").split(/\s+/)) { if (!w || w === "no" || w === "a") continue; if (ES_W.has(w)) es++; if (EN_W.has(w) || EN_X.has(w)) en++; }
+    return es === 0 && en >= 2;
   }
   function detectTextLang(t) {
     let es = 0, en = 0;
@@ -1519,6 +1537,8 @@
       .replace(/^(\s*)I know,? (that'?ll|that will|that's|that is|it'?ll|it will) be (all|it)\b/i, (m, sp, v) => `${sp}No, ${v.toLowerCase()} be all`)
       .replace(/\b(this|the|your)\s+car\s+(has been|was|is being|is|will be|'s been)\s+(sent out|sent|forwarded|transferred|put out)\s+(for|to)\s+dispatch\b/gi, (m, d, v, s2, p2) => `${d} call ${v} ${s2} ${p2} dispatch`)
       .replace(/^\s*Do (\d{2})([.?]?)\s*$/, "2$1$2")
+      // "he'll be okay to save the night" = "stay the night"; "transported to It's the first district" = "to the first district"
+      .replace(/\b(okay|ok|fine|able|going) to save the night\b/gi, "$1 to stay the night").replace(/\bto It's the (first|second|third|\w+ district)\b/g, "to the $1")
       // "apartment one" → "apartment 1": el traductor se comía el número ("¿Era ese apartamento?")
       .replace(/\b(apartment|apt\.?|unit|room|suite|building|lot|space|trailer)\s+(one|two|three|four|five|six|seven|eight|nine|ten)\b/gi, (m, w, n) => `${w} ${["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].indexOf(n.toLowerCase()) + 1}`)
       // "Intervary / Interpeter / Inner preter" = Interpreter (cuando el operador le habla al intérprete)
@@ -1581,6 +1601,7 @@
     // en Auto, una frase marcada inglés que es claramente español ("Yo soy driver. Yo soy driver.", "No duerme nada")
     // va a la columna ES desde el principio (antes quedaba en EN y se "traducía" al español)
     if (opts.auto && lang === "en" && clearlySpanish(text)) lang = "es";
+    else if (opts.auto && lang === "es" && clearlyEnglish(text)) lang = "en";
     // audio poco claro (el motor rápido no está seguro): se muestra atenuado y Whisper lo revisa primero
     const nWords = text.split(/\s+/).length;
     if (conf !== undefined && conf !== null && conf < UNCLEAR_CONF && !opts.replace && !numericMostly(text)) {

@@ -5856,6 +5856,59 @@
     "De acuerdo",
     "armas"
    ]
+  },
+  {
+   "id": "pq-18",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Ask him if he has any thoughts about suicide.",
+   "debe": [
+    "pensamientos suicidas"
+   ],
+   "no_debe": [
+    "idea sobre el suicidio"
+   ]
+  },
+  {
+   "id": "pq-19",
+   "tema": "general",
+   "lang": "en",
+   "texto": "He will be okay to save the night until he is transported to first district court in the morning.",
+   "debe": [
+    "pasar la noche",
+    "lo trasladen",
+    "corte del Primer Distrito"
+   ],
+   "no_debe": [
+    "salvar",
+    "primera corte"
+   ]
+  },
+  {
+   "id": "pq-20",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay. Could I just get your personal code, please?",
+   "debe": [
+    "Me podría dar"
+   ],
+   "no_debe": [
+    "obtener"
+   ]
+  },
+  {
+   "id": "pq-21",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Stay the night until he is transported to It's the first district in the morning.",
+   "debe": [
+    "noche",
+    "Primer Distrito"
+   ],
+   "no_debe": [
+    "It es",
+    "Quédese hasta"
+   ]
   }
  ]
 }

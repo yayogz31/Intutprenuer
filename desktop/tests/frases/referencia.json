@@ -1968,5 +1968,25 @@
   "ok": true,
   "traduccion": "De acuerdo. ¿Alguien tenía armas?",
   "fallas": []
+ },
+ "pq-18": {
+  "ok": true,
+  "traduccion": "Pregúntele si tiene pensamientos suicidas.",
+  "fallas": []
+ },
+ "pq-19": {
+  "ok": true,
+  "traduccion": "Estará bien para pasar la noche hasta que lo trasladen a la corte del Primer Distrito en la mañana.",
+  "fallas": []
+ },
+ "pq-20": {
+  "ok": true,
+  "traduccion": "De acuerdo. ¿Me podría dar su código personal, por favor?",
+  "fallas": []
+ },
+ "pq-21": {
+  "ok": true,
+  "traduccion": "Pasa la noche hasta que lo trasladen al Primer Distrito en la mañana.",
+  "fallas": []
  }
 }

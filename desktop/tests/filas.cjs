@@ -104,8 +104,11 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   await page.evaluate(() => window.__inturp.wipe());
   await say("Yo soy el chofer, yo manejo el carro.", "en", { group: 1, auto: true });
   await say("Thank you, I will check that for you.", "en", { group: 2, auto: true });
+  await say("No, not any.", "es", { group: 3, auto: true });
+  await say("No, ninguno.", "es", { group: 4, auto: true });
   const lg = await page.evaluate(() => [...document.querySelectorAll("#transcript .trow")].map((r) => r._lang));
   check("Frase claramente en español marcada EN → columna ES; la inglesa sigue en EN", lg[0] === "es" && lg[1] === "en", lg);
+  check("Frase claramente en inglés marcada ES (\"No, not any.\") → columna EN; \"No, ninguno\" sigue en ES", lg[2] === "en" && lg[3] === "es", lg);
   await sleep(4000);
   const tt = await page.evaluate(() => window.__inturp.transcriptText());
   check("Copy transcript: hora, idioma, original y traducción de cada fila", /ES\nYo soy el chofer, yo manejo el carro\.\n\S/.test(tt) && /EN\nThank you, I will check that for you\.\n\S/.test(tt), tt.slice(0, 200));

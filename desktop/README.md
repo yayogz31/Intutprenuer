@@ -76,6 +76,17 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.23 (llamada de la cárcel / corte)
+
+- **Una frase en inglés marcada como español** ("No, not any.") ahora pasa a la columna EN y se traduce bien
+  (*No, ninguno*). Antes salía "No, no ningún".
+- "any thoughts about suicide" → *pensamientos suicidas* (antes "alguna idea sobre el suicidio").
+- "okay to save the night" → *stay the night* → *pasar la noche* (antes "salvar la noche" o "Quédese hasta…").
+- "until he's transported" → *hasta que lo trasladen*.
+- "first district court" → *la corte del Primer Distrito* (antes "la primera corte de distrito").
+- "transported to It's the first district" → *to the first district* (sin el "It es").
+- "Could I get your personal code?" → *¿Me podría dar su código personal?* (antes "¿Podría obtener…?").
+
 ## Novedades de 0.3.22 (llamada del 911 del estacionamiento)
 
 - **Placas completas en Key info:** "su placa, es J.E. 4972 DC" ahora se guarda como **JE4972DC** (antes solo
