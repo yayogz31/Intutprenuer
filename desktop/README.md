@@ -76,6 +76,12 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.24 (frases cortadas con "...")
+
+- Una frase que se corta a la mitad ("I'm contacting you regarding a...") hacía que el traductor **inventara**
+  una frase que nadie dijo ("Me gusta mucho la idea de que la gente..."). Ahora se traduce solo lo que se dijo:
+  *Me estoy comunicando con usted con respecto a...*
+
 ## Novedades de 0.3.23 (llamada de la cárcel / corte)
 
 - **Una frase en inglés marcada como español** ("No, not any.") ahora pasa a la columna EN y se traduce bien

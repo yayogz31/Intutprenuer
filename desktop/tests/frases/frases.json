@@ -5909,6 +5909,35 @@
     "It es",
     "Quédese hasta"
    ]
+  },
+  {
+   "id": "pq-22",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Hello, Marta. This is Laura from the safety team. I'm contacting you regarding a... Community disturbance reports. Please reply to my follow-up message in the app.",
+   "debe": [
+    "con respecto a",
+    "disturbios",
+    "mensaje de seguimiento"
+   ],
+   "no_debe": [
+    "Me gusta",
+    "Me encanta",
+    "combinación de colores",
+    "Me gustaría saber"
+   ]
+  },
+  {
+   "id": "pq-23",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I'm calling about the...",
+   "debe": [
+    "llamando"
+   ],
+   "no_debe": [
+    "Me gusta"
+   ]
   }
  ]
 }

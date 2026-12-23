@@ -1988,5 +1988,15 @@
   "ok": true,
   "traduccion": "Pasa la noche hasta que lo trasladen al Primer Distrito en la mañana.",
   "fallas": []
+ },
+ "pq-22": {
+  "ok": true,
+  "traduccion": "Hola, Marta. Esta es Laura del equipo de seguridad. Estoy contactando con usted con respecto a... Informes de disturbios comunitarios. Por favor, responda a mi mensaje de seguimiento en la aplicación.",
+  "fallas": []
+ },
+ "pq-23": {
+  "ok": true,
+  "traduccion": "Estoy llamando sobre...",
+  "fallas": []
  }
 }

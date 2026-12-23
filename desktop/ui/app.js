@@ -1010,9 +1010,18 @@
     let src = from === "en" ? spokenDigits(spokenHundreds(text)) : darSolo(text);
     // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
     // traductor y después se quitan las comillas
+    // frase cortada en un artículo ("I'm contacting you regarding a...", "calling about the..."): el traductor inventaba
+    // una frase entera ("Me encanta la combinación de colores"). La palabra suelta del final no aporta nada: se quita.
+    if (from === "en") src = src.replace(/(\p{L})\s+(?:a|an|the|your|my|his|her|their|our|some|this|that|these|those)\s*(?:\.{2,}|…)/giu, "$1...");
+    else src = src.replace(/(\p{L})\s+(?:un|una|el|la|los|las|su|sus|mi|mis|tu|tus|este|esta|ese|esa|unos|unas)\s*(?:\.{2,}|…)/giu, "$1...");
+    // los puntos suspensivos ("regarding...") también lo hacían inventar: al traductor le llega una raya y después vuelven
+    const dots = from === "en" && /\p{L}\s*(?:\.{2,}|…)(?=\s|$)/u.test(src);
+    if (dots) src = src.replace(/(\p{L})\s*(?:\.{2,}|…)(?=\s|$)/gu, "$1 —");
     const quoted = from === "en" && new RegExp(LETTER_RE.source).test(src);
     if (quoted) src = src.replace(LETTER_RE, '$1 "$2"');
     let out = await mtCall(src, from, quick, call);
+    if (out && dots) out = out.replace(/\s*[—–]\s*(?=[\p{Lu}¿¡]|$)/gu, (m) => (/\S$/.test(m) || m.endsWith(" ") ? "... " : "...")).replace(/\.\.\. $/, "...").replace(/\s*[—–]\s*/g, "... ");
+    if (out && dots && /(?:\.{2,}|…)\s*$/.test(text) && !/(?:\.{2,}|…)\s*$/.test(out)) out = out.replace(/[.,;:]?\s*$/, "...");
     if (out && quoted) out = out.replace(/[“"«]\s?([A-Z])\s?[”"»]/g, "$1");
     if (!out || sameNumbers(src, out)) return out;
     const nums = [];
