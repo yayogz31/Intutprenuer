@@ -661,6 +661,18 @@
         .replace(/\bcolour(s?)\b/g, "color$1").replace(/\bColour(s?)\b/g, "Color$1")
         .replace(/\b(red|blue|white|black|gr[ae]y|silver|green|yellow|orange|brown|purple|gold|beige)\s+colou?r(?!s)\b/gi, "$1")
         .replace(/\b(red|blue|white|black|gr[ae]y|silver|green|yellow|orange|brown|purple|gold|beige)\s+in\s+colou?r\b/gi, "$1");
+      // "el seguro de la puerta / ventana" = the lock (no "insurance"): robo o alguien que entró por el balcón
+      const LOCK = /\b(puertas?|ventanas?|balc[oó]n|cerraduras?|candados?|chapas?|portón|porton|entr[oó]|entraron|meti[oó]|forz[oó]|forzaron|quebr[oó]|rompi[oó]|abri[oó]|robo|robaron|ladr[oó]n)\b/i;
+      if (/\bseguros?\b/i.test(text) && /\binsurances?\b/i.test(out) && !/\b(p[oó]liza|reclamo|aseguradora|deducible|cobertura|m[eé]dico|carro|auto)\b/i.test(text)
+        && (LOCK.test(text) || (/\b(el|los|ese|este)\s+seguros?\b/i.test(text) && !/\b(llam|pag|cubr|aseguradora)/i.test(text) && session && session.recent.some((a) => /\b(balcony|window|door|lock|broke in|break in|burglar|intruder|exited|balcon|ventana|puerta|entro)\b/.test(a.n || ""))))) {
+        out = out.replace(/\binsurances\b/g, "locks").replace(/\binsurance\b/g, "lock").replace(/\bInsurance\b/g, "Lock");
+        // "Pienso que el seguro sí, porque…" = "I think it was the lock, because…"
+        if (/\bel seguro s[ií](?![\p{L}])/iu.test(text)) out = out.replace(/\bthe lock (?:does|is|did|was|yes)\b,?/, "it was the lock,");
+      }
+      // "Debería estar, porque…" sin sujeto = "It should be" (no "I should be")
+      if (/^\s*[Dd]ebería (estar|ser)\b/.test(text)) out = out.replace(/^(\s*)(?:I|He|She) should be\b/, "$1It should be");
+      // fechas en inglés de EE. UU.: "12 October 1996" → "October 12, 1996"
+      out = out.replace(/\b(?:the\s+)?(\d{1,2})(?:st|nd|rd|th)?\s+(?:of\s+)?(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(?:of\s+)?(\d{4})\b/g, "$2 $1, $3");
       // "policía" en una llamada profesional = officer / police (no "cop", que suena informal)
       if (/\bpolic[ií]as?\b/i.test(text)) out = out.replace(/\bcops\b/g, "officers").replace(/\bcop\b/g, "officer").replace(/\bCops\b/g, "Officers").replace(/\bCop\b/g, "Officer");
       // "placa" en una llamada de un carro = license plate (no "badge")
@@ -676,7 +688,7 @@
     if (from === "es" && /\bcitas?\b/i.test(text) && !/\b(novi[oa]|pareja|amor|romántic|romantic|fechas?)/i.test(text)) out = out.replace(/\b(a|the|my|your|his|her|our|their)\s+date\b/gi, (m, d) => (/^a$/i.test(d) ? d + "n" : d) + " appointment").replace(/\bdates\b/g, "appointments");
     if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // "Sí" → "Yes" (no "Yeah"/"Yep": suena informal en una llamada profesional); "Nope" → "No"
-    if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no");
+    if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no").replace(/(^|\s)'[Cc]ause\b/g, "$1because");
     // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
     if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
     // la palabra de cada letra se conserva como se dijo ("B de burro" → "B as in burro", no "B as in donkey")
@@ -747,6 +759,10 @@
         .replace(/\b(quedarse|permanecer) (?:en )?la noche\b/g, "pasar la noche").replace(/^(\s*)(?:Permanecerá|Permanezca|Quédese) (?:en )?la noche\b/, "$1Pasará la noche")
         .replace(/^(\s*)(?:Quédese|Permanezca|Se quedará|Permanecerá) hasta\b/, (m, sp) => (/\bstay the night\b/i.test(text) ? `${sp}Pasará la noche hasta` : m))
         .replace(/\bhasta que (?:sea|él sea|esté) (?:transportado|trasladado)\b/g, "hasta que lo trasladen").replace(/\bhasta que (?:sea|ella sea) (?:transportada|trasladada)\b/g, "hasta que la trasladen")
+        // "what's a good phone number for him?" → "¿cuál es un número… donde se lo pueda localizar?" (no "qué es… para él")
+        .replace(/\b([Yy]) lo que es (un número)/g, "$1 cuál es $2")
+        .replace(/(¿(?:Y )?)[Qq]ué es (un número)/g, (m, a, b) => `${a}${a === "¿" ? "C" : "c"}uál es ${b}`)
+        .replace(/\bdonde se le pueda localizar para (él|ella)\b/g, (m, p) => `donde se ${p === "él" ? "lo" : "la"} pueda localizar`)
         // "give us a call back" = "vuelva a llamarnos" (no "devuélvenos una llamada")
         .replace(/\b([Dd])evuélve(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c)
         .replace(/\b([Dd])evuélva(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c).replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");
@@ -1446,6 +1462,12 @@
     if (lang === "en" || lang === "es") text = commonFixes(digitWords(text, lang));
     // dígitos dictados que el reconocimiento junta con punto ("5.8, 24, 11" → "5, 8, 24, 11"): en español un
     // decimal de un dígito seguido de una lista de números es un dictado
+    // fecha dictada en números: "12 del 10, 96" = 12 de octubre de 1996 (día y mes, como se dice en español)
+    if (lang === "es") text = text.replace(/(?<![\d.,/])(\d{1,2})\s+del\s+(\d{1,2}),?\s+(?:del?\s+)?(\d{4}|\d{2})(?![\d.,/]*\d)/g, (m, d, mo, y) => {
+      if (+d < 1 || +d > 31 || +mo < 1 || +mo > 12) return m;
+      const M = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][+mo - 1];
+      return `${+d} de ${M} de ${y.length === 2 ? (+y > 30 ? "19" : "20") + y : y}`;
+    });
     if (lang === "es") text = text.replace(/(^|[\s,])(\d)\.(\d)(?=,\s*\d)/g, "$1$2, $3")
       // "road" dicho con acento en español se escribe "SOAT", "roud" o "rout" ("SOAT 5864" → "Road 5864")
       .replace(/\b(?:soat|roud|rout|rod|rood)\s+(\d{2,5})\b/gi, "Road $1")
@@ -1552,6 +1574,8 @@
       .replace(/\b(apartment|apt\.?|unit|room|suite|building|lot|space|trailer)\s+(one|two|three|four|five|six|seven|eight|nine|ten)\b/gi, (m, w, n) => `${w} ${["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].indexOf(n.toLowerCase()) + 1}`)
       // "Intervary / Interpeter / Inner preter" = Interpreter (cuando el operador le habla al intérprete)
       .replace(/\b(?:Intervary|Interpeter|Interpritter|Inner\s?preter|Interpreting)(?=,)/g, "Interpreter");
+    // "put you on a brief hold post" = "…brief hold, please"
+    text = text.replace(/\b(on (?:a )?(?:quick |brief |short )?hold)\s+post\b/gi, "$1, please");
     // "I'm going to play some on a quick hold" = "place you on a quick hold"
     text = text.replace(/\b(play|plays|plate|place)\s+(?:some|someone|you|them|him|her)\s+on\s+(a\s+)?(quick|brief|short)?\s*hold\b/gi, (m, v, a, q) => `place you on ${a || "a "}${q ? q + " " : ""}hold`);
     // deletreo: "M. for Mike" → "M for Mike"; "Arfer Romeo" = "R for Romeo" (llamada del usuario, 0.3.19)

@@ -76,6 +76,20 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.25 (llamada del balcón)
+
+- **"el seguro" de una puerta, ventana o balcón → *lock*** (antes "insurance"). "Pienso que el seguro sí, porque
+  por ahí fue donde entró" → *I think it was the lock, because that's where he came in.*
+  "su seguro" / "llamar a su seguro" sigue siendo *insurance*.
+- "Debería estar, porque…" (sin sujeto) → *It should be…* (antes "I should be").
+- **Fecha dictada en números:** "12 del 10, 96" → *12 de octubre de 1996* → *October 12, 1996*, y sale en Key info
+  como fecha de nacimiento (antes "12 of 10, 96" y en Key info se perdía un dígito).
+- Las fechas traducidas al inglés van al estilo de EE. UU.: *May 3, 1985* (antes "3 May 1985").
+- "what's a good phone number for him?" → *¿Y cuál es un número de teléfono donde se lo pueda localizar?*
+  (antes "qué es… para él").
+- "put you on a brief hold post" → *brief hold, please* → *¿Puedo ponerle en espera un momento, por favor?*
+- "'cause" → *because* (más formal).
+
 ## Novedades de 0.3.24 (frases cortadas con "...")
 
 - Una frase que se corta a la mitad ("I'm contacting you regarding a...") hacía que el traductor **inventara**

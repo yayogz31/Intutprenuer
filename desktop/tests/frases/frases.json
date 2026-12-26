@@ -5938,6 +5938,119 @@
    "no_debe": [
     "Me gusta"
    ]
+  },
+  {
+   "id": "pq-24",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    [
+     "Okay, so he exited through the balcony.",
+     "en"
+    ]
+   ],
+   "texto": "Pienso que el seguro sí, porque por ahí fue donde entró.",
+   "debe": [
+    "lock"
+   ],
+   "no_debe": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "pq-25",
+   "tema": "general",
+   "lang": "es",
+   "texto": "El seguro de la ventana está roto.",
+   "debe": [
+    "lock"
+   ],
+   "no_debe": [
+    "insurance"
+   ]
+  },
+  {
+   "id": "pq-26",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    [
+     "Okay, so he exited through the balcony.",
+     "en"
+    ]
+   ],
+   "texto": "¿Ya llamó a su seguro?",
+   "debe": [
+    "insurance"
+   ],
+   "no_debe": [
+    "lock"
+   ]
+  },
+  {
+   "id": "pq-27",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Debería estar, porque no entiendo cómo entró.",
+   "debe": [
+    "It should be"
+   ],
+   "no_debe": [
+    "I should be"
+   ]
+  },
+  {
+   "id": "pq-28",
+   "tema": "general",
+   "lang": "es",
+   "contexto": [
+    [
+     "And then his date of birth?",
+     "en"
+    ]
+   ],
+   "texto": "7 del 3, 88",
+   "debe": [
+    "March 7, 1988"
+   ],
+   "no_debe": [
+    "7 of 3"
+   ]
+  },
+  {
+   "id": "pq-29",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And what's a good phone number for him?",
+   "debe": [
+    "cuál es",
+    "localizar"
+   ],
+   "no_debe": [
+    "qué es",
+    "para él"
+   ]
+  },
+  {
+   "id": "pq-30",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can I just put you on a brief hold post?",
+   "debe": [
+    "espera"
+   ],
+   "no_debe": [
+    "post"
+   ]
+  },
+  {
+   "id": "pq-31",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Nació el 3 de mayo de 1985.",
+   "debe": [
+    "May 3, 1985"
+   ]
   }
  ]
 }

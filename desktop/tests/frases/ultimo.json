@@ -1998,5 +1998,45 @@
   "ok": true,
   "traduccion": "Estoy llamando sobre...",
   "fallas": []
+ },
+ "pq-24": {
+  "ok": true,
+  "traduccion": "I think it was the lock, because that's where he came in.",
+  "fallas": []
+ },
+ "pq-25": {
+  "ok": true,
+  "traduccion": "The window lock is broken.",
+  "fallas": []
+ },
+ "pq-26": {
+  "ok": true,
+  "traduccion": "Have you called your insurance yet?",
+  "fallas": []
+ },
+ "pq-27": {
+  "ok": true,
+  "traduccion": "It should be, because I don't understand how he got in.",
+  "fallas": []
+ },
+ "pq-28": {
+  "ok": true,
+  "traduccion": "March 7, 1988",
+  "fallas": []
+ },
+ "pq-29": {
+  "ok": true,
+  "traduccion": "¿Y cuál es un número de teléfono donde se lo pueda localizar?",
+  "fallas": []
+ },
+ "pq-30": {
+  "ok": true,
+  "traduccion": "¿Puedo ponerle en espera un momento, por favor?",
+  "fallas": []
+ },
+ "pq-31": {
+  "ok": true,
+  "traduccion": "Born May 3, 1985.",
+  "fallas": []
  }
 }
