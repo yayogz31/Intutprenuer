@@ -639,6 +639,9 @@
   // call: número de la llamada en que nació la traducción (0 = fuera de una llamada). Si esa llamada ya terminó (End),
   // los pedazos que falten no se piden al núcleo: así no vuelve a cargar el traductor y la memoria baja al instante.
   async function translate(text, from, quick, call = session ? callSeq : 0) {
+    // una frase que solo son números ("425-475-7475.") no se traduce: el traductor a veces la devolvía vacía y el
+    // teléfono desaparecía de la traducción
+    if (/\d/.test(text) && /^[\s\d().,:;\/+#$%-]+$/.test(text)) return text.trim();
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
     let out = await applyTopic(text, out0, from, call);
@@ -669,6 +672,14 @@
         // "Pienso que el seguro sí, porque…" = "I think it was the lock, because…"
         if (/\bel seguro s[ií](?![\p{L}])/iu.test(text)) out = out.replace(/\bthe lock (?:does|is|did|was|yes)\b,?/, "it was the lock,");
       }
+      // "dónde había quedado el carro para bajar mi cartera" = "the car… to get my wallet" (no "the cart… to lower my wallet");
+      // "quedó en el carro" (la cartera) = "it was left in the car" (no "I'm in the car"); "me puedo marcar" = "I can call"
+      if (/\b(carro|coche|auto)\b/i.test(text)) out = out.replace(/\bthe cart\b/g, "the car").replace(/\bThe cart\b/g, "The car");
+      out = out.replace(/\bto (?:lower|take down|bring down) (my|his|her|your|the) (wallet|purse|bag|ID|documents|things|stuff)\b/gi, "to get $1 $2");
+      if (/\bbajar (?:mi|la|su|sus|mis|las|los) (?:cartera|billetera|bolsa|mochila|cosas|documentos|identificación)/i.test(text))
+        out = out.replace(/\bto (?:put|take|bring|lower|get) (my|his|her|your|the) (wallet|purse|bag|backpack|things|stuff|documents|ID)(?: down| off| out)?\b/gi, "to get $1 $2");
+      if (/\bqued[oó] en el (carro|coche|auto|vehículo|vehiculo)\b/i.test(text) && !/\b(yo|me) qued/i.test(text)) out = out.replace(/\bI(?:'m| am| was| stayed| got left| was left) (?:still )?in the car\b/g, "it was left in the car");
+      out = out.replace(/\b(?:I can|I'll|I will) dial myself(?: up)?\b/g, (m) => m.replace(/ dial myself(?: up)?/, " call"));
       // "Debería estar, porque…" sin sujeto = "It should be" (no "I should be")
       if (/^\s*[Dd]ebería (estar|ser)\b/.test(text)) out = out.replace(/^(\s*)(?:I|He|She) should be\b/, "$1It should be");
       // fechas en inglés de EE. UU.: "12 October 1996" → "October 12, 1996"
@@ -688,7 +699,7 @@
     if (from === "es" && /\bcitas?\b/i.test(text) && !/\b(novi[oa]|pareja|amor|romántic|romantic|fechas?)/i.test(text)) out = out.replace(/\b(a|the|my|your|his|her|our|their)\s+date\b/gi, (m, d) => (/^a$/i.test(d) ? d + "n" : d) + " appointment").replace(/\bdates\b/g, "appointments");
     if (from === "es") out = out.replace(/\btextes\b/g, "texts").replace(/\b(ones?) \1\b/g, "$1");
     // "Sí" → "Yes" (no "Yeah"/"Yep": suena informal en una llamada profesional); "Nope" → "No"
-    if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no").replace(/(^|\s)'[Cc]ause\b/g, "$1because");
+    if (from === "es") out = out.replace(/\b(?:Yeah|Yep|Yup)\b/g, "Yes").replace(/\b(?:yeah|yep|yup)\b/g, "yes").replace(/\bNope\b/g, "No").replace(/\bnope\b/g, "no").replace(/(^|\s)'[Cc]ause\b/g, "$1because").replace(/\bgonna\b/g, "going to").replace(/\bGonna\b/g, "Going to").replace(/\bwanna\b/g, "want to");
     // deletreo en español ("B de Víctor y D de dedo") → "B as in Victor and D as in dedo"
     if (from === "es" && /(^|[\s,.])[A-ZÑ] de [A-Za-záéíóúñ]+/.test(text)) out = out.replace(/\b([A-Z]),? (?:of|from|for|de) (?:the )?([A-Za-z]+)\b/g, "$1 as in $2");
     // la palabra de cada letra se conserva como se dijo ("B de burro" → "B as in burro", no "B as in donkey")
@@ -724,6 +735,8 @@
       // letras deletreadas sueltas: "T. E. I." no es "T. E. Yo."; una fila que solo son letras se deja igual
       if (/^\s*(?:(?:Oh|Uh|Okay|So),?\s+)?(?:[A-Z](?:[.,-]\s*|\s+|$)){1,}\s*$/.test(text)) return text.trim();
       out = out.replace(/((?:\b[A-Z][.,-]\s*){1,})\bYo\b(?=[.,-]|\s+[A-Z]\b|$)/g, "$1I");
+      // "Awesome. …" → no se pierde ("Excelente. …")
+      if (/^\s*(?:Awesome|Great|Perfect|Excellent)[.!,]\s+\S/.test(text) && !/^\s*(?:Excelente|Genial|Perfecto|Muy bien|Estupendo|Fantástico|Increíble)\b/i.test(out)) out = "Excelente. " + out.trim().replace(/^(?:Sí|Bueno),\s*/, (m) => m);
       // "Okay, did anybody…?" → no se pierde el "Okay" ("De acuerdo. ¿Alguien…?")
       if (/^\s*(?:Okay|OK|Ok|All right|Alright)[,.]\s+\S/.test(text) && !/^\s*(?:De acuerdo|Está bien|Bien|Muy bien|Ok|Okay|Vale|Bueno)\b/i.test(out)) out = "De acuerdo. " + out.trim();
       // "They are outside of 639 Crofton" → "Están afuera de…" (no "Se encuentra fuera de")
@@ -763,6 +776,11 @@
         .replace(/\b([Yy]) lo que es (un número)/g, "$1 cuál es $2")
         .replace(/(¿(?:Y )?)[Qq]ué es (un número)/g, (m, a, b) => `${a}${a === "¿" ? "C" : "c"}uál es ${b}`)
         .replace(/\bdonde se le pueda localizar para (él|ella)\b/g, (m, p) => `donde se ${p === "él" ? "lo" : "la"} pueda localizar`)
+        // "towed by Mary's Towing" → "remolcado por Mary's Towing" (el nombre de la grúa no se traduce)
+        .replace(/\b(?:por |de |a |en )?(?:el |la |un |una )?(?:remolque|grúa|servicio de (?:remolque|grúa)|remolcador)(?:es)? de [\p{Lu}][\p{L}]+\b/gu, (m) => {
+          const t = /\b([A-Z][\w]*(?:\s[A-Z][\w]*)?'s\s+Towing)\b/.exec(text); if (!t) return m;
+          const pre = (/^(por|de|a|en) /.exec(m) || [""])[0]; return pre + t[1];
+        })
         // "give us a call back" = "vuelva a llamarnos" (no "devuélvenos una llamada")
         .replace(/\b([Dd])evuélve(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c)
         .replace(/\b([Dd])evuélva(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c).replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");
@@ -1023,6 +1041,14 @@
   const spokenDigits = (t) => t.replace(DIG_RE, (m) => (/^oh\b/i.test(m) ? m : m.split(/[\s-]+/).map((w) => DIG[w.toLowerCase()]).join("")));
   const LETTER_RE = /\b(said|says|say|is|it's|not|letter|one|an|the|with|with an?)\s+([B-HJ-Z])\b(?![.'-]|\s+(?:as in|for|like [A-Z]|de)\b)/g;
   async function translateRaw(text, from, quick, call) {
+    // una oración que solo son números ("425-475-7475. And that guy's name is Marcos."): el traductor la borraba
+    // (desaparecía el teléfono). Esa oración se deja tal cual y el resto se traduce aparte.
+    const isNum = (p) => /\d/.test(p) && /^[\s\d().,:;\/+#$%-]+$/.test(p);
+    const parts = text.split(/(?<=[.!?])\s+/);
+    if (parts.length > 1 && parts.some(isNum)) {
+      const outs = await Promise.all(parts.map((p) => (isNum(p) ? Promise.resolve(p.trim()) : translateRaw(p, from, quick, call))));
+      return outs.some((o) => o == null) ? null : outs.join(" ");
+    }
     let src = from === "en" ? spokenDigits(spokenHundreds(text)) : darSolo(text);
     // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
     // traductor y después se quitan las comillas
@@ -1574,6 +1600,10 @@
       .replace(/\b(apartment|apt\.?|unit|room|suite|building|lot|space|trailer)\s+(one|two|three|four|five|six|seven|eight|nine|ten)\b/gi, (m, w, n) => `${w} ${["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].indexOf(n.toLowerCase()) + 1}`)
       // "Intervary / Interpeter / Inner preter" = Interpreter (cuando el operador le habla al intérprete)
       .replace(/\b(?:Intervary|Interpeter|Interpritter|Inner\s?preter|Interpreting)(?=,)/g, "Interpreter");
+    // "Mountlake Terrace" (ciudad) que el reconocimiento escribe "mountain lake parrots / terrace"; "Mary's towing" = nombre
+    // de la grúa (Mary's Towing), no "remolque de María"
+    text = text.replace(/\b[Mm]ount(?:ain)?\s?lake\s+(?:parrots|parrot|terrace|terrors|tears|terris|terrence)\b/g, "Mountlake Terrace")
+      .replace(/\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?'s)\s+towing\b/g, "$1 Towing");
     // "put you on a brief hold post" = "…brief hold, please"
     text = text.replace(/\b(on (?:a )?(?:quick |brief |short )?hold)\s+post\b/gi, "$1, please");
     // "I'm going to play some on a quick hold" = "place you on a quick hold"

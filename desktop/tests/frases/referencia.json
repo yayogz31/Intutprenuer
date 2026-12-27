@@ -461,7 +461,7 @@
  },
  "cl3-21": {
   "ok": true,
-  "traduccion": "And you're gonna give him some fever medicine?",
+  "traduccion": "And you're going to give him some fever medicine?",
   "fallas": []
  },
  "cl3-22": {
@@ -1751,7 +1751,7 @@
  },
  "vh-09": {
   "ok": true,
-  "traduccion": "Okay, it's gonna be 555-201-3344.",
+  "traduccion": "Okay, it's going to be 555-201-3344.",
   "fallas": []
  },
  "vh-10": {
@@ -2037,6 +2037,41 @@
  "pq-31": {
   "ok": true,
   "traduccion": "Born May 3, 1985.",
+  "fallas": []
+ },
+ "pq-32": {
+  "ok": true,
+  "traduccion": "206-555-0187. Y el nombre de ese tipo es Rogelio.",
+  "fallas": []
+ },
+ "pq-33": {
+  "ok": true,
+  "traduccion": "Así que el vehículo fue remolcado por Lucy's Towing.",
+  "fallas": []
+ },
+ "pq-34": {
+  "ok": true,
+  "traduccion": "Solo tiene que llamar al 911 y pedir un seguimiento de Mountlake Terrace.",
+  "fallas": []
+ },
+ "pq-35": {
+  "ok": true,
+  "traduccion": "I went to see where the car was to get my wallet.",
+  "fallas": []
+ },
+ "pq-36": {
+  "ok": true,
+  "traduccion": "The thing is, it's in the car, and I don't have anything to identify with.",
+  "fallas": []
+ },
+ "pq-37": {
+  "ok": true,
+  "traduccion": "As soon as I get there, I can call and I'll give it to you.",
+  "fallas": []
+ },
+ "pq-38": {
+  "ok": true,
+  "traduccion": "Excelente. Muchas gracias, señor.",
   "fallas": []
  }
 }

@@ -6051,6 +6051,92 @@
    "debe": [
     "May 3, 1985"
    ]
+  },
+  {
+   "id": "pq-32",
+   "tema": "general",
+   "lang": "en",
+   "texto": "206-555-0187. And that guy's name is Rogelio.",
+   "debe": [
+    "Rogelio"
+   ],
+   "datos": [
+    "206-555-0187"
+   ]
+  },
+  {
+   "id": "pq-33",
+   "tema": "general",
+   "lang": "en",
+   "texto": "So the vehicle was towed by Lucy's towing.",
+   "debe": [
+    "Lucy's Towing"
+   ],
+   "no_debe": [
+    "remolque de"
+   ]
+  },
+  {
+   "id": "pq-34",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Just have them contact 911 and ask for a mountain lake parrots follow-up.",
+   "debe": [
+    "Mountlake Terrace"
+   ],
+   "no_debe": [
+    "loros",
+    "pídeles",
+    "haz que"
+   ]
+  },
+  {
+   "id": "pq-35",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Fui a ver dónde había quedado el carro para bajar mi cartera.",
+   "debe": [
+    "car",
+    "get my wallet"
+   ],
+   "no_debe": [
+    "cart",
+    "lower"
+   ]
+  },
+  {
+   "id": "pq-36",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Lo que pasa es que quedó en el carro y no tengo con qué identificarme.",
+   "debe": [
+    "in the car"
+   ],
+   "no_debe": [
+    "I'm in the car"
+   ]
+  },
+  {
+   "id": "pq-37",
+   "tema": "general",
+   "lang": "es",
+   "texto": "En cuanto llegue, yo me puedo marcar y ya se lo doy.",
+   "debe": [
+    "call"
+   ],
+   "no_debe": [
+    "dial myself"
+   ]
+  },
+  {
+   "id": "pq-38",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Awesome. Thank you very much, sir.",
+   "debe": [
+    "Excelente",
+    "gracias"
+   ]
   }
  ]
 }

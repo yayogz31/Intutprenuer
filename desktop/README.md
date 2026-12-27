@@ -76,6 +76,19 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.26 (llamada de la cartera en el carro remolcado)
+
+- **Ya no se pierde un teléfono al traducir:** "425-475-7475. And that guy's name is Marcos." salía solo
+  *"Y el nombre de ese tipo es Marcos"* (¡el número desaparecía!). Ahora una oración que solo son números se deja
+  tal cual: *425-475-7475. Y el nombre de ese tipo es Marcos.*
+- "Mary's towing" → *Mary's Towing* (nombre de la grúa; antes "el remolque de María").
+- "mountain lake parrots" → *Mountlake Terrace* (antes "los loros del lago de montaña").
+- "dónde había quedado el carro para bajar mi cartera" → *the car… to get my wallet* (antes "the cart… to lower").
+- "quedó en el carro" (la cartera) → *it was left in the car* (antes "I'm in the car").
+- "yo me puedo marcar" → *I can call* (antes "dial myself up"); "gonna" → *going to*.
+- "just have them…" → *pídales que…* (antes "haz que / pídeles", tuteo).
+- "Awesome." ya no se pierde → *Excelente.*
+
 ## Novedades de 0.3.25 (llamada del balcón)
 
 - **"el seguro" de una puerta, ventana o balcón → *lock*** (antes "insurance"). "Pienso que el seguro sí, porque
