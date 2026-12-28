@@ -6245,6 +6245,143 @@
    "no_debe": [
     "que me vaya"
    ]
+  },
+  {
+   "id": "bk-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "So until the charges get posted we are not able to raise the dispute from our end.",
+   "debe": [
+    "reclamación",
+    "se registren",
+    "de nuestra parte"
+   ],
+   "no_debe": [
+    "disputa",
+    "publiquen",
+    "nuestro lado"
+   ]
+  },
+  {
+   "id": "bk-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Once the charge gets posted, we will help you to create the dispute.",
+   "debe": [
+    "abrir la reclamación",
+    "se registre"
+   ],
+   "no_debe": [
+    "disputa"
+   ]
+  },
+  {
+   "id": "bk-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "As of now, this is show under pending. It means it's not posted yet.",
+   "debe": [
+    "aparece como pendiente",
+    "no se ha registrado"
+   ],
+   "no_debe": [
+    "bajo pendiente",
+    "publicado"
+   ]
+  },
+  {
+   "id": "bk-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "This call may be recorded. Monitoring and lies for compliance and to improve our systems.",
+   "debe": [
+    "analizada"
+   ],
+   "no_debe": [
+    "mentiras"
+   ]
+  },
+  {
+   "id": "bk-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "May I know your name, please?",
+   "debe": [
+    "Me puede decir su nombre"
+   ],
+   "no_debe": [
+    "Puedo saber"
+   ]
+  },
+  {
+   "id": "bk-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "You can simply reach out to us.",
+   "debe": [
+    "comunicarse con nosotros"
+   ],
+   "no_debe": [
+    "llegar a nosotros"
+   ]
+  },
+  {
+   "id": "bk-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And ask them to cancel your reservation on their end.",
+   "debe": [
+    "por su parte"
+   ],
+   "no_debe": [
+    "extremo",
+    "al final"
+   ]
+  },
+  {
+   "id": "bk-08",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Thank you so much Thank you.",
+   "debe": [
+    "Gracias"
+   ],
+   "no_debe": [
+    "comentario"
+   ]
+  },
+  {
+   "id": "bk-09",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I need assistance and Spanish support with the card members.",
+   "debe": [
+    "titular de la tarjeta"
+   ],
+   "no_debe": [
+    "miembros"
+   ]
+  },
+  {
+   "id": "bk-10",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The officers responded to a domestic dispute.",
+   "debe": [
+    "disputa doméstica"
+   ]
+  },
+  {
+   "id": "bk-11",
+   "tema": "general",
+   "lang": "es",
+   "texto": "En la app de Booking me salió como que no se hizo la reserva.",
+   "debe": [
+    "showed"
+   ],
+   "no_debe": [
+    "I didn't make"
+   ]
   }
  ]
 }

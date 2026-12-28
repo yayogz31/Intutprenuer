@@ -330,7 +330,7 @@ window.GLOSARIO_EXTRA = [
   ["Wire transfer", "transferencia bancaria, giro bancario", "b", "Electronic transfer of money between banks."],
   ["Direct deposit", "depósito directo", "b", "Payment (e.g. salary) deposited automatically."],
   ["Unauthorized charge", "cargo no autorizado, cargo no reconocido", "b", "Charge the account holder did not make or approve."],
-  ["Chargeback / dispute", "contracargo, disputa", "b", "Formal request to reverse a card charge."],
+  ["Chargeback / dispute", "contracargo, reclamación", "b", "Formal request to reverse a card charge."],
   ["Minimum payment", "pago mínimo", "b", "Smallest amount due to keep the account current."],
   ["Statement balance", "saldo del estado de cuenta", "b", "Amount owed at the end of the billing period."],
   ["Account holder", "titular de la cuenta", "b", "Person who owns the bank account."],

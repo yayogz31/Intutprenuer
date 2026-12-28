@@ -76,6 +76,22 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.28 (llamada de banco: cargo pendiente)
+
+- **"dispute" → *reclamación*** (más fácil de entender que "disputa"): "raise / create the dispute" → *abrir la
+  reclamación*. "domestic dispute" (policía) sigue siendo *disputa doméstica*. La ficha del glosario
+  "Chargeback / dispute" ahora dice *contracargo, reclamación*.
+- Cargo "posted" → *registrado* (antes "publicado"): "it's not posted yet" → *aún no se ha registrado*;
+  "this is showing as pending" → *aparece como pendiente*.
+- "on their end" → *por su parte*; "from our end" → *de nuestra parte* (antes "en su extremo", "al final").
+- "reach out to us" → *comunicarse con nosotros* (antes "llegar a nosotros").
+- "May I know your name?" → *¿Me puede decir su nombre?* (antes "¿Puedo saber…?").
+- "card members" → *el titular de la tarjeta*.
+- "Thank you so much Thank you" ya no se inventa → *Muchas gracias. Gracias.* (antes "…por su comentario").
+- "recorded. Monitoring and lies for compliance" → *recorded, monitored and analyzed* (antes "mentiras").
+- "en la ad de américa express" → *en la app de American Express*; "me salió como que no se hizo la reserva" →
+  *it showed as if the reservation didn't go through*.
+
 ## Novedades de 0.3.27 (llamada de policía: arresto)
 
 - **Términos legales:** "false imprisonment" → *privación ilegal de la libertad* (antes "encarcelamiento falso");

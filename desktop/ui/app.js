@@ -680,6 +680,11 @@
         out = out.replace(/\bto (?:put|take|bring|lower|get) (my|his|her|your|the) (wallet|purse|bag|backpack|things|stuff|documents|ID)(?: down| off| out)?\b/gi, "to get $1 $2");
       if (/\bqued[oó] en el (carro|coche|auto|vehículo|vehiculo)\b/i.test(text) && !/\b(yo|me) qued/i.test(text)) out = out.replace(/\bI(?:'m| am| was| stayed| got left| was left) (?:still )?in the car\b/g, "it was left in the car");
       out = out.replace(/\b(?:I can|I'll|I will) dial myself(?: up)?\b/g, (m) => m.replace(/ dial myself(?: up)?/, " call"));
+      // "en la app me salió como que no se hizo la reserva" / "me sale que sí" = "it showed / it shows…" (no "I didn't make", "I find that yes")
+      if (/\bme sal(?:e|ió|io|ía)\s+(?:como\s+)?que\b/i.test(text)) {
+        out = out.replace(/\bI (?:find|get|come out|see) that yes\b/g, "it shows that it did").replace(/\bI (?:find|get|come out|see) that\b/g, "it shows that")
+          .replace(/\bI (?:kind of |sort of )?(?:didn't|did not) make the (reservation|booking|payment|purchase|transfer)\b/g, "it showed as if the $1 didn't go through");
+      }
       // "¿Lo vamos a poder sacar?" (de la cárcel) = "get him out" (no "get him")
       if (/\bsacar(?:lo|la|los|las)?\b|\b(?:lo|la|los|las) (?:\p{L}+ )?(?:sacar|saque|saquen)\b/iu.test(text)) out = out.replace(/\bget (him|her|them)\b(?! out| back)/g, "get $1 out");
       // "Debería estar, porque…" sin sujeto = "It should be" (no "I should be")
@@ -783,6 +788,25 @@
           const t = /\b([A-Z][\w]*(?:\s[A-Z][\w]*)?'s\s+Towing)\b/.exec(text); if (!t) return m;
           const pre = (/^(por|de|a|en) /.exec(m) || [""])[0]; return pre + t[1];
         })
+        // llamada de banco (0.3.28): "dispute" = reclamación (más fácil de entender que "disputa"), salvo "domestic dispute"
+        .replace(/\b(crear|plantear|levantar|presentar|abrir|iniciar|hacer)(le)? (la|una|su) disputa\b/g, (m, v, le, a) => (/\bdisputes?\b/i.test(text) && !/\bdomestic dispute/i.test(text) ? `abrir${le || ""} ${a} reclamación` : m))
+        .replace(/\bdisputa(s?)\b/g, (m, pl) => (/\bdisputes?\b/i.test(text) && !/\bdomestic dispute/i.test(text) ? (pl ? "reclamaciones" : "reclamación") : m))
+        .replace(/\bDisputa(s?)\b/g, (m, pl) => (/\bdisputes?\b/i.test(text) && !/\bdomestic dispute/i.test(text) ? (pl ? "Reclamaciones" : "Reclamación") : m))
+        .replace(/\bdisputar\b/g, (m) => (/\bdispute\b/i.test(text) ? "reclamar" : m))
+        // cargo "posted" = registrado (no "publicado"); "on their end" = por su parte; "from our end" = de nuestra parte
+        .replace(/\b(aún |todavía )?no (?:está|esté|ha sido|se ha) publicad[oa]\b/g, (m, a) => (/\bposted\b/i.test(text) && /\b(charge|pending|transaction|it's not posted|not posted)/i.test(text) ? `${a || ""}no se ha registrado` : m))
+        .replace(/\bse (publique|publiquen|publica|publican)\b/g, (m, v) => (/\b(?:charges?|transactions?)\b[^.?!]*\bposted\b|\bposted\b[^.?!]*\b(?:charges?|transactions?)\b/i.test(text) ? "se " + { publique: "registre", publiquen: "registren", publica: "registra", publican: "registran" }[v] : m))
+        .replace(/\b(?:en|desde|de|por) su extremo\b/g, "por su parte").replace(/\b(?:desde|en|de|por) nuestro (?:lado|extremo)\b/g, "de nuestra parte")
+        .replace(/\b(?:desde|en|de|por) (?:nuestro|nuestra) (?:final|fin|lado|extremo|parte)\b/g, (m) => (/\b(?:on|from|at) our end\b/i.test(text) ? "de nuestra parte" : m))
+        .replace(/\b(?:(?:desde|en|de|por|a) (?:su|tu) (?:final|fin|lado)|al final|en el final|a su fin)\b/g, (m) => (/\b(?:on|from|at) (?:their|your|his|her) end\b/i.test(text) ? "por su parte" : m))
+        .replace(/\bse muestra (?:bajo|como|en) pendiente\b/g, "aparece como pendiente")
+        // "you can simply reach out to us" → "comunicarse con nosotros" (no "llegar a nosotros")
+        .replace(/\b(puede|puedes|pueden|podrá|podrás) llegar a nosotros\b/g, "$1 comunicarse con nosotros")
+        // "card members" (American Express) = titular(es) de la tarjeta
+        .replace(/\b(?:los |el )?miembros? de (?:la )?tarjeta\b/g, "el titular de la tarjeta")
+        // "May I know your name?" → "¿Me puede decir su nombre?" (no "¿Puedo saber…?")
+        .replace(/¿Puedo saber (su|sus|tu|tus|el|la|los|las|cuál|cuánto|cuándo|dónde)\b/g, "¿Me puede decir $1")
+        .replace(/¿Debería seguir adelante y (\p{L}+r)\b/gu, "¿Debería $1")
         // llamada de policía (0.3.27): términos legales y frases del oficial
         // false imprisonment = privación ilegal de la libertad; aggravated assault = agresión agravada
         .replace(/\b(?:el |un )?(?:encarcelamiento|encarcelado|encarcelación|prisión|aprisionamiento) (?:falso|falsamente|falsa|ilegal)\b|\b(?:falso|falsa) (?:encarcelamiento|prisión|aprisionamiento)\b/g, (m) => (/\bfalse imprisonment\b/i.test(text) ? "privación ilegal de la libertad" : m))
@@ -898,7 +922,9 @@
   async function translateBase(text, from, quick, call) {
     if (!cfg.translate || !text) return null;
     // "Thank you" + "Bye." unidos en una fila sin punto: el traductor lo convertía en "Gracias por su evaluación"
-    if (from === "en") text = capPlaces(text).replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright|I'm sorry|Sorry|No)\b/g, "$1. $2");
+    if (from === "en") text = capPlaces(text).replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright|I'm sorry|Sorry|No)\b/g, "$1. $2")
+      // "Thank you so much Thank you" sin punto: el traductor inventaba "Muchas gracias por su comentario"
+      .replace(/\b(Thank you|Thanks)((?: so much| very much| a lot)?)\s+(Thank you|Thanks)\b/g, "$1$2. $3");
     if (from === "en") { const c = cortesia(text); if (c) return c; }
     // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
     const terms = []; let scan = text;
@@ -1535,6 +1561,8 @@
       .replace(/\bno\s+dueme\b/gi, "no duerme").replace(/\b(Juan|San)\s+Evautista\b/g, "$1 Bautista")
       // teléfono dictado como "9.17 5.64" = 917 564
       .replace(/(?<![\d.,$])(\d)\.(\d{2})\s+(\d)\.(\d{2})(?![\d.,]*\d)/g, "$1$2 $3$4")
+      // "en la ad de américa express" = "en la app de American Express"
+      .replace(/\b(la|esta|su|mi)\s+(?:ad|ap|apt|aps)\s+de\b/gi, "$1 app de").replace(/\b[Aa]m[eé]rica[n]?\s+[Ee]xpress\b/g, "American Express")
       // número de serie del carro: "los 8 números del BIN" = VIN
       .replace(/\b(del|el|al|su|mi|tu|número|numero|números|numeros)\s+BIN\b/gi, "$1 VIN")
       // "apartamento" mal escrito ("No aportamento" = "No, apartamento"); "mucha huya" = "mucha bulla" (ruido)
@@ -1626,6 +1654,11 @@
     // de la grúa (Mary's Towing), no "remolque de María"
     text = text.replace(/\b[Mm]ount(?:ain)?\s?lake\s+(?:parrots|parrot|terrace|terrors|tears|terris|terrence)\b/g, "Mountlake Terrace")
       .replace(/\b([A-Z][a-z]+(?:\s[A-Z][a-z]+)?'s)\s+towing\b/g, "$1 Towing");
+    // aviso de grabación: "recorded. Monitoring and lies for compliance" = "recorded, monitored and analyzed for compliance";
+    // "this is show under pending" = "this is showing as pending"
+    text = text.replace(/\b(recorded)\.?\s+[Mm]onitor(?:ing|ed)\s+and\s+(?:lies|lice|lies?d|analy[sz]ed|analy[sz]ing)\b/g, "$1, monitored and analyzed")
+      .replace(/\b[Mm]onitoring and lies\b/g, "monitored and analyzed")
+      .replace(/\b(is|it's|it is) (?:show|shown|showing) (?:under|as|in) pending\b/gi, "$1 showing as pending");
     // "put you on a brief hold post" = "…brief hold, please"
     text = text.replace(/\b(on (?:a )?(?:quick |brief |short )?hold)\s+post\b/gi, "$1, please");
     // "I'm going to play some on a quick hold" = "place you on a quick hold"

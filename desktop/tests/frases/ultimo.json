@@ -2118,5 +2118,60 @@
   "ok": true,
   "traduccion": "Espero que tenga una noche mejor y yo me retiro para que pueda volver a la cama.",
   "fallas": []
+ },
+ "bk-01": {
+  "ok": true,
+  "traduccion": "Hasta que no se registren los cargos, no podremos abrir la reclamación de nuestra parte.",
+  "fallas": []
+ },
+ "bk-02": {
+  "ok": true,
+  "traduccion": "Una vez que se registre el cargo, le ayudaremos a abrir la reclamación.",
+  "fallas": []
+ },
+ "bk-03": {
+  "ok": true,
+  "traduccion": "Por ahora, esto aparece como pendiente. Significa que aún no se ha registrado.",
+  "fallas": []
+ },
+ "bk-04": {
+  "ok": true,
+  "traduccion": "Esta llamada puede ser registrada, monitoreada y analizada para el cumplimiento y para mejorar nuestros sistemas.",
+  "fallas": []
+ },
+ "bk-05": {
+  "ok": true,
+  "traduccion": "¿Me puede decir su nombre, por favor?",
+  "fallas": []
+ },
+ "bk-06": {
+  "ok": true,
+  "traduccion": "Simplemente puede comunicarse con nosotros.",
+  "fallas": []
+ },
+ "bk-07": {
+  "ok": true,
+  "traduccion": "Y pídales que cancelen su reserva por su parte.",
+  "fallas": []
+ },
+ "bk-08": {
+  "ok": true,
+  "traduccion": "Muchas gracias. Gracias.",
+  "fallas": []
+ },
+ "bk-09": {
+  "ok": true,
+  "traduccion": "Necesito ayuda y apoyo español con el titular de la tarjeta.",
+  "fallas": []
+ },
+ "bk-10": {
+  "ok": true,
+  "traduccion": "Los oficiales respondieron a una disputa doméstica.",
+  "fallas": []
+ },
+ "bk-11": {
+  "ok": true,
+  "traduccion": "In the Booking app, it showed as if the reservation didn't go through.",
+  "fallas": []
  }
 }
