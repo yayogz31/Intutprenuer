@@ -76,6 +76,20 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.27 (llamada de policía: arresto)
+
+- **Términos legales:** "false imprisonment" → *privación ilegal de la libertad* (antes "encarcelamiento falso");
+  "aggravated assault" → *agresión agravada*; "process the booking" → *el registro de ingreso* (antes "la reserva");
+  "bonded out" → *salir bajo fianza* (antes "expulsado"); "find guilt" → *determinar la culpabilidad*.
+- "this is Officer Burke" → *soy el oficial Burke* (antes "soy Officer Burke").
+- "the story she provided us, and the story he provided us" → *la historia que **ella** nos dio, y la que **él**
+  nos dio* (antes las dos decían "que nos proporcionó" y no se sabía quién).
+- "he'll get to explain his side of the story" → *podrá explicar su versión de los hechos* (antes "tendrá que
+  explicar su lado de la historia").
+- "at her own will" → *por su propia voluntad*; "has to be able to" → *tiene que poder*.
+- "I'm going to get out of here" (el oficial se despide) → *yo me retiro*.
+- "¿Lo vamos a poder sacar?" → *get him out* (antes "get him").
+
 ## Novedades de 0.3.26 (llamada de la cartera en el carro remolcado)
 
 - **Ya no se pierde un teléfono al traducir:** "425-475-7475. And that guy's name is Marcos." salía solo

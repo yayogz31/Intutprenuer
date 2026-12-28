@@ -6137,6 +6137,114 @@
     "Excelente",
     "gracias"
    ]
+  },
+  {
+   "id": "lp-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Hi, this is Officer Dalton. Her son is being placed under arrest for aggravated assault and false imprisonment in the second degree.",
+   "debe": [
+    "el oficial Dalton",
+    "agresión agravada",
+    "privación ilegal de la libertad"
+   ],
+   "no_debe": [
+    "Officer Dalton",
+    "encarcelamiento falso",
+    "encarcelado falsamente"
+   ]
+  },
+  {
+   "id": "lp-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "It'll take a little bit of time for them to process the booking.",
+   "debe": [
+    "registro de ingreso"
+   ],
+   "no_debe": [
+    "reserva"
+   ]
+  },
+  {
+   "id": "lp-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Before he's ready to be bonded out.",
+   "debe": [
+    "fianza"
+   ],
+   "no_debe": [
+    "expulsado"
+   ]
+  },
+  {
+   "id": "lp-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "It's not up to us to find guilt.",
+   "debe": [
+    "culpabilidad"
+   ],
+   "no_debe": [
+    "encontrar la culpa"
+   ]
+  },
+  {
+   "id": "lp-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "She has to be able to leave at her own will if she so desires.",
+   "debe": [
+    "por su propia voluntad"
+   ],
+   "no_debe": [
+    "ser capaz"
+   ]
+  },
+  {
+   "id": "lp-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "He's going to get to go talk to a judge and explain his side of the story.",
+   "debe": [
+    "versión"
+   ],
+   "no_debe": [
+    "su lado de la historia",
+    "va a tener que"
+   ]
+  },
+  {
+   "id": "lp-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Based off the story she provided us, and the story he provided us, he is being charged.",
+   "debe": [
+    "que ella nos",
+    "que él nos"
+   ]
+  },
+  {
+   "id": "lp-08",
+   "tema": "general",
+   "lang": "es",
+   "texto": "¿Lo vamos a poder sacar o a dónde se lo van a llevar?",
+   "debe": [
+    "get him out"
+   ]
+  },
+  {
+   "id": "lp-09",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I hope she has a better night and I'm going to get out of here so that she can go back to bed.",
+   "debe": [
+    "me retiro"
+   ],
+   "no_debe": [
+    "que me vaya"
+   ]
   }
  ]
 }

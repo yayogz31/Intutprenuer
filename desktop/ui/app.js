@@ -680,6 +680,8 @@
         out = out.replace(/\bto (?:put|take|bring|lower|get) (my|his|her|your|the) (wallet|purse|bag|backpack|things|stuff|documents|ID)(?: down| off| out)?\b/gi, "to get $1 $2");
       if (/\bqued[oó] en el (carro|coche|auto|vehículo|vehiculo)\b/i.test(text) && !/\b(yo|me) qued/i.test(text)) out = out.replace(/\bI(?:'m| am| was| stayed| got left| was left) (?:still )?in the car\b/g, "it was left in the car");
       out = out.replace(/\b(?:I can|I'll|I will) dial myself(?: up)?\b/g, (m) => m.replace(/ dial myself(?: up)?/, " call"));
+      // "¿Lo vamos a poder sacar?" (de la cárcel) = "get him out" (no "get him")
+      if (/\bsacar(?:lo|la|los|las)?\b|\b(?:lo|la|los|las) (?:\p{L}+ )?(?:sacar|saque|saquen)\b/iu.test(text)) out = out.replace(/\bget (him|her|them)\b(?! out| back)/g, "get $1 out");
       // "Debería estar, porque…" sin sujeto = "It should be" (no "I should be")
       if (/^\s*[Dd]ebería (estar|ser)\b/.test(text)) out = out.replace(/^(\s*)(?:I|He|She) should be\b/, "$1It should be");
       // fechas en inglés de EE. UU.: "12 October 1996" → "October 12, 1996"
@@ -781,6 +783,26 @@
           const t = /\b([A-Z][\w]*(?:\s[A-Z][\w]*)?'s\s+Towing)\b/.exec(text); if (!t) return m;
           const pre = (/^(por|de|a|en) /.exec(m) || [""])[0]; return pre + t[1];
         })
+        // llamada de policía (0.3.27): términos legales y frases del oficial
+        // false imprisonment = privación ilegal de la libertad; aggravated assault = agresión agravada
+        .replace(/\b(?:el |un )?(?:encarcelamiento|encarcelado|encarcelación|prisión|aprisionamiento) (?:falso|falsamente|falsa|ilegal)\b|\b(?:falso|falsa) (?:encarcelamiento|prisión|aprisionamiento)\b/g, (m) => (/\bfalse imprisonment\b/i.test(text) ? "privación ilegal de la libertad" : m))
+        .replace(/\bagresión con agravantes\b/g, (m) => (/\baggravated assault\b/i.test(text) ? "agresión agravada" : m))
+        // "this is Officer Burke" → "soy el oficial Burke"
+        .replace(/\b([Ss]oy|[Ee]s|[Hh]abla) (?:el )?Officer (\p{Lu}[\p{L}'-]+)/gu, "$1 el oficial $2").replace(/\bOfficer (\p{Lu}[\p{L}'-]+)/gu, "el oficial $1")
+        // "process the booking" = el registro de ingreso (no "la reserva"); "bonded out" = salir bajo fianza (no "expulsado")
+        .replace(/\b(procesen|procesar|proceser|procese|terminen|hagan) (?:la|su) reserva\b/g, (m, v) => (/\bbooking\b/i.test(text) ? `${v} el registro de ingreso` : m))
+        .replace(/\bpara ser (?:expulsado|expulsada|unido|unida|vinculado|vinculada|bonificado|bonificada|liberado con bonos)\b/g, (m) => (/\bbond(?:ed)? out\b/i.test(text) ? "para salir bajo fianza" : m))
+        // "It's not up to us to find guilt" → "determinar la culpabilidad" (no "encontrar la culpa")
+        .replace(/\b(?:encontrar|hallar|buscar) (?:la )?culpa(?:bilidad)?\b/g, (m) => (/\b(find|determine) guilt\b/i.test(text) ? "determinar la culpabilidad" : m))
+        // "She has to be able to leave at her own will" → "Ella tiene que poder irse por su propia voluntad"
+        .replace(/\btiene que ser capaz de\b/g, "tiene que poder").replace(/\b(?:a|de) su propia voluntad\b/g, "por su propia voluntad")
+        .replace(/\bsu lado de la historia\b/g, "su versión de los hechos")
+        // "I'm going to get out of here" (el oficial se despide) → "me voy a retirar" (no "que me vaya de aquí")
+        .replace(/\by que me vaya de aquí(?![\p{L}])/gu, (m) => (/\bI'?m going to get out of here\b|\bI am going to get out of here\b/i.test(text) ? "y yo me retiro" : m))
+        // "he will get to explain…" = "podrá explicar" (no "tendrá que")
+        .replace(/\b(tendrá que|va a tener que)\b/g, (m) => (/\b(?:will|'ll|going to) get to\b/i.test(text) && !/\b(?:have|has) to\b/i.test(text) ? (m === "tendrá que" ? "podrá" : "va a poder") : m))
+        // "the story she provided us, and the story he provided us" → "que ella nos dio" / "que él nos dio"
+        .replace(/\bque (?:él |ella )?nos (?:proporcionó|dio|brindó)(?![\p{L}])/gu, (() => { const who = [...text.matchAll(/\b(she|he) (?:provided|gave)(?: us)?\b/gi)].map((m) => m[1].toLowerCase()); let k = 0; return (m) => (who.length > 1 && k < who.length ? `que ${who[k++] === "she" ? "ella" : "él"} nos dio` : m); })())
         // "give us a call back" = "vuelva a llamarnos" (no "devuélvenos una llamada")
         .replace(/\b([Dd])evuélve(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c)
         .replace(/\b([Dd])evuélva(nos|me|le|les)(?: una| la)? llamada\b/g, (m, D, c) => (D === "D" ? "V" : "v") + "uelva a llamar" + c).replace(/\bVoy a tocar un poco en espera\b/g, "Lo voy a poner en espera");

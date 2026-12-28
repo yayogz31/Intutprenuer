@@ -2073,5 +2073,50 @@
   "ok": true,
   "traduccion": "Excelente. Muchas gracias, señor.",
   "fallas": []
+ },
+ "lp-01": {
+  "ok": true,
+  "traduccion": "Hola, soy el oficial Dalton. Su hijo está bajo arresto por agresión agravada y privación ilegal de la libertad en segundo grado.",
+  "fallas": []
+ },
+ "lp-02": {
+  "ok": true,
+  "traduccion": "Tomará un poco de tiempo para que puedan procesar el registro de ingreso.",
+  "fallas": []
+ },
+ "lp-03": {
+  "ok": true,
+  "traduccion": "Antes de que esté listo para salir bajo fianza.",
+  "fallas": []
+ },
+ "lp-04": {
+  "ok": true,
+  "traduccion": "No depende de nosotros determinar la culpabilidad.",
+  "fallas": []
+ },
+ "lp-05": {
+  "ok": true,
+  "traduccion": "Ella tiene que poder salir por su propia voluntad si así lo desea.",
+  "fallas": []
+ },
+ "lp-06": {
+  "ok": true,
+  "traduccion": "Va a hablar con un juez y explicar su versión de la historia.",
+  "fallas": []
+ },
+ "lp-07": {
+  "ok": true,
+  "traduccion": "Basado en la historia que ella nos dio, y la historia que él nos dio, está siendo acusado.",
+  "fallas": []
+ },
+ "lp-08": {
+  "ok": true,
+  "traduccion": "Are we going to be able to get him out or where he's going to be taken?",
+  "fallas": []
+ },
+ "lp-09": {
+  "ok": true,
+  "traduccion": "Espero que tenga una noche mejor y yo me retiro para que pueda volver a la cama.",
+  "fallas": []
  }
 }
