@@ -498,6 +498,7 @@
     zx: new Set(),          // términos que el traductor cambió en esta llamada: se piden ya protegidos (más rápido)
     quick: new Map(),       // correcciones rápidas de esta llamada: "oído→correcto|tema" → { heard, correct, dom, n, re }
     gender: { m: 0, f: 0 }, // ¿de quién se habla: "él" o "ella"? (solo contadores; para los pronombres al traducir)
+    it: false,              // ¿es una llamada de soporte? (contraseñas, mesa de ayuda)
     work: false,            // ¿se ha hablado del trabajo? ("compañero" = co-worker, no "partner")
     count: 0,
   });
@@ -645,7 +646,7 @@
     if (/\d/.test(text) && /^[\s\d().,:;\/+#$%-]+$/.test(text)) return text.trim();
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
-    let out = await applyTopic(text, out0, from, call);
+    let out = soporteOut(text, await applyTopic(text, out0, from, call), from);
     // "tengo la del registro" en una llamada de un carro = la tarjeta de circulación (registration), no "log/record"
     if (from === "es" && /\bregistro\b/i.test(text) && (/\b(carro|vehículo|vehiculo|título|titulo|grúa|grua|placas|troca)\b/i.test(text)
       || (session && session.recent.some((a) => /\b(vehicle|car|title|registration|tow|towed|vehiculo|carro|titulo|grua|placas)\b/.test(a.n || ""))))) {
@@ -747,7 +748,7 @@
       if (mes) return { January: "Enero", February: "Febrero", March: "Marzo", April: "Abril", May: "Mayo", June: "Junio", July: "Julio",
         August: "Agosto", September: "Septiembre", October: "Octubre", November: "Noviembre", December: "Diciembre" }[mes[1]] + (mes[2] || ".");
       // "Thank you" sin punto: el traductor inventa "Gracias por su interés / evaluación / calificación" (llamada del usuario, 0.3.18)
-      if (!/\b(for|interest|rating|evaluation|feedback|review)\b/i.test(text)) out = out.replace(/\b(Gracias|gracias) por (?:su|tu) (?:interés|evaluación|calificación|valoración|comprensión)\b/g, "$1");
+      if (!/\b(for|interest|rating|evaluation|feedback|review)\b/i.test(text)) out = out.replace(/\b(Gracias|gracias) por (?:sus?|tus?) (?:interés|evaluación|calificación|valoración|comprensión|comentarios?)\b/g, "$1");
       // "I'm going to go ahead and add…" → "Voy a agregar…" (no "Voy a seguir adelante y añadir")
       if (/\bgo(?:ing)? ahead and\b/i.test(text)) out = out.replace(/\b([Vv]oy|[Vv]amos) a seguir adelante y (\p{L}+r(?:le|les|lo|la|los|las)?)\b/gu, "$1 a $2")
         .replace(/\b([Vv]oy|[Vv]amos) a seguir adelante y les haré saber\b/g, (m, v) => (v[0] === "V" ? "Les" : "les") + " voy a avisar")
@@ -1066,11 +1067,69 @@
   /** "¿Y si puedo comer de todo?" casi siempre es "¿Y sí puedo…?" (pide permiso), no "¿Y qué tal si…?":
    *  el traductor daba "What if I can eat everything?". Solo preguntas cortas, sin coma ni otra pregunta dentro. */
   const SI_ENF = /¿\s*(y\s+)si(\s+(?:no\s+)?(?:puedo|puede|podemos|pueden|podría|debo|debe)\s+[^,¿?]*\?)/giu;
-  const darSolo = (t) => esAcentos(esModismos(t).replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
+  const darSolo = (t) => esAcentos(esModismos(esSoporte(t)).replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
   /** Modismos del español hablado que el traductor entendía al revés (solo para el traductor; la fila no cambia).
    *  "yo nomás estoy tomando…" = "solo" (salía "I'm not taking"); "tengo harta gripa" = "mucha" (salía "enough flu");
    *  "ya tenía unos tres meses que fui" = "hacía tres meses" (salía "I was three months old");
    *  "me pico la sangre / el dedo" = medirse el azúcar (salía "drink my blood"). */
+  /** Llamada a la mesa de ayuda (0.3.30): contraseñas, inicio de sesión y menús telefónicos. */
+  const IT_RE = /\b(service desk|help desk|passwords?|log(?:ging)? ?in|username|user account|contraseñas?|iniciar sesión|cuenta de red|mesa de (?:ayuda|servicio)|cuenta está bloqueada)(?![\p{L}])/iu;
+  const esIT = (t) => IT_RE.test(t) || !!(session && session.it);
+  /** Español → antes de traducir. */
+  function esSoporte(t) {
+    // el menú saluda por el nombre: "Gracias por llamar Marta Ruiz" = "Thank you for calling, Marta Ruiz"
+    t = t.replace(/\b(gracias por llamar)\s+(?=\p{Lu}\p{Ll})/giu, "$1, ").replace(/\bpara efectos de calidad en el servicio\b/gi, (m) => (m[0] === "P" ? "Para" : "para") + " fines de calidad")
+      // "entre octubre, el 14 de octubre" = "(entré) en octubre" (salía "between October 14th")
+      .replace(/\bentre (enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre),?\s+(?:el|del?)\s+(\d{1,2} de \1)(?![\p{L}])/giu, "en $1, el $2");
+    if (/\b(contraseña|clave)\b/i.test(t)) t = t.replace(/\b(?:se )?(?:me )?venció(?![\p{L}])/giu, "expiró").replace(/\bvencida\b/gi, "expirada");
+    if (esIT(t) || /\bclave es\s+\d/i.test(t)) t = t.replace(/\b(la|mi|su|una|esa|esta) clave\b/gi, "$1 contraseña")
+      .replace(/\b(desbloquear|restablecer|resetear) el usuario\b/gi, "$1 mi cuenta de usuario");
+    return t;
+  }
+  /** Inglés → antes de traducir. */
+  function enSoporte(t) {
+    return t.replace(/^(\s*)interpreter,?\s+(?=(?:please\s+)?(?:do not|don't)\b)/i, "$1Interpreter, ")
+      .replace(/\bopening (?:statement )?disclosure\b/gi, "opening notice")
+      .replace(/\b(contacting|calling|reached|to|from) (\p{Lu}[\p{L}-]+) (service|help) desk\b/giu, (m, v, n, k) => (/^(the|our|your|an?|my|this|IT)$/i.test(n) ? m : `${v} the ${k.toLowerCase()} desk of ${n}`))
+      .replace(/\bIT (help|service) desk\b/gi, "technical $1 desk")
+      .replace(/\bwill (?:this|that) be your (.{3,40}?) password reset\b/gi, "is this to reset your $1 password")
+      .replace(/\b(only|just)(?: the)? date and(?: the)? month\b/gi, "$1 the day and the month")
+      .replace(/\bnational ID social security number\b/gi, "national ID, social security number,")
+      .replace(/\b[Ii]s (the|your|my) password case[\s-]sensitive\b/g, "Does $1 password distinguish between uppercase and lowercase letters")
+      .replace(/\bpasswords? is case[\s-]sensitive\b/gi, "password distinguishes between uppercase and lowercase letters");
+  }
+  /** Después de traducir. */
+  function soporteOut(text, out, from) {
+    if (from === "es") {
+      // "tecla numeral", "tecla de gato", "signo de número" (#) = pound key
+      if (/\btecla (?:de )?(?:numeral|n[uú]mero|gato)\b|\bsigno (?:de )?(?:n[uú]mero|gato|numeral)\b/i.test(text))
+        out = out.replace(/\b(?:numeral|number|cat|hash|gato) key\b/gi, "pound key").replace(/\b(?:numeral|number|cat|hash) sign\b/gi, "pound sign").replace(/\bCheck (?=the pound)/g, "Press ");
+      if (!esIT(text)) return out;
+      // en la mesa de ayuda, "está entrando / ya entró / no me deja entrar" habla del sistema, no de una persona
+      if (!/\b(él|ella|hij[oa]|esposo|esposa|hermano|hermana|compañer[oa]|señora?|casa|cuarto)(?![\p{L}])/iu.test(text)) {
+        if (/(^|[.!?,¿¡]\s*)(?:ya )?est[aá] entrando(?![\p{L}])/iu.test(text)) out = out.replace(/\b(?:He|She|It|You)(?:'s| is|'re| are) (?:already )?(?:coming in|entering|getting in|going in)\b/gi, "It's logging in");
+        if (/(^|[.!?,¿¡]\s*)(?:ok,? |okay,? |sí,? )?ya entr[oó](?![\p{L}])/iu.test(text)) out = out.replace(/\b(?:He's|She's|It's) (?:already )?in\b|\b(?:He|She|It)(?:'s| has)? (?:already )?(?:came in|come in|entered|got in|went in|walked in)(?: already)?\b|\bI(?:'m| am| already)? (?:already )?(?:in|came in|entered|got in)\b/g, "It logged in");
+        if (/\bme deja (?:entrar|ingresar|iniciar|cambiar|poner)/i.test(text)) out = out.replace(/\b(?:He|She) (won't|doesn't|didn't|wouldn't) let\b/g, "It $1 let").replace(/\b(?:he|she) (won't|doesn't|didn't|wouldn't) let\b/g, "it $1 let").replace(/\blet me in\b/g, "let me log in");
+      }
+      if (/\bme sale que\b/i.test(text)) out = out.replace(/\bI (?:find|get|see)(?: that)?\b/g, "It says").replace(/\bit shows that\b/g, "It says");
+      if (/\bcorreos?\b/i.test(text) && !/\b(postal|carta|paquete|por correo)\b/i.test(text)) out = out.replace(/\b(a|my|your|his|her|the) mail\b/gi, (m, d) => (d === "a" ? "an" : d) + " email");
+      return out;
+    }
+    // "service desk" / "help desk" = mesa de servicio / mesa de ayuda (no "mostrador" ni "escritorio")
+    if (/\b(service|help) desk\b/i.test(text)) {
+      const n = (/\bhelp desk\b/i.test(text) ? "mesa de ayuda" : "mesa de servicio") + (/\bIT (?:help|service) desk\b/.test(text) ? " técnica" : "");
+      if (!/\bcustomer\b/i.test(text)) out = out.replace(/\b(mesa de servicio|servicio) al cliente\b/gi, "$1");
+      out = out.replace(/\b(al|del|el|un) ((?:mostrador|escritorio|servicio|centro|departamento) (?:de (?:servicios?|ayuda|asistencia|atención|soporte)(?: técnic[oa])?|técnico))(?![\p{L}])/giu, (m, a) => ({ al: "a la ", del: "de la ", el: "la ", un: "una " })[a.toLowerCase()] + n)
+        .replace(/\b(?:mesa|escritorio|mostrador) de (?:servicios?|ayuda|asistencia)(?: técnic[oa])?(?![\p{L}])/giu, n);
+    }
+    // aviso inicial del intérprete ("opening statement disclosure")
+    if (/\bopening (?:statement )?disclosure\b/i.test(text)) out = out.replace(/\b(?:la|el) (?:\p{L}+ )?(?:declaración|nota|aviso|información|notificación) (?:inicial|de apertura)(?![\p{L}])/giu, "el aviso inicial");
+    // número de reporte de soporte: "ticket" (no "billete", "boleto" ni "multa")
+    if (/\btickets?\b/i.test(text) && esIT(text) && !/\b(parking|traffic|speeding|plane|bus|train|lottery|court)\b/i.test(text))
+      out = out.replace(/\b(una|la) (?:multa|entrada)\b/gi, (m, a) => (a.toLowerCase() === "una" ? "un" : "el") + " ticket").replace(/\b(?:billete|boleto|multa|entrada)(s?)\b/gi, "ticket$1");
+    if (/\bcall\b/i.test(text)) out = out.replace(/\besta convocatoria\b/g, "esta llamada");
+    return out;
+  }
   const WORK_RE = /\b(co-?workers?|workplace|compañer[oa]s? de(?:l)? trabajo)\b/i;
   /** Llamada de acoso en el trabajo (0.3.29): frases que el traductor entendía al revés. */
   function esTrabajo(t) {
@@ -1189,7 +1248,7 @@
       const outs = await Promise.all(parts.map((p) => (isNum(p) ? Promise.resolve(p.trim()) : translateRaw(p, from, quick, call))));
       return outs.some((o) => o == null) ? null : outs.join(" ");
     }
-    let src = from === "en" ? spokenDigits(spokenHundreds(enMuletillas(text))) : darSolo(text);
+    let src = from === "en" ? spokenDigits(spokenHundreds(enSoporte(enMuletillas(text)))) : darSolo(text);
     // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
     // traductor y después se quitan las comillas
     // frase cortada en un artículo ("I'm contacting you regarding a...", "calling about the..."): el traductor inventaba
@@ -1263,7 +1322,11 @@
   const ES_W = new Set("el la los las de del que y en un una es por con para mi su no se lo me le al pero como muy tambien tengo esta estoy fue hay porque cuando donde usted senor senora gracias hola si ya mas yo nos les sus este esto eso ella va van ser son era estaba voy vamos quiero puedo tiene tienen hace ahorita bueno pues entonces nada todo aqui ahi ahora bien dijo digo sea soy eres somos duerme nada todos todo esta estan".split(" "));
   const EN_W = new Set("the and to of a in is it you i my that for on with have was this are be your me we he she they not do did can will would what when where there here hello thank thanks yes no please an at as but so if or from just".split(" "));
   /** Claramente español: 3+ palabras frecuentes del español y ninguna del inglés (o acentos/ñ/¿ y 2+). */
+  const ES_SOLO = new Set("bem bien correcto correcta exacto claro perfecto gracias bueno si sale okay ok".split(" "));
   function clearlySpanish(t) {
+    // respuestas cortas ("Bem, correcto."): todas las palabras son del español, y al menos una no es "ok"
+    const w0 = strip(t).replace(/[^\p{L}\s']/gu, " ").split(/\s+/).filter(Boolean);
+    if (w0.length && w0.length <= 4 && w0.every((w) => ES_SOLO.has(w)) && w0.some((w) => !/^ok(ay)?$/.test(w))) return true;
     let es = 0, en = 0;
     for (const w of strip(t).replace(/[^\p{L}\s']/gu, " ").split(/\s+/)) { if (ES_W.has(w)) es++; if (EN_W.has(w)) en++; }
     return en === 0 && (es >= 3 || (es >= 2 && /[ñáéíóú¿¡]/i.test(t)));
@@ -1351,6 +1414,7 @@
     for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
     return d[m][n];
   }
+  const STOCK_RE = /^\s*(?:thank you(?: so much| very much)?|thanks|gracias|muchas gracias)[.!]?\s*$/i;
   function applyRefinement(job, text) {
     if (!session || !job.row.isConnected || !job.part) return;
     const row = job.row, part = job.part;
@@ -1359,7 +1423,10 @@
     if (det && det !== job.lang) {
       // Whisper devolvió el otro idioma: si el motor rápido era claramente de su idioma, Whisper tradujo → se descarta
       if (job.keepLang || (fastLang === job.lang && !job.forced)) return;
-      if (row._lang === job.lang && row._parts.length === 1) { flipRowLang(row, true); job.lang = det; job.forced = true; }
+      // en una fila con varias partes no se puede cambiar de columna: se conserva lo que oyó el motor rápido
+      // (antes quedaba una frase en inglés dentro de la columna de español)
+      if (row._lang !== job.lang || row._parts.length !== 1) return;
+      flipRowLang(row, true); job.lang = det; job.forced = true;
     }
     text = fixHours(contextFixes(applyFixes(text), det || job.lang));
     // el modelo preciso a veces repite al inicio el final de la parte anterior ("19" + "19 At his age")
@@ -1370,6 +1437,12 @@
     // solo acentos, comas o mayúsculas ("credito" → "crédito"): siempre seguro
     const sameWords = words(text).join(" ") === words(part.text).join(" ");
     if (!sameWords && !job.forced && !safeRefinement(part, text)) return;
+    // ruido que el modelo preciso convierte en otro "Thank you." justo después de uno igual: la fila sobra
+    const prevRow = row.previousElementSibling;
+    if (!sameWords && row._parts.length === 1 && !STOCK_RE.test(part.text) && STOCK_RE.test(text) && words(part.text).length <= 2 && prevRow && prevRow._text
+      && words(prevRow._text).join(" ") === words(text).join(" ") && (row._t || 0) - (prevRow._t || 0) < 20000) {
+      dropPartKeys(new Set([part.id])); withStableScroll(() => row.remove()); return;
+    }
     const a = analyze(text);
     const now = Date.now();
     for (const e of a.terms) if (!job.terms.has(e)) {
@@ -1402,6 +1475,8 @@
     if (!row || !session || !row.isConnected || !row._parts) return;
     row.classList.remove("refining", "langcheck");
     if (!text || lang !== row._lang) return;
+    const det = detectTextLang(text);
+    if (det && det !== lang) return;   // el modelo preciso tradujo la fila en vez de transcribirla
     text = fixHours(contextFixes(applyFixes(text), lang));
     text = collapseRepeatNum(dropOverlap((row.previousElementSibling && row.previousElementSibling._text) || "", text, row._text), row._text);
     if (words(text).join(" ") === words(row._text).join(" ")) return;
@@ -1627,6 +1702,11 @@
       .replace(STATE_ZIP, (m, city, st, a, b) => (/^(en|in|de|of|to|a|the|el|la)$/i.test(city) ? `${city} ${cap1(st)} ${a}${b}` : `${cap1(city)}, ${cap1(st)} ${a}${b}`));
   }
   function contextFixes(text, lang) {
+    // mesa de ayuda (0.3.30): "siate siate 4" = siete siete 4; "lo que escúteré fue" = escuché; "Bem" = Bien
+    if (lang === "es") text = text.replace(/(?<![\p{L}])siate(?![\p{L}])/giu, (m) => (m[0] === "S" ? "Siete" : "siete")).replace(/(?<![\p{L}])esc[uú]t[eé]r[eé](?![\p{L}])/giu, "escuché")
+      .replace(/(^|[.!?]\s*)Bem(?=\s*[,.!]|\s*$)/g, "$1Bien");
+    // dígitos dictados pegados con coma ("5 4 8 9,1 9"): el traductor los volvía decimal ("9.1")
+    if (lang === "en" || lang === "es") text = text.replace(/(?<=(?<![\d.,])\d[\s,]+)(\d),(\d)(?=(?:[\s,]+\d)(?!\d)|\s*[.]?\s*$)/g, "$1, $2");
     if (lang === "en" || lang === "es") text = commonFixes(digitWords(text, lang));
     // dígitos dictados que el reconocimiento junta con punto ("5.8, 24, 11" → "5, 8, 24, 11"): en español un
     // decimal de un dígito seguido de una lista de números es un dictado
@@ -1680,6 +1760,10 @@
     if (lang !== "en") return text;
     // "Thank you Okay." sin pausa: el traductor lo convertía en otra cosa ("Gracias por su evaluación")
     text = text.replace(/\b(Thank you|Thanks)\s+(Okay|OK|Ok|Bye|Yes|Yeah|All right|Alright)\b/g, "$1. $2");
+    // mesa de ayuda (0.3.30): "the server's desk" = service desk; "going to the service desk" = calling;
+    // "when we rehired, month and year" = when were you hired; "the Thank you." = Thank you
+    text = text.replace(/\bserver(?:'?s|s')? desk\b/gi, "service desk").replace(/\b([Tt]hank you for) going to (the (?:service|help) desk)\b/g, "$1 calling $2")
+      .replace(/\bwhen we (?:re-?)?hired(?=,?\s+(?:the\s+)?(?:month|day|date|year)\b)/gi, "when were you hired").replace(/\b(when were you hired,?\s+(?:the\s+)?(?:month|day|date|year)(?: and (?:the )?(?:month|day|year))?)\.?\s*$/i, "$1?").replace(/^\s*(?:the|a)\s+(?=thank you[.!]?\s*$)/i, "");
     const ins = INS_CTX.test(text) || (session && leadDomain() === "seguros");
     if (ins) {
       text = text.replace(/\b(file|filed|filing|open|opened|submit|submitted|my|the|a|your|new|this|that|same|insurance)\s+games?\b/gi, (m, w) => `${w} claim`)
@@ -1826,7 +1910,7 @@
     lang = lang || langOf();
     // en Auto, una frase marcada inglés que es claramente español ("Yo soy driver. Yo soy driver.", "No duerme nada")
     // va a la columna ES desde el principio (antes quedaba en EN y se "traducía" al español)
-    if (opts.auto && lang === "en" && clearlySpanish(text)) lang = "es";
+    if (opts.auto && lang === "en" && clearlySpanish(text)) { lang = "es"; text = tidy(text, "es"); }
     else if (opts.auto && lang === "es" && clearlyEnglish(text)) lang = "en";
     // audio poco claro (el motor rápido no está seguro): se muestra atenuado y Whisper lo revisa primero
     const nWords = text.split(/\s+/).length;
@@ -1937,6 +2021,7 @@
     if (a.doms.length) sendHints();
 
     if (WORK_RE.test(text)) session.work = true;
+    if (IT_RE.test(text)) session.it = true;
     session.recent.push(a); if (session.recent.length > 3) session.recent.shift();
     countGender(text, lang);
     updatePriority(a, kr.items || []);   // Routine / Important / Urgent

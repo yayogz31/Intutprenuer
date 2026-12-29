@@ -59,6 +59,11 @@ pub fn clean(raw: &str) -> String {
     if t.trim_matches(|c: char| !c.is_alphanumeric()).eq_ignore_ascii_case("you") {
         return String::new();
     }
+    // la frase completa es solo el nombre de un sonido ("Phone ringing."): no es habla
+    static SND2: OnceLock<Regex> = OnceLock::new();
+    if re(&SND2, r"(?i)^(?:(?:tele)?phone (?:is )?(?:ringing|rings)|(?:upbeat |soft )?music playing|dial tone|keyboard clicking|indistinct chatter)[.!]?$").is_match(&t) {
+        return String::new();
+    }
     if is_hallucination(&t) || is_repetitive(&t) {
         return String::new();
     }
@@ -277,6 +282,8 @@ mod tests {
     fn limpia() {
         assert_eq!(clean(" [Music] Hello there. "), "Hello there.");
         assert_eq!(clean("Gracias por ver el video"), "");
+        assert_eq!(clean("Phone ringing."), "");
+        assert_eq!(clean("My phone is ringing, one second."), "My phone is ringing, one second.");
         assert_eq!(clean("the 6th, 7th, 8th"), "the 6 7 8");
         assert_eq!(clean("no no no no"), "no");
         assert_eq!(clean("4 4 4 4"), "4 4 4 4");

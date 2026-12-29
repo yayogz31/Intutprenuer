@@ -7345,6 +7345,929 @@
     "grazed",
     "rubbed"
    ]
+  },
+  {
+   "id": "md-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "interpreter do not say the opening statement disclosure on this call.",
+   "debe": [
+    "Intérprete, no diga el aviso inicial en esta llamada"
+   ],
+   "no_debe": [
+    "no dice",
+    "descripción"
+   ]
+  },
+  {
+   "id": "md-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Interpreter, please do not say the opening disclosure on this call.",
+   "debe": [
+    "no diga",
+    "aviso inicial"
+   ],
+   "no_debe": [
+    "no dice"
+   ]
+  },
+  {
+   "id": "md-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "You and the caller will be automatically redirected to a representative shortly.",
+   "debe": [
+    "la persona que llama",
+    "representante"
+   ]
+  },
+  {
+   "id": "md-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Another caller is being connected.",
+   "debe": [
+    "conecta"
+   ]
+  },
+  {
+   "id": "md-05",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Presione la tecla numeral para continuar.",
+   "debe": [
+    "pound key"
+   ],
+   "no_debe": [
+    "numeral key"
+   ]
+  },
+  {
+   "id": "md-06",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ingrese su número de empleado seguido de la tecla numeral.",
+   "debe": [
+    "pound key"
+   ],
+   "no_debe": [
+    "numeral key"
+   ]
+  },
+  {
+   "id": "md-07",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Marque el signo de número o la tecla de gato para terminar.",
+   "debe": [
+    "pound"
+   ],
+   "no_debe": [
+    "cat"
+   ]
+  },
+  {
+   "id": "md-08",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Lo que escuché fue cuatro Uno. Nueve. 6, 1, 1, 8.",
+   "debe": [
+    "What I heard was"
+   ],
+   "no_debe": [
+    "Ones",
+    "covered"
+   ],
+   "datos": [
+    "6, 1, 1, 8"
+   ]
+  },
+  {
+   "id": "md-09",
+   "tema": "general",
+   "lang": "es",
+   "texto": "lo que escúteré fue.",
+   "debe": [
+    "What I heard was"
+   ],
+   "no_debe": [
+    "cover",
+    "going to"
+   ]
+  },
+  {
+   "id": "md-10",
+   "tema": "general",
+   "lang": "es",
+   "texto": "siate siate 4. Cinco.",
+   "debe": [
+    "7 7 4"
+   ],
+   "no_debe": [
+    "sit"
+   ]
+  },
+  {
+   "id": "md-11",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Seis siate 2. Ocho.",
+   "debe": [
+    "6 7 2"
+   ],
+   "no_debe": [
+    "sit"
+   ]
+  },
+  {
+   "id": "md-12",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Si está correcto presione 1. Para cambiarlo presione 2.",
+   "debe": [
+    "press 1",
+    "press 2",
+    "correct"
+   ]
+  },
+  {
+   "id": "md-13",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Si es correcto, oprima 1. Si desea cambiarlo, oprima 2.",
+   "debe": [
+    "press 1",
+    "press 2"
+   ]
+  },
+  {
+   "id": "md-14",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ingrese su numero de identificación de empleado. Si no tiene su identificación de empleado,",
+   "debe": [
+    "employee ID"
+   ]
+  },
+  {
+   "id": "md-15",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Gracias por llamar Marta Ruiz. Para efectos de calidad en el servicio, su llamada será grabada.",
+   "debe": [
+    "for calling, Marta Ruiz",
+    "recorded",
+    "quality"
+   ],
+   "no_debe": [
+    "quality service purposes"
+   ]
+  },
+  {
+   "id": "md-16",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Si no desea que su llamada sea grabada, pulse 1 ahora.",
+   "debe": [
+    "press 1 now",
+    "recorded"
+   ]
+  },
+  {
+   "id": "md-17",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Por favor manténgase en la línea para el próximo agente disponible.",
+   "debe": [
+    "next available agent"
+   ]
+  },
+  {
+   "id": "md-18",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Thank you for contacting Acme Service Desk. My name is Omar.",
+   "debe": [
+    "mesa de servicio|mesa de ayuda",
+    "Acme",
+    "Omar"
+   ],
+   "no_debe": [
+    "escritorio",
+    "al cliente"
+   ]
+  },
+  {
+   "id": "md-19",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, thank you for going to the server's desk. Have a good one.",
+   "debe": [
+    "mesa de servicio",
+    "llamar|comunicarse|contactar"
+   ],
+   "no_debe": [
+    "escritorio",
+    "servidor",
+    "ir al|ir a la"
+   ]
+  },
+  {
+   "id": "md-20",
+   "tema": "general",
+   "lang": "en",
+   "texto": "You have reached the IT help desk.",
+   "debe": [
+    "mesa de ayuda técnica"
+   ],
+   "no_debe": [
+    "escritorio"
+   ]
+  },
+  {
+   "id": "md-21",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I will transfer you to the service desk.",
+   "debe": [
+    "mesa de servicio"
+   ],
+   "no_debe": [
+    "escritorio",
+    "mostrador"
+   ]
+  },
+  {
+   "id": "md-22",
+   "tema": "general",
+   "lang": "en",
+   "texto": "How may I assist the user?",
+   "debe": [
+    "¿Cómo puedo ayudar al usuario?"
+   ]
+  },
+  {
+   "id": "md-23",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Bem, correcto.",
+   "debe": [
+    "right|correct"
+   ],
+   "no_debe": [
+    "Bem"
+   ]
+  },
+  {
+   "id": "md-25",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, will this be your network account password reset?",
+   "debe": [
+    "contraseña",
+    "cuenta de red",
+    "restablec"
+   ],
+   "no_debe": [
+    "¿Será este el restablecimiento"
+   ]
+  },
+  {
+   "id": "md-26",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I need to reset my password.",
+   "debe": [
+    "restablecer mi contraseña"
+   ]
+  },
+  {
+   "id": "md-27",
+   "tema": "general",
+   "lang": "en",
+   "texto": "So we have a verification process. Let's start with your employee ID.",
+   "debe": [
+    "proceso de verificación",
+    "identificación de empleado|número de empleado"
+   ]
+  },
+  {
+   "id": "md-28",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay. And when we rehired, month and year.",
+   "debe": [
+    "cuándo",
+    "contrat",
+    "mes y año",
+    "¿"
+   ],
+   "no_debe": [
+    "recontratamos",
+    "volvimos a contratar"
+   ]
+  },
+  {
+   "id": "md-29",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And when were you hired, month and year?",
+   "debe": [
+    "contrat",
+    "mes y"
+   ]
+  },
+  {
+   "id": "md-30",
+   "tema": "general",
+   "lang": "en",
+   "texto": "What is your hire date?",
+   "debe": [
+    "fecha de contratación|fecha de ingreso"
+   ]
+  },
+  {
+   "id": "md-31",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The user was rehired in 2019.",
+   "debe": [
+    "2019",
+    "contrat"
+   ]
+  },
+  {
+   "id": "md-32",
+   "tema": "general",
+   "lang": "en",
+   "texto": "and your date of birth, only date and the month.",
+   "debe": [
+    "fecha de nacimiento",
+    "solo el día y el mes"
+   ],
+   "no_debe": [
+    "solo la fecha y el mes"
+   ]
+  },
+  {
+   "id": "md-33",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Your birth date, just the date and month please.",
+   "debe": [
+    "el día y el mes"
+   ],
+   "no_debe": [
+    "la fecha y el mes"
+   ]
+  },
+  {
+   "id": "md-34",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The appointment date and the month are on the letter.",
+   "debe": [
+    "fecha"
+   ]
+  },
+  {
+   "id": "md-35",
+   "tema": "general",
+   "lang": "en",
+   "texto": "the last four digits of your national ID social security number or CURP number.",
+   "debe": [
+    "últimos cuatro dígitos",
+    "seguro social",
+    "CURP"
+   ],
+   "no_debe": [
+    "identificación nacional de seguro social"
+   ]
+  },
+  {
+   "id": "md-36",
+   "tema": "general",
+   "lang": "en",
+   "texto": "What is your supervisor name?",
+   "debe": [
+    "nombre de su supervisor"
+   ]
+  },
+  {
+   "id": "md-37",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Diego Salas that time.",
+   "debe": [
+    "Diego Salas"
+   ]
+  },
+  {
+   "id": "md-38",
+   "tema": "general",
+   "lang": "es",
+   "texto": "de 03-2018.",
+   "debe": [
+    "03-2018"
+   ]
+  },
+  {
+   "id": "md-39",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Fue entre octubre, el 14 de octubre del 2018.",
+   "debe": [
+    "October 14"
+   ],
+   "datos": [
+    "2018"
+   ]
+  },
+  {
+   "id": "md-40",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ok, 50 y 80, 20 y 90.",
+   "debe": [
+    "50 and 80, 20 and 90"
+   ],
+   "datos": [
+    "50",
+    "80",
+    "20",
+    "90"
+   ]
+  },
+  {
+   "id": "md-41",
+   "tema": "general",
+   "lang": "es",
+   "texto": "4, 8, 2, 4, 8, 2, 9, 1, 6, 1, 6, 2, 4, 8 9,1 9",
+   "debe": [
+    "9, 1 9|9,1 9|9 1 9"
+   ],
+   "no_debe": [
+    "9.1"
+   ]
+  },
+  {
+   "id": "md-42",
+   "tema": "general",
+   "lang": "es",
+   "texto": "La clave es 6 2 4 8 9,1 9",
+   "debe": [
+    "9, 1 9|9,1 9|9 1 9"
+   ],
+   "no_debe": [
+    "9.1"
+   ]
+  },
+  {
+   "id": "md-43",
+   "tema": "general",
+   "lang": "es",
+   "texto": "El total es de 9,1 por ciento.",
+   "debe": [
+    "9.1"
+   ]
+  },
+  {
+   "id": "md-44",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay it is 624 3 8 9 5, 2 5, 2",
+   "debe": [
+    "624 3 8 9 5, 2 5, 2"
+   ],
+   "no_debe": [
+    "5.2",
+    "5,2"
+   ]
+  },
+  {
+   "id": "md-45",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And please be ready to note down your new password.",
+   "debe": [
+    "anotar su nueva contraseña"
+   ]
+  },
+  {
+   "id": "md-46",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Interpreter, you can repeat the password and then you can share it with the user.",
+   "debe": [
+    "Intérprete",
+    "contraseña",
+    "compart|dársela|decírsela"
+   ]
+  },
+  {
+   "id": "md-47",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Please try to log in and let me know if it works fine for you.",
+   "debe": [
+    "iniciar sesión",
+    "funciona"
+   ]
+  },
+  {
+   "id": "md-48",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Está entrando, déjame...",
+   "contexto": [
+    [
+     "Are you able to log in with the new password?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "logging in|loading"
+   ],
+   "no_debe": [
+    "He's coming",
+    "She's coming",
+    "coming in"
+   ]
+  },
+  {
+   "id": "md-49",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ya entró, gracias.",
+   "contexto": [
+    [
+     "Are you able to log in with the new password?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "logged in|I'm in|it went through|it let me in"
+   ],
+   "no_debe": [
+    "He came",
+    "He's in",
+    "he already"
+   ]
+  },
+  {
+   "id": "md-50",
+   "tema": "general",
+   "lang": "es",
+   "texto": "No me deja entrar.",
+   "contexto": [
+    [
+     "Are you able to log in with the new password?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "let me log in|let me in"
+   ],
+   "no_debe": [
+    "He won't",
+    "He doesn't",
+    "She"
+   ]
+  },
+  {
+   "id": "md-51",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Me sale que la contraseña es incorrecta.",
+   "contexto": [
+    [
+     "Are you able to log in with the new password?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "password",
+    "incorrect|wrong"
+   ],
+   "no_debe": [
+    "comes out to me",
+    "I get out"
+   ]
+  },
+  {
+   "id": "md-52",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mi hermano está entrando a la casa.",
+   "debe": [
+    "brother",
+    "house"
+   ],
+   "no_debe": [
+    "logging"
+   ]
+  },
+  {
+   "id": "md-53",
+   "tema": "general",
+   "lang": "en",
+   "texto": "the Thank you.",
+   "debe": [
+    "Gracias"
+   ],
+   "no_debe": [
+    "comentario",
+    "atención"
+   ]
+  },
+  {
+   "id": "md-54",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The thank you.",
+   "debe": [
+    "Gracias"
+   ],
+   "no_debe": [
+    "comentario"
+   ]
+  },
+  {
+   "id": "md-55",
+   "tema": "general",
+   "lang": "en",
+   "texto": "OK. Anything else you want me to assist you with?",
+   "debe": [
+    "¿",
+    " ayud"
+   ]
+  },
+  {
+   "id": "md-56",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Do you have one more phone?",
+   "debe": [
+    "otro teléfono|un teléfono más"
+   ]
+  },
+  {
+   "id": "md-57",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Se me olvidó la contraseña de mi cuenta de red.",
+   "debe": [
+    "forgot",
+    "password",
+    "network account"
+   ],
+   "no_debe": [
+    "net account"
+   ]
+  },
+  {
+   "id": "md-58",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mi cuenta está bloqueada y no puedo entrar a mi correo.",
+   "debe": [
+    "account",
+    "locked",
+    "email"
+   ],
+   "no_debe": [
+    "blocked",
+    "my mail"
+   ]
+  },
+  {
+   "id": "md-59",
+   "tema": "general",
+   "lang": "es",
+   "texto": "¿Me puede desbloquear el usuario?",
+   "contexto": [
+    [
+     "Thank you for calling the service desk. How may I assist the user?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "unlock"
+   ],
+   "no_debe": [
+    "Can the user"
+   ]
+  },
+  {
+   "id": "md-60",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Quiero restablecer mi contraseña porque ya venció.",
+   "debe": [
+    "reset",
+    "password",
+    "expired"
+   ]
+  },
+  {
+   "id": "md-61",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Your account has been unlocked.",
+   "debe": [
+    "desbloque"
+   ]
+  },
+  {
+   "id": "md-62",
+   "tema": "general",
+   "lang": "en",
+   "texto": "You will get a temporary password and you must change it at first login.",
+   "debe": [
+    "contraseña temporal",
+    "cambiar"
+   ]
+  },
+  {
+   "id": "md-63",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Is the password case sensitive?",
+   "debe": [
+    "mayúsculas"
+   ],
+   "no_debe": [
+    "caso"
+   ]
+  },
+  {
+   "id": "md-64",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The first letter is uppercase and the rest are lowercase.",
+   "debe": [
+    "mayúscula",
+    "minúscula"
+   ]
+  },
+  {
+   "id": "md-65",
+   "tema": "general",
+   "lang": "en",
+   "texto": "What is the ticket number?",
+   "contexto": [
+    [
+     "Thank you for calling the service desk. How may I assist the user?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "ticket|caso|reporte"
+   ],
+   "no_debe": [
+    "boleto",
+    "entrada",
+    "multa",
+    "billete"
+   ]
+  },
+  {
+   "id": "md-66",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I will create a ticket for you.",
+   "contexto": [
+    [
+     "Thank you for calling the service desk. How may I assist the user?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "ticket|caso|reporte"
+   ],
+   "no_debe": [
+    "boleto",
+    "entrada",
+    "multa",
+    "billete"
+   ]
+  },
+  {
+   "id": "md-67",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Es la primera vez que entro al sistema.",
+   "debe": [
+    "first time",
+    "system"
+   ],
+   "no_debe": [
+    "come into",
+    "enter into"
+   ]
+  },
+  {
+   "id": "md-68",
+   "tema": "general",
+   "lang": "es",
+   "texto": "No me deja entrar a la casa.",
+   "debe": [
+    "let me",
+    "house"
+   ],
+   "no_debe": [
+    "log"
+   ]
+  },
+  {
+   "id": "md-69",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ya entró mi hermano.",
+   "debe": [
+    "brother"
+   ],
+   "no_debe": [
+    "log"
+   ]
+  },
+  {
+   "id": "md-70",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The officer gave me a ticket for speeding.",
+   "debe": [
+    "multa|boleto"
+   ],
+   "no_debe": [
+    "ticket"
+   ]
+  },
+  {
+   "id": "md-71",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Thank you for your comment.",
+   "debe": [
+    "comentario"
+   ]
+  },
+  {
+   "id": "md-72",
+   "tema": "general",
+   "lang": "en",
+   "texto": "When we hired him, he had experience.",
+   "debe": [
+    "contratamos"
+   ],
+   "no_debe": [
+    "fue contratado"
+   ]
+  },
+  {
+   "id": "md-73",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mandé la carta por correo.",
+   "debe": [
+    "letter",
+    "mail"
+   ],
+   "no_debe": [
+    "email"
+   ]
+  },
+  {
+   "id": "md-74",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pesa 9,1 kilos.",
+   "debe": [
+    "9.1|9,1"
+   ]
+  },
+  {
+   "id": "md-75",
+   "tema": "general",
+   "lang": "en",
+   "texto": "The password is case sensitive.",
+   "debe": [
+    "mayúsculas",
+    "minúsculas"
+   ]
+  },
+  {
+   "id": "md-76",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I'll call the front desk.",
+   "debe": [
+    "recepción"
+   ],
+   "no_debe": [
+    "mesa de"
+   ]
   }
  ]
 }

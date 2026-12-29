@@ -76,6 +76,23 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.30 (llamada a la mesa de ayuda: restablecer una contraseña)
+
+- **Dígitos de contraseñas y números dictados:** "4 8 9,1 9" ya no se convierte en decimal ("9**.**1 9"): sale
+  *4 8 9, 1 9*. "siate siate" (mal oído) → *siete siete*. Los decimales de verdad ("9,1 por ciento") no cambian.
+- **Inglés dentro de la columna de español:** si el motor preciso traduce una frase en vez de escribirla, en una fila con
+  varias partes se conserva lo que se oyó en español. "Bem, correcto" → *Bien, correcto*, en la columna de español.
+- **"Thank you" inventados:** si un ruido se corrige a otro "Thank you." justo después de uno igual, no se agrega otra
+  fila; "the Thank you." → *Gracias* (antes "Gracias por su comentario"). "Phone ringing." ya no aparece como frase.
+- **Menú telefónico:** "tecla numeral" → *pound key* (antes "numeral key"); "lo que escúteré fue" → *What I heard was*;
+  "Gracias por llamar Marta Ruiz" → *Thanks for calling, Marta Ruiz*.
+- **Soporte técnico:** *service desk* → *mesa de servicio* y *help desk* → *mesa de ayuda* (antes "escritorio del
+  servidor" o "mostrador"); "está entrando" → *It's logging in* (antes "He's coming in"); "no me deja entrar" → *It
+  won't let me log in*; *ticket* → *ticket* (antes "billete"); *case sensitive* → *distingue entre mayúsculas y
+  minúsculas*; la contraseña que "venció" → *expired*. Solo cuando la llamada es de soporte.
+- "only date and the month" → *solo el día y el mes*; "when we rehired, month and year" (mal oído) → *when were you
+  hired*; "Interpreter do not say the opening statement disclosure" → *Intérprete, no diga el aviso inicial*.
+
 ## Novedades de 0.3.29 (llamada de policía: acoso en el trabajo)
 
 - **Teléfono repetido en bucle:** "503 753. 753. 753. 753…" (el motor repetía el mismo grupo 10 veces) ahora se

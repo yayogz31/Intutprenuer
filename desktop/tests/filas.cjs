@@ -19,7 +19,7 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   const errors = []; page.on("pageerror", (e) => errors.push(String(e)));
   await page.addInitScript(() => {
     const call = (cmd, args) => fetch("/invoke/" + cmd, { method: "POST", body: JSON.stringify(args || {}) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error); return j.result; });
-    window.__TAURI__ = { core: { invoke: call }, event: { listen: () => Promise.resolve(() => {}) } };
+    window.__TAURI__ = { core: { invoke: call }, event: { listen: (n, cb) => { if (n === "core") window.__core = (ev) => cb({ payload: ev }); return Promise.resolve(() => {}); } } };
     window.__INTURP_BOOT = { cfg: {}, modelsBase: "/models/" };
   });
   await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));
@@ -223,6 +223,37 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   check("\"opening statement\" no es de banco", !dm[1].includes("bancario"), dm[1]);
   check("Deletreo sin tema", dm[2].length === 0, dm[2]);
   check("\"bank statement\" sigue siendo de banco", dm[3].includes("bancario"), dm[3]);
+
+  // 11) mesa de ayuda (0.3.30): el modelo preciso no puede meter inglés en una fila en español, y el ruido no llena la
+  //     pantalla de "Thank you." repetidos; "Bem, correcto." es español (frases inventadas)
+  const core = (ev) => page.evaluate((e) => window.__core(e), ev);
+  const fin = (seg, group, lang, text) => core({ type: "final", seg, group, lang, text, conf: 0.9, words: [] });
+  const ref = (seg, lang, text) => core({ type: "refined", seg, lang, text, margin: 0.5 });
+  const cols = () => page.$$eval("#transcript .trow", (r) => r.map((x) => ({ text: x._text, lang: x._lang })));
+  await page.evaluate(() => { window.__inturp.wipe(); window.__inturp.handleFinalOpts("Hello, sir.", "en", {}); });
+  await fin(901, 901, "es", "Deme un momento,");
+  await fin(902, 901, "es", "cuarenta y uno");
+  await ref(902, "es", "I'm going to put that in 41, you need to get that to me please.");
+  r = await cols();
+  check("Fila en español con dos partes: el preciso no la cambia por inglés", r.length === 2 && r[1].lang === "es" && !/going to put/.test(r[1].text), r);
+  await core({ type: "refined", seg: 902, group_segs: [901, 902], lang: "es", text: "Give me a moment, I'm going to put that in 41 for you please.", margin: 0.5 });
+  r = await cols();
+  check("Fila completa: tampoco", r.length === 2 && !/moment, I'm/.test(r[1].text), r);
+  await page.evaluate(() => window.__inturp.wipe());
+  await page.evaluate(() => window.__inturp.handleFinalOpts("Is it working now?", "en", {}));
+  await fin(911, 911, "en", "Thank you.");
+  await fin(912, 912, "en", "Think.");
+  await ref(912, "en", "Thank you.");
+  r = await cols();
+  check("Ruido corregido a otro \"Thank you.\" igual al anterior: una sola fila", r.length === 2 && r[1].text === "Thank you.", r);
+  await fin(913, 913, "en", "The password is ready.");
+  await fin(914, 914, "en", "Thank you.");
+  r = await cols();
+  check("Un \"Thank you.\" después de otra frase se conserva", r.length === 4, r);
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("Bem, correcto.", "en", { auto: true });
+  r = await cols();
+  check("\"Bem, correcto.\" va a la columna de español como \"Bien, correcto.\"", r[0].lang === "es" && r[0].text === "Bien, correcto.", r);
 
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
