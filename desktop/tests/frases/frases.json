@@ -6969,10 +6969,12 @@
     ]
    ],
    "debe": [
-    "he touched me with his hand"
+    "he touched me with his hand",
+    "walk"
    ],
    "no_debe": [
-    "passed through my hand"
+    "passed through my hand",
+    "when it happened"
    ]
   },
   {

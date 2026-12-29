@@ -2311,7 +2311,7 @@
  },
  "ac-36": {
   "ok": true,
-  "traduccion": "But don't disrespect me, he's inviting me for drinks, insisting, but I said no, no, no, no, but he's even touching me, I don't know.",
+  "traduccion": "But don't disrespect me, he's inviting me for drinks, insisting. But I told him no, no, no, but he's even touching me, I don't know.",
   "fallas": []
  },
  "ac-37": {
@@ -2356,7 +2356,132 @@
  },
  "ac-46": {
   "ok": true,
-  "traduccion": "¿Fue para obtener gratificación sexual como un apretón de como en términos de como una",
+  "traduccion": "¿Era para obtener gratificación sexual como un apretón en términos de una",
+  "fallas": []
+ },
+ "ac-49": {
+  "ok": true,
+  "traduccion": "¿Fue para obtener gratificación sexual como un apretón en términos de un patrón sexual o fue un manotazo, más para faltarle el respeto y causarle dolor o contacto ofensivo porque hay dos delitos diferentes separados que podrían aplicarse aquí si cree que fue un ataque sexual?",
+  "fallas": []
+ },
+ "ac-50": {
+  "ok": true,
+  "traduccion": "Ese es un tipo diferente de caso y si cree que esto es solo para faltarle el respeto y causar contacto ofensivo con usted, ese es un caso de acoso.",
+  "fallas": []
+ },
+ "ac-51": {
+  "ok": true,
+  "traduccion": "Sólo quiero asegurarme de que tenemos claro lo que pasó.",
+  "fallas": []
+ },
+ "ac-52": {
+  "ok": true,
+  "traduccion": "Yes, he brushed against me, he brushed against me with his hand, maybe he didn't squeeze me, I mean, like caressing me.",
+  "fallas": []
+ },
+ "ac-53": {
+  "ok": true,
+  "traduccion": "Because that obviously he's clever, he knows what he's doing, he touched me with his hand as he walked next to me.",
+  "fallas": []
+ },
+ "ac-54": {
+  "ok": true,
+  "traduccion": "And he touched me with his hand. I mean, he brushed against me.",
+  "fallas": []
+ },
+ "ac-55": {
+  "ok": true,
+  "traduccion": "And like when I look at him, he laughs. And I tell him, what's wrong with you?",
+  "fallas": []
+ },
+ "ac-56": {
+  "ok": true,
+  "traduccion": "But I don't know if you understand me. And he's also telling me at work is rude with his words when",
+  "fallas": []
+ },
+ "ac-57": {
+  "ok": true,
+  "traduccion": "I have to work as today they put me on the same line, it's two lines the other side is the drive-thru and the other side is on the side of the kitchen I was",
+  "fallas": []
+ },
+ "ac-58": {
+  "ok": true,
+  "traduccion": "Because the other two girls left, their shift ended.",
+  "fallas": []
+ },
+ "ac-59": {
+  "ok": true,
+  "traduccion": "So I'm always having trouble, stressing out with that boy that I can't work at Burger King with him like that.",
+  "fallas": []
+ },
+ "ac-60": {
+  "ok": true,
+  "traduccion": "So, you stay there, on that side. But where? Am I going to be on the hot side or the cold side? And, because this boy had just arrived and he comes and acts like more than the manager, and he says to me: you...",
+  "fallas": []
+ },
+ "ac-61": {
+  "ok": true,
+  "traduccion": "I mean, but I'm not talking to you, I'm talking to the manager.",
+  "fallas": []
+ },
+ "ac-62": {
+  "ok": true,
+  "traduccion": "But get to work, get to work. And before that, he also tells me that you're slow. I mean, he's rude with his words.",
+  "fallas": []
+ },
+ "ac-63": {
+  "ok": true,
+  "traduccion": "Several times he made me cry I went quietly and got very sentimental and went to the bathroom to cry",
+  "fallas": []
+ },
+ "ac-64": {
+  "ok": true,
+  "traduccion": "Here at home they had to give me some nerve pills and more to calm me down, and then I called the police, to look for contacts on the phone, because I had never called, I had never done this",
+  "fallas": []
+ },
+ "ac-65": {
+  "ok": true,
+  "traduccion": "And I don't know how to do it, but I've been looking for a way to get help, where I have to file a complaint, because the manager didn't come here today.",
+  "fallas": []
+ },
+ "ac-66": {
+  "ok": true,
+  "traduccion": "In the first place of the managers, the assistant, who is called Juan.",
+  "fallas": []
+ },
+ "ac-67": {
+  "ok": true,
+  "traduccion": "But I said Elena give me Juan's number to call.",
+  "fallas": []
+ },
+ "ac-68": {
+  "ok": true,
+  "traduccion": "I called Juan, and what Juan tells me is, well, I told him what had happened,",
+  "fallas": []
+ },
+ "ac-69": {
+  "ok": true,
+  "traduccion": "And Daniel was disrespecting me, he told me this and...",
+  "fallas": []
+ },
+ "ac-70": {
+  "ok": true,
+  "traduccion": "laughing like saying, \"You don't even know when it was.\"",
+  "fallas": []
+ },
+ "ac-71": {
+  "ok": true,
+  "traduccion": "He touched my knee and I told him it hurt.",
+  "fallas": []
+ },
+ "ac-72": {
+  "ok": true,
+  "traduccion": "I don't remember, it's been like two weeks.",
+  "fallas": []
+ },
+ "ac-73": {
+  "ok": true,
+  "traduccion": "He brushed against my arm in the kitchen.",
   "fallas": []
  }
 }

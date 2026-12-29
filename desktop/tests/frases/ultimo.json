@@ -711,7 +711,7 @@
  },
  "cl6-07": {
   "ok": true,
-  "traduccion": "¿Pero es como ardor? ¿O una descarga eléctrica?",
+  "traduccion": "¿Pero es como ardor? ¿O como una descarga eléctrica?",
   "fallas": []
  },
  "cl6-08": {
@@ -1820,12 +1820,9 @@
   "fallas": []
  },
  "ps-09": {
-  "ok": false,
-  "traduccion": "His name is Juan the Baptist.",
-  "fallas": [
-   "falta \"Juan Bautista\"",
-   "no debe \"Baptist\""
-  ]
+  "ok": true,
+  "traduccion": "His name is Juan Bautista.",
+  "fallas": []
  },
  "ps-10": {
   "ok": true,
@@ -2384,7 +2381,7 @@
  },
  "ac-53": {
   "ok": true,
-  "traduccion": "Because that obviously he's clever, he knows what he's doing, he touched me with his hand when it happened.",
+  "traduccion": "Because that obviously he's clever, he knows what he's doing, he touched me with his hand as he walked next to me.",
   "fallas": []
  },
  "ac-54": {

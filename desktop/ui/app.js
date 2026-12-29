@@ -1085,7 +1085,7 @@
     t = t.replace(/(?<![\p{L}])(él |ella |yo )?agarr(?:a|é|ó|e)(?:\s+y|,)\s+(?=(?:se|me|le|dije|dijo|fui|fue)(?![\p{L}]))/giu, "$1")
       // "riéndose como al decir ni tú sabes" = como diciendo; "no me apretó como al decir, o sea" = muletilla
       .replace(/\s+como al decir(?=\s*,)/gi, "").replace(/\bcomo al decir\s+/gi, "como diciendo: ")
-      .replace(/(?<![\p{L}])él pasando me pasó la mano(?![\p{L}])/giu, "él me tocó con la mano cuando pasó").replace(/^(\s*)y pasó la mano\b/i, "$1Y me tocó con la mano")
+      .replace(/(?<![\p{L}])él pasando me pasó la mano(?![\p{L}])/giu, "él me tocó con la mano mientras caminaba a mi lado").replace(/^(\s*)y pasó la mano\b/i, "$1Y me tocó con la mano")
       .replace(/\bme toca a m[ií] trabajar\b/gi, "tengo que trabajar").replace(/\bhoy me tocó en la misma línea\b/gi, "hoy me pusieron en la misma línea,")
       .replace(/\bando batallando\b/gi, "estoy teniendo problemas").replace(/\bmás antes\b/gi, "antes de eso")
       .replace(/\ben lo caliente o en lo fr[ií]o(?![\p{L}])/giu, "en el lado caliente o en el lado frío").replace(/\bya recién luego yo ya\b/gi, ", y luego yo")
