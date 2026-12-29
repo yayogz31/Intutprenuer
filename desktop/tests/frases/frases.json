@@ -6382,6 +6382,517 @@
    "no_debe": [
     "I didn't make"
    ]
+  },
+  {
+   "id": "ac-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Disclosure on this call.",
+   "debe": [
+    "aviso de intérprete"
+   ],
+   "no_debe": [
+    "divulgación"
+   ]
+  },
+  {
+   "id": "ac-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I got a call over the phone to Rosa Medina.",
+   "debe": [
+    "llamada telefónica para Rosa Medina"
+   ],
+   "no_debe": [
+    "Recibí"
+   ]
+  },
+  {
+   "id": "ac-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay. Um, she's, she's reporting a, uh, A potential harassment from a former co-worker. Okay. I'll give you a phone number when you're ready.",
+   "debe": [
+    "posible acoso",
+    "excompañero",
+    "reportando"
+   ],
+   "no_debe": [
+    "Um,",
+    "potencial",
+    "uh"
+   ]
+  },
+  {
+   "id": "ac-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Uh...",
+   "debe": [
+    "Eh"
+   ],
+   "no_debe": [
+    "Uh"
+   ]
+  },
+  {
+   "id": "ac-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Bee!",
+   "debe": [
+    "Bip"
+   ],
+   "no_debe": [
+    "Abejorro"
+   ]
+  },
+  {
+   "id": "ac-08",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Es correcto, sí, es con un compañero. Un compañero trabaja.",
+   "contexto": [
+    [
+     "She's reporting harassment from a former co-worker.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "co-worker"
+   ],
+   "no_debe": [
+    "partner",
+    "works"
+   ]
+  },
+  {
+   "id": "ac-09",
+   "tema": "general",
+   "lang": "es",
+   "texto": "No es un ex-compañero, es un compañero de trabajo que yo trabajo en Burger King.",
+   "contexto": [
+    [
+     "She's reporting harassment from a former co-worker.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "former co-worker",
+    "I work at Burger King"
+   ],
+   "no_debe": [
+    "partner",
+    "an former"
+   ]
+  },
+  {
+   "id": "ac-10",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Su nombre es Daniel, es un compañero de trabajo de Burger King.",
+   "contexto": [
+    [
+     "She's reporting harassment from a former co-worker.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "co-worker from"
+   ]
+  },
+  {
+   "id": "ac-11",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, what's this person's name? Is it a male, female? And what's going on?",
+   "debe": [
+    "¿Es hombre o mujer?"
+   ]
+  },
+  {
+   "id": "ac-13",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ponerme quejas o llamar a la policía, respétame...",
+   "debe": [
+    "complaint"
+   ],
+   "no_debe": [
+    "complaints to me"
+   ]
+  },
+  {
+   "id": "ac-14",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Y no... él se ríe y no... como que piensa que no... no iba a llegar hasta esto, ¿no?",
+   "debe": [
+    "laughs"
+   ],
+   "no_debe": [
+    "get to this",
+    "make it to this"
+   ]
+  },
+  {
+   "id": "ac-15",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Y anteriormente también me... Paso por mi lado rozándome, tocándome las partes de las nalgas...",
+   "debe": [
+    "brushing against me",
+    "touching my buttocks",
+    "He "
+   ],
+   "no_debe": [
+    "I pass"
+   ]
+  },
+  {
+   "id": "ac-16",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Como que se me juntó todo y exploté y pasé una crisis... de nervios y empecé a llorar y no podía seguir trabajando en Burger King agarré",
+   "debe": [
+    "piled up",
+    "breakdown"
+   ],
+   "no_debe": [
+    "got it all together",
+    "grabbed"
+   ]
+  },
+  {
+   "id": "ac-17",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Salí y me vine a Tacovell porque me sentía mal porque hasta los managers no decían nada, no hacían nada.",
+   "debe": [
+    "Taco Bell"
+   ],
+   "no_debe": [
+    "Tacovell"
+   ]
+  },
+  {
+   "id": "ac-18",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, so he currently still works at the same job, correct?",
+   "debe": [
+    "él todavía trabaja en el mismo lugar"
+   ],
+   "no_debe": [
+    "trabaja en el mismo trabajo"
+   ]
+  },
+  {
+   "id": "ac-19",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, did you report this to anyone in the workplace? You said you only the manager...",
+   "debe": [
+    "gerente..."
+   ],
+   "no_debe": [
+    "-..."
+   ]
+  },
+  {
+   "id": "ac-20",
+   "tema": "general",
+   "lang": "en",
+   "texto": "You did want to talk to the managers, but have you done that or are you thinking about doing that also?",
+   "debe": [
+    "ya lo hizo o está pensando"
+   ],
+   "no_debe": [
+    "ha hecho eso"
+   ]
+  },
+  {
+   "id": "ac-21",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Porque yo estaba sacando las órdenes en Burger King y yo ya no podía nada más porque empecé a temblar bien.",
+   "debe": [
+    "shaking"
+   ],
+   "no_debe": [
+    "shaking well"
+   ]
+  },
+  {
+   "id": "ac-22",
+   "tema": "general",
+   "lang": "es",
+   "texto": "y me puse a llorar, me puse mal, entonces la manager viene",
+   "debe": [
+    "upset"
+   ],
+   "no_debe": [
+    "sick"
+   ]
+  },
+  {
+   "id": "ac-24",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Llámenle la atención, dígale qué está pasando, no puede faltar respeto a una mujer. No hacen nada, absolutamente nada.",
+   "debe": [
+    "Reprimand"
+   ],
+   "no_debe": [
+    "Call his attention",
+    "Repent"
+   ]
+  },
+  {
+   "id": "ac-25",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Y no sé, la primera mujer, hay dos mujeres más que también, que también me han contado que pasan por esa situación.",
+   "debe": [
+    "I'm not the first woman"
+   ],
+   "no_debe": [
+    "I don't know, the first"
+   ]
+  },
+  {
+   "id": "ac-26",
+   "tema": "general",
+   "lang": "es",
+   "texto": "es que no sé qué está pasando. Para mí es un acoso. Yo se lo dije no puede estar tocando mes una...",
+   "debe": [
+    "harassment",
+    "touching me"
+   ],
+   "no_debe": [
+    "I told you",
+    "month"
+   ]
+  },
+  {
+   "id": "ac-29",
+   "tema": "general",
+   "lang": "en",
+   "texto": "555 214. 214. 214. 214. 214. 214. 214. 214. 214. 214. 21 9-9-3-6.",
+   "debe": [
+    "555 214. 21 9-9-3-6"
+   ],
+   "no_debe": [
+    "214. 214"
+   ]
+  },
+  {
+   "id": "ac-30",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mi hijo tiene problemas con un compañero de la escuela.",
+   "debe": [
+    "schoolmate|classmate"
+   ],
+   "no_debe": [
+    "co-worker"
+   ]
+  },
+  {
+   "id": "ac-31",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Vivo con mi compañero, es mi pareja.",
+   "debe": [
+    "partner"
+   ],
+   "no_debe": [
+    "co-worker"
+   ]
+  },
+  {
+   "id": "ac-34",
+   "tema": "general",
+   "lang": "es",
+   "texto": "es que no, no sé, no sé qué está pasando, para mí ese es un acoso, yo se lo dije, no puedes estar tocándome, soy una persona que tengo, mi pareja, ¿qué te pasa? Y él dice que yo no, no, que no, no lo hizo.",
+   "debe": [
+    "harassment",
+    "I have my partner|I have a partner",
+    "he says"
+   ],
+   "no_debe": [
+    "I told you",
+    "I'm a person I have",
+    "says I didn't"
+   ],
+   "contexto": [
+    [
+     "How is he harassing you? Where does he work?",
+     "en"
+    ]
+   ]
+  },
+  {
+   "id": "ac-35",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero yo dije hay cámaras pueden ver las cámaras y me dice cuándo cómo qué hora yo le dije mira yo no sé pasado unas cuantas dos semanas tres semanas atrás pero yo no sé exactamente cuándo pero lo hiciste hay cámaras.",
+   "debe": [
+    "there are cameras",
+    "two or three weeks",
+    "exactly when"
+   ],
+   "no_debe": [
+    "I told you",
+    "that can see the cameras"
+   ],
+   "contexto": [
+    [
+     "How is he harassing you? Where does he work?",
+     "en"
+    ]
+   ]
+  },
+  {
+   "id": "ac-36",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero no me estés faltando el respeto, me anda invitando a tomar, insistiendo Pero yo le dije que no, que no, que no, pero hasta allá está tocándome, no sé.",
+   "debe": [
+    "for drinks"
+   ],
+   "no_debe": [
+    "touching me there"
+   ]
+  },
+  {
+   "id": "ac-37",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Me anda diciendo que yo tengo que hacer esto Me anda gritando, me anda faltando, que yo ando hablando mierda, dice, algo así, me dijo, pues,",
+   "debe": [
+    "disrespecting me"
+   ],
+   "no_debe": [
+    "missing me"
+   ]
+  },
+  {
+   "id": "ac-38",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero eso lo hizo hace, no hace mucho, podría decirte, no sé, pasaron como... Dos o tres semanas, dos y dos semanas atrás...",
+   "debe": [
+    "He did that not long ago|he did that not long ago"
+   ],
+   "no_debe": [
+    "that did it"
+   ],
+   "contexto": [
+    [
+     "How is he harassing you? Where does he work?",
+     "en"
+    ]
+   ]
+  },
+  {
+   "id": "ac-39",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero yo le dije, mira, no me estés faltando el respeto, tengo una compañera que se llama Diana...",
+   "contexto": [
+    [
+     "She's reporting harassment from a former co-worker.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "co-worker named Diana"
+   ],
+   "no_debe": [
+    "partner"
+   ]
+  },
+  {
+   "id": "ac-40",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Yo y ella tuvimos una conversación en Burger King.",
+   "debe": [
+    "She and I"
+   ],
+   "no_debe": [
+    "Me and she"
+   ]
+  },
+  {
+   "id": "ac-41",
+   "tema": "general",
+   "lang": "es",
+   "texto": "de ese muchacho, sobre Daniel y mi compañera Diana me dijo sí, yo lo vi que él te rozó",
+   "contexto": [
+    [
+     "She's reporting harassment from a former co-worker.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "my co-worker Diana",
+    "brushed against you"
+   ],
+   "no_debe": [
+    "partner",
+    "grazed"
+   ]
+  },
+  {
+   "id": "ac-42",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Yo lo vi y le dije al manager que te había rozado las nalgas.",
+   "debe": [
+    "brushed against your buttocks"
+   ],
+   "no_debe": [
+    "grazed"
+   ]
+  },
+  {
+   "id": "ac-44",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Start with there.",
+   "debe": [
+    "Empiece por ahí"
+   ],
+   "no_debe": [
+    "Comience con eso"
+   ]
+  },
+  {
+   "id": "ac-45",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Rosa, I want you to know that I take this very seriously and I know that this is very hard and And this is your place to work also. So there's a lot of issues here with this person and then also this is how you make money so I know it's a very hard situation overall the next part of the questions I need to know is is the touching of the buttocks",
+   "debe": [
+    "lugar de trabajo",
+    "así es como se gana la vida",
+    "muchos problemas",
+    "nalgas"
+   ],
+   "no_debe": [
+    "montón"
+   ]
+  },
+  {
+   "id": "ac-46",
+   "tema": "general",
+   "lang": "en",
+   "texto": "was it in a sexual gratifying way like a squeeze of like in terms of like a",
+   "debe": [
+    "gratificación sexual",
+    "apretón"
+   ]
   }
  ]
 }

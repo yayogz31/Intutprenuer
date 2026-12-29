@@ -76,6 +76,28 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.29 (llamada de policía: acoso en el trabajo)
+
+- **Teléfono repetido en bucle:** "503 753. 753. 753. 753…" (el motor repetía el mismo grupo 10 veces) ahora se
+  muestra **una sola vez**, sin quitar lo que sigue. Si alguien lo dice 2 o 3 veces, no se toca. Si el motor oyó mal
+  un dígito, eso no se adivina: hay que confirmarlo.
+- **"compañero/a" en una llamada del trabajo → *co-worker*** (antes "partner", que con la policía se entiende como la
+  pareja). "mi pareja" sigue siendo *partner* y "compañero de la escuela", *schoolmate*.
+- **Quién hizo qué:** "Pasó por mi lado rozándome" → *He walked past me brushing against me* (antes "**I** pass by
+  rubbing"); "yo le dije… no puedes estar tocándome" → *I told him* (antes "I told **you**"); "él dice que yo no, que no
+  lo hizo" → *he says he didn't* (antes "he says **I** didn't").
+- "me anda faltando" → *he's disrespecting me* (antes "he's missing me"); "él te rozó" → *he brushed against you*
+  (antes "grazed"); "se me juntó todo" → *it all piled up* (antes "I got it all together"); "temblar bien" → *shaking
+  so much*; "me puse mal" (llorando) → *I got very upset*; "llámenle la atención" → *reprimand him*; "invitando a
+  tomar" → *inviting me for drinks*; "yo y ella" → *she and I*.
+- "Tacovell" → *Taco Bell*; "tocando mes" → *tocándome*; "no sé, la primera mujer, hay dos más" → *no soy la primera*.
+- "potential harassment" → *posible acoso*; "he still works at the same job" → ***él** todavía trabaja en el mismo
+  lugar*; "male, female?" → *¿Es hombre o mujer?*; "how you make money" → *cómo se gana la vida*; "Start with there" →
+  *Empiece por ahí*; "I got a call over the phone to Rosa" → *Tengo una llamada telefónica para Rosa* (antes "recibí").
+- "Disclosure on this call" → *Su aviso de intérprete para esta llamada* (antes "divulgación").
+- Las muletillas y tartamudeos ("um, she's, she's… a, uh, a") ya no pasan a la traducción; el original no cambia.
+- Una fila con solo un punto (".") ya no aparece; "Bee!" → *Beep!* (antes "¡Abejorro!").
+
 ## Novedades de 0.3.28 (llamada de banco: cargo pendiente)
 
 - **"dispute" → *reclamación*** (más fácil de entender que "disputa"): "raise / create the dispute" → *abrir la

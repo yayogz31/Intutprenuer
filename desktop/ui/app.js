@@ -498,6 +498,7 @@
     zx: new Set(),          // términos que el traductor cambió en esta llamada: se piden ya protegidos (más rápido)
     quick: new Map(),       // correcciones rápidas de esta llamada: "oído→correcto|tema" → { heard, correct, dom, n, re }
     gender: { m: 0, f: 0 }, // ¿de quién se habla: "él" o "ella"? (solo contadores; para los pronombres al traducir)
+    work: false,            // ¿se ha hablado del trabajo? ("compañero" = co-worker, no "partner")
     count: 0,
   });
   const leadDomain = () => {
@@ -685,6 +686,12 @@
         out = out.replace(/\bI (?:find|get|come out|see) that yes\b/g, "it shows that it did").replace(/\bI (?:find|get|come out|see) that\b/g, "it shows that")
           .replace(/\bI (?:kind of |sort of )?(?:didn't|did not) make the (reservation|booking|payment|purchase|transfer)\b/g, "it showed as if the $1 didn't go through");
       }
+      // acoso en el trabajo (0.3.29): "él te rozó" = brushed against you (no "grazed"); "workmate" → co-worker; "ella y yo" = she and I
+      if (/\broz(?:ó|o|ado|ando|ándome|andome|aron)(?![\p{L}])/iu.test(text)) out = out.replace(/\b(?:grazed|rubbed|brushed)(?: against| up against)?\b/g, "brushed against").replace(/\b(?:grazing|rubbing|brushing)(?: up)?(?: against)?(?: me)?\b/g, "brushing against me");
+      if (/\btrabajo\b|\bcompañer/i.test(text)) out = out.replace(/\b(?:workmate|colleague|coworker)(s?)\b/g, "co-worker$1").replace(/\bco-worker of\b/g, "co-worker from").replace(/\bex-co-?worker/g, "former co-worker").replace(/\ban former\b/g, "a former");
+      if (/\bpas[oó] por mi lado\b/i.test(text)) out = out.replace(/\b([Hh]e|[Ss]he) (?:came|went|passed|walked) by (?:me|my side)\b/g, "$1 walked past me");
+      if (/\ble la atención\b|\b(?:ll[aá]me|llama|llámen)le la atención\b/i.test(text)) out = out.replace(/\bRe(?:pent|proach|buke)\b/g, "Reprimand").replace(/\bre(?:pent|proach|buke)\b/g, "reprimand");
+      out = out.replace(/\b[Mm]e and (she|he)\b/g, (m, p) => (m[0] === "M" ? p[0].toUpperCase() + p.slice(1) : p) + " and I").replace(/\ba harassment\b/g, "harassment");
       // "¿Lo vamos a poder sacar?" (de la cárcel) = "get him out" (no "get him")
       if (/\bsacar(?:lo|la|los|las)?\b|\b(?:lo|la|los|las) (?:\p{L}+ )?(?:sacar|saque|saquen)\b/iu.test(text)) out = out.replace(/\bget (him|her|them)\b(?! out| back)/g, "get $1 out");
       // "Debería estar, porque…" sin sujeto = "It should be" (no "I should be")
@@ -807,6 +814,20 @@
         // "May I know your name?" → "¿Me puede decir su nombre?" (no "¿Puedo saber…?")
         .replace(/¿Puedo saber (su|sus|tu|tus|el|la|los|las|cuál|cuánto|cuándo|dónde)\b/g, "¿Me puede decir $1")
         .replace(/¿Debería seguir adelante y (\p{L}+r)\b/gu, "¿Debería $1")
+        // llamada de acoso en el trabajo (0.3.29)
+        .replace(/\b(?:(la|una|su) )?(?:divulgación|revelación) (?:de|en|sobre|para) esta llamada\b/gi, (m, a) => (a ? { la: "el ", una: "un ", su: "su " }[a.toLowerCase()] : "") + "aviso para esta llamada")
+        .replace(/\bun acoso potencial\b/g, "un posible acoso").replace(/\bacoso potencial\b/g, "posible acoso").replace(/\bex[ -]compañer/g, "excompañer")
+        // "I got a call over the phone to Rosa Medina" (hay que llamarla) = una llamada para ella (no "recibí… de")
+        .replace(/\b[Rr]ecibí una llamada (?:por teléfono|telefónica) (?:a|de|para) (?=\p{Lu})/gu, (m) => (/\bgot a (?:phone )?call(?: over the phone)? to [A-Z]/.test(text) ? (m[0] === "R" ? "T" : "t") + "engo una llamada telefónica para " : m))
+        .replace(/¿Es (?:un )?(?:hombre|varón|masculino),? (?:o )?(?:una )?(?:mujer|femenina|femenino)\?/g, "¿Es hombre o mujer?")
+        // "he still works at the same job": en español hay que decir de quién se habla
+        .replace(/\b(?:(él|ella) )?(?:actualmente )?(?:todavía|sigue|aún) (?:trabaja|trabajando)(?: actualmente)? en el mismo (?:trabajo|empleo)\b/g, (m, p) => { const w = /\b(he|she)\b[^.?!]*\bworks?\b/i.exec(text); const q = p || (w ? (/^he$/i.test(w[1]) ? "él" : "ella") : ""); return (q ? q + " " : "") + "todavía trabaja en el mismo lugar"; })
+        .replace(/\b(?:ha|has) hecho eso o (?:está|estás) pensando en hacerlo\b/g, "ya lo hizo o está pensando en hacerlo")
+        .replace(/\bun montón de\b/g, (m) => (/\ba lot of\b/i.test(text) ? "muchos" : m)).replace(/\bmuchos (cosas|preguntas|personas|veces|llamadas)\b/g, "muchas $1")
+        .replace(/\s+[-–—]\s*(?=\.{3})/g, "")
+        .replace(/^(\s*)Está (?=(?:reportando|denunciando)\b)/, (m, sp) => { const w = /^\s*(?:(?:um|uh),?\s+)?(she|he)\b/i.exec(text); return w ? sp + (/^she$/i.test(w[1]) ? "Ella" : "Él") + " está " : m; })
+        .replace(/\besto es c[oó]mo se gana la vida\b/g, "así es como se gana la vida")
+        .replace(/\bde (?:una )?(?:manera|forma) sexual(?:mente)? gratificante\b/g, "para obtener gratificación sexual")
         // llamada de policía (0.3.27): términos legales y frases del oficial
         // false imprisonment = privación ilegal de la libertad; aggravated assault = agresión agravada
         .replace(/\b(?:el |un )?(?:encarcelamiento|encarcelado|encarcelación|prisión|aprisionamiento) (?:falso|falsamente|falsa|ilegal)\b|\b(?:falso|falsa) (?:encarcelamiento|prisión|aprisionamiento)\b/g, (m) => (/\bfalse imprisonment\b/i.test(text) ? "privación ilegal de la libertad" : m))
@@ -893,6 +914,7 @@
   // Frases de cortesía sueltas: se traducen con esta tabla, sin el traductor (con frases tan cortas inventaba cosas:
   // "Bye-bye! Thank you!" → "Gracias por su calificación").
   const CORTESIA = {
+    "um": "Eh", "uh": "Eh", "uhm": "Eh", "start with there": "Empiece por ahí", "start there": "Empiece por ahí", "disclosure on this call": "Su aviso de intérprete para esta llamada",
     "thank you": "Gracias", "thanks": "Gracias", "thank you so much": "Muchas gracias", "thank you very much": "Muchas gracias",
     "thanks so much": "Muchas gracias", "thank you thank you": "Gracias, gracias", "bye": "Adiós", "bye bye": "Adiós", "bye-bye": "Adiós",
     "goodbye": "Adiós", "good bye": "Adiós", "okay": "De acuerdo", "ok": "De acuerdo", "all right": "Está bien", "alright": "Está bien",
@@ -1041,7 +1063,41 @@
    *  "yo nomás estoy tomando…" = "solo" (salía "I'm not taking"); "tengo harta gripa" = "mucha" (salía "enough flu");
    *  "ya tenía unos tres meses que fui" = "hacía tres meses" (salía "I was three months old");
    *  "me pico la sangre / el dedo" = medirse el azúcar (salía "drink my blood"). */
+  const WORK_RE = /\b(co-?workers?|workplace|compañer[oa]s? de(?:l)? trabajo)\b/i;
+  /** Llamada de acoso en el trabajo (0.3.29): frases que el traductor entendía al revés. */
+  function esTrabajo(t) {
+    // de quién se habla en la llamada (para no poner "él" si se habla de una mujer)
+    const quien = session && session.gender.f > session.gender.m ? "ella" : "él";
+    // "compañero" en una llamada del trabajo = co-worker (no "partner", que en una llamada de policía es la pareja)
+    if ((WORK_RE.test(t) || (session && session.work)) && !/\bparejas?\b/i.test(t))
+      t = t.replace(/(?<![\p{L}])(compañer[oa]s?)(?![\p{L}])(?!\s+de(?:l|\s+(?:trabajo|cuarto|clase|vida|piso|casa|habitación|celda|escuela|la\s+escuela))(?![\p{L}]))/giu, "$1 de trabajo");
+    return t.replace(/\bcompañer([oa]) de trabajo que yo trabajo en\b/gi, "compañer$1 de trabajo. Yo trabajo en")
+      // "se me juntó todo" = it all piled up (salía "I got it all together"); "agarré" suelto al final es muletilla ("I grabbed")
+      .replace(/\b(?:como que )?se me junt[oó] todo(?![\p{L}])/giu, "todo se me acumuló").replace(/\bcrisis\s*(?:\.{2,}|…)\s*de nervios\b/gi, "crisis de nervios")
+      .replace(/([\p{L}]),?\s+(?:y\s+)?agarr[eé]\s*[.,]?\s*$/iu, "$1.")
+      .replace(/\btemblar bien(?=\s*(?:[.,;]|$))/gi, "temblar mucho")
+      // "me puse mal" al llorar = got very upset (no "I got sick")
+      .replace(/\bme puse mal\b/gi, (m) => (/\b(llor|nervios|grit|coraje)/i.test(t) ? "me alteré mucho" : m))
+      .replace(/\b(ll[aá])m(e|en)le la atención\b/gi, (m, l, n) => (l[0] === "L" ? "R" : "r") + (n === "en" ? "epréndanlo" : "epréndalo"))
+      .replace(/\bponerme quejas\b/gi, (m) => (m[0] === "P" ? "Poner una queja" : "poner una queja"))
+      // "me anda faltando" (el respeto) = disrespecting me (no "he's missing me")
+      .replace(/\bme (anda|está|estás|andaba|estaba) faltando(?=\s*[,.;]|\s*$)/gi, "me $1 faltando el respeto")
+      .replace(/\binvitando a tomar(?=\s*[,.;]|\s*$)/gi, "invitando a tomar unas copas").replace(/\bhasta all[aá] est[aá] tocándome\b/gi, "hasta me está tocando")
+      // "yo se lo dije, no puedes estar…" / "yo le dije mira…": cita de lo que le dijo a él (salía "I told you")
+      .replace(/\bse lo dije,? (?=no puedes?\b)/gi, "le dije: ").replace(/\b(le dije),? mira,? /gi, "$1: mira, ")
+      .replace(/\bes[eo] es un acoso\b/gi, "eso es acoso").replace(/\bes un acoso\b/gi, "es acoso")
+      .replace(/\bsoy una persona que tengo,? (?=mi )/gi, "yo tengo ")
+      .replace(/\bdice que yo no(?:,? (?:que )?no)*,? (?:que )?no lo hizo(?![\p{L}])/giu, "dice que no lo hizo")
+      .replace(/\bhay cámaras,? (?=pueden ver)/gi, "hay cámaras, ").replace(/\bpueden ver las cámaras\b/gi, "ellos pueden revisar las cámaras").replace(/\bpero lo hiciste,? hay cámaras\b/gi, "pero lo hiciste, hay cámaras")
+      .replace(/\blas partes de las nalgas\b/gi, "las nalgas").replace(/\by me dice,? cuándo,? cómo,? (?:a )?qué hora,?(?:\s+(yo)(?![\p{L}]))?/giu, (m, y) => `, y ${quien} me dice: ¿cuándo, cómo, a qué hora?` + (y ? " Yo" : ""))
+      .replace(/\bno sé,? pasado unas cuantas dos semanas,? tres semanas atrás\b/gi, "no sé, hace unas dos o tres semanas")
+      .replace(/\beso lo hizo hace,? no hace mucho\b/gi, quien + " hizo eso no hace mucho")
+      .replace(/\b(yo )lo (vi|vio) que él\b/gi, "$1$2 que él").replace(/\b[Yy]o y (ella|él) (?=\p{L}+mos\b)/gu, (m, p) => (m[0] === "Y" ? p[0].toUpperCase() + p.slice(1) : p) + " y yo ")
+      .replace(/\bcomo que piensa que no\s*(?:\.{2,}|…)\s*no iba a llegar hasta esto\b/gi, "piensa que esto no iba a llegar tan lejos")
+      .replace(/^(\s*)Y no\s*(?:\.{2,}|…)\s*(él se ríe) y no\s*(?:\.{2,}|…)\s*/i, "$1Y $2, ");
+  }
   function esModismos(t) {
+    t = esTrabajo(t);
     // "Mano," / ", mano" = "hermano" (salía "Hand"); "no me puedo parar" = "levantar" (salía "I can't stop")
     t = t.replace(/(^|[.!?¿¡]\s*)Mano(?=,)/g, "$1Hermano").replace(/(,\s*)mano(?=\s*[,.!?]|\s*$)/g, "$1hermano")
       .replace(/(?<![\p{L}])(me|te|nos)\s+(puedo|puede|puedes|podía|podia|pude|podemos|pudo)\s+parar(?![\p{L}])/giu, "$1 $2 levantar")
@@ -1088,6 +1144,14 @@
   const DIG_RE = new RegExp(`\\b(?:${Object.keys(DIG).join("|")})(?:[\\s-]+(?:${Object.keys(DIG).join("|")}))+\\b`, "gi");
   const spokenDigits = (t) => t.replace(DIG_RE, (m) => (/^oh\b/i.test(m) ? m : m.split(/[\s-]+/).map((w) => DIG[w.toLowerCase()]).join("")));
   const LETTER_RE = /\b(said|says|say|is|it's|not|letter|one|an|the|with|with an?)\s+([B-HJ-Z])\b(?![.'-]|\s+(?:as in|for|like [A-Z]|de)\b)/g;
+  /** Muletillas y tartamudeos del inglés, solo para el traductor ("she's, she's reporting a, uh, A potential…" →
+   *  "she's reporting a potential…"). Solo se quitan palabras de enlace repetidas, nunca contenido. */
+  function enMuletillas(t) {
+    if (!/\p{L}{2,}.*\s.*\p{L}/u.test(t)) return t;
+    const f = t.replace(/(^|[.!?]\s+)(?:um+|uh+|uhm)\b[,.]*\s+(\p{L})/giu, (m, p, c) => p + c.toUpperCase()).replace(/,?\s+(?:um+|uh+|uhm)\b(?!-),?(?=\s)/gi, "");
+    return f.replace(/\b(a|an|the|she's|he's|it's|I|I'm|and|is|she|he|it|we|they|to|of|in|my|your|her|his)(?:,?\s+\1\b(?!'))+/gi, (m, w, off) => (w === "A" && off > 0 ? m : w))   // "vitamin A a day" no se toca
+      .replace(/\byour place to work\b/gi, "your workplace").replace(/\bhow you make money\b/gi, "how you make a living");
+  }
   async function translateRaw(text, from, quick, call) {
     // una oración que solo son números ("425-475-7475. And that guy's name is Marcos."): el traductor la borraba
     // (desaparecía el teléfono). Esa oración se deja tal cual y el resto se traduce aparte.
@@ -1097,7 +1161,7 @@
       const outs = await Promise.all(parts.map((p) => (isNum(p) ? Promise.resolve(p.trim()) : translateRaw(p, from, quick, call))));
       return outs.some((o) => o == null) ? null : outs.join(" ");
     }
-    let src = from === "en" ? spokenDigits(spokenHundreds(text)) : darSolo(text);
+    let src = from === "en" ? spokenDigits(spokenHundreds(enMuletillas(text))) : darSolo(text);
     // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
     // traductor y después se quitan las comillas
     // frase cortada en un artículo ("I'm contacting you regarding a...", "calling about the..."): el traductor inventaba
@@ -1570,6 +1634,12 @@
       .replace(/\b(mucha|una|la|tanta|esa)\s+(?:huya|buya|bulla|guya)\b/gi, "$1 bulla")
       // "estómago" mal escrito ("el estombo"), "me doli" = "me dolió"
       .replace(/\b(el|mi|su|del|al)\s+(?:estombo|estomo|estóbago|estomago)\b/gi, (m, a) => a + " estómago").replace(/\b(me|le|te|nos)\s+doli\b/gi, "$1 dolió")
+      // llamada de acoso en el trabajo (0.3.29): "Tacovell" = Taco Bell; "tocando mes" = tocándome; "Paso por mi lado
+      // rozándome" = pasó (él); "un compañero trabaja." = compañero de trabajo; "no sé, la primera mujer, hay dos más" = no soy la primera
+      .replace(/\bTaco\s?(?:vell?|bel|bell)\b/gi, "Taco Bell").replace(/\btocando mes(?![\p{L}])/giu, "tocándome")
+      .replace(/\b([Pp])aso por mi lado\b/g, "$1asó por mi lado")
+      .replace(/\b(un|mi|el|ese|este|una|la|esa|esta) (compañer[oa]) trabaja(?=\s*(?:[.,;]|$))/gi, "$1 $2 de trabajo")
+      .replace(/\bno sé,? la primera (mujer|persona)(?=,? hay (?:otras? )?[\p{L}\d]+ (?:mujer|persona)(?:es|s)? más)/giu, "no soy la primera $1")
       // "A ver, Antonio" que el reconocimiento escribe "Para ver, Antonio" (al inicio, con coma)
       .replace(/(^|[.!?¿¡]\s*)Para ver,/g, "$1A ver,");
     if (lang !== "en") return text;
@@ -1659,6 +1729,8 @@
     text = text.replace(/\b(recorded)\.?\s+[Mm]onitor(?:ing|ed)\s+and\s+(?:lies|lice|lies?d|analy[sz]ed|analy[sz]ing)\b/g, "$1, monitored and analyzed")
       .replace(/\b[Mm]onitoring and lies\b/g, "monitored and analyzed")
       .replace(/\b(is|it's|it is) (?:show|shown|showing) (?:under|as|in) pending\b/gi, "$1 showing as pending");
+    // tono de la contestadora: "Bee!" = "Beep!" (salía "¡Abejorro!")
+    text = text.replace(/^\s*Bee([.!]*)\s*$/, "Beep$1");
     // "put you on a brief hold post" = "…brief hold, please"
     text = text.replace(/\b(on (?:a )?(?:quick |brief |short )?hold)\s+post\b/gi, "$1, please");
     // "I'm going to play some on a quick hold" = "place you on a quick hold"
@@ -1713,8 +1785,9 @@
   const ADDR_PREV = /\b(address|direccion|domicilio|street|st|ave|avenue|road|rd|drive|apartment|apt|unit|suite|calle|avenida|apartamento|vivo en|vive en|lives? (at|in|on))\b/;   // una oración que quedó abierta se une con su continuación hasta 9 s después   // pedazos de una misma oración separados por pausas cortas se juntan en una fila
   function handleFinal(text, lang, audio, conf, opts) {
     opts = opts || {};
-    text = tidy(text.trim(), lang || langOf());
+    text = cutNumLoops(tidy(text.trim(), lang || langOf()));
     if (!text || !session) return;
+    if (!opts.replace && !/[\p{L}\p{N}]/u.test(text)) return;   // una fila que solo tiene un punto (".") no dice nada
     lang = lang || langOf();
     // en Auto, una frase marcada inglés que es claramente español ("Yo soy driver. Yo soy driver.", "No duerme nada")
     // va a la columna ES desde el principio (antes quedaba en EN y se "traducía" al español)
@@ -1786,7 +1859,7 @@
       row = last;
       // número o dirección en pedazos: Key info lee la fila completa ("1-9- 666 seven two…", "175, 2nd St apartment 2")
       if (numCont || addrCont) {
-        const full = row._parts.map((p) => p.text).concat(text).join(" ");
+        const full = cutNumLoops(row._parts.map((p) => p.text).concat(text).join(" "));
         const kr2 = extractKeys(analyze(full), rowId, row._parts[0].ctx);
         if (kr2.items && kr2.items.length) {
           dropPartKeys(new Set(row._parts.map((p) => p.id).concat(part.id)));
@@ -1828,6 +1901,7 @@
     }
     if (a.doms.length) sendHints();
 
+    if (WORK_RE.test(text)) session.work = true;
     session.recent.push(a); if (session.recent.length > 3) session.recent.shift();
     countGender(text, lang);
     updatePriority(a, kr.items || []);   // Routine / Important / Urgent
@@ -1868,12 +1942,17 @@
     }
     return out.replace(/\b(he|himself|him|his)\b/gi, (w) => cap(w, { he: "she", himself: "herself", him: "her", his: "her" }[w.toLowerCase()]));
   }
+  /** El mismo grupo de 3+ dígitos 4 o más veces seguidas ("503 753. 753. 753. 753. 75…") es un bucle del reconocimiento:
+   *  se deja una vez. Con 2 o 3 repeticiones no se toca, y lo que sigue nunca se quita. (Igual que en el núcleo, text.rs;
+   *  aquí hace falta porque la fila se arma con varios pedazos.) */
+  const cutNumLoops = (t) => t.replace(/(?<![\d.,$-])(\d{3,})(?:[.,]?\s+\1(?![\d-]|[.,]\d)){3,}/g, "$1");
   /** Dibuja una fila a partir de sus partes. */
   function renderRow(row) {
-    row._text = row._parts.map((p) => p.text).join(" ");
+    const joined = row._parts.map((p) => p.text).join(" ");
+    row._text = cutNumLoops(joined);
     const meta = row.querySelector(".meta");
     meta.innerHTML = `<span class="time">${row._time}</span><button type="button" class="lang" title="Wrong language? Click to switch EN ⇄ ES">${row._lang.toUpperCase()}</button><button type="button" class="fix" title="Select a misheard word, then click to correct it from now on">Fix</button>${[...row._tags].map((t) => `<span class="tag ${t}">${DOM_LABEL[t]}</span>`).join("")}`;
-    row.querySelector(".cell.orig").innerHTML = row._parts.map((p) => p.html).join(" ");
+    row.querySelector(".cell.orig").innerHTML = row._text === joined ? row._parts.map((p) => p.html).join(" ") : analyze(row._text).html;
   }
   /** Aplica las correcciones a las frases ya mostradas (y las vuelve a traducir). */
   function reapplyFixes() {

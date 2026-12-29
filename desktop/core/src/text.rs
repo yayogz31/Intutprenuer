@@ -50,6 +50,7 @@ pub fn clean(raw: &str) -> String {
     t = dedupe_words(&t);
     t = cut_loops(&t);
     t = cut_num_loops(&t);
+    t = cut_num_token_loops(&t);
     t = cut_char_loops(&t);
     t = re(&SP, r"\s+").replace_all(&t, " ").trim().to_string();
     // "- " al inicio y "..." sueltos que Whisper agrega a veces
@@ -132,6 +133,33 @@ pub fn cut_num_loops(t: &str) -> String {
             out
         })
         .into_owned()
+}
+
+/// Lo mismo cuando el grupo sale con punto o coma ("503 753. 753. 753. 753. 753. 75 8-8-6-7."): se deja una vez.
+/// Lo que sigue ("75 8-8-6-7") se conserva siempre: nunca se quita un dígito que no sea la repetición.
+pub fn cut_num_token_loops(t: &str) -> String {
+    let toks: Vec<&str> = t.split_whitespace().collect();
+    let num = |w: &str| {
+        let w = w.trim_end_matches(['.', ',']);
+        (w.len() >= 3 && w.chars().all(|c| c.is_ascii_digit())).then(|| w.to_string())
+    };
+    let mut out: Vec<&str> = Vec::with_capacity(toks.len());
+    let mut i = 0;
+    while i < toks.len() {
+        let mut j = i + 1;
+        if let Some(n) = num(toks[i]) {
+            while j < toks.len() && num(toks[j]).as_deref() == Some(n.as_str()) {
+                j += 1;
+            }
+        }
+        if j - i >= 4 {
+            out.push(toks[j - 1]);
+        } else {
+            out.extend_from_slice(&toks[i..j]);
+        }
+        i = j;
+    }
+    out.join(" ")
 }
 
 pub fn cut_loops(t: &str) -> String {
@@ -252,6 +280,9 @@ mod tests {
         assert_eq!(clean("the 6th, 7th, 8th"), "the 6 7 8");
         assert_eq!(clean("no no no no"), "no");
         assert_eq!(clean("4 4 4 4"), "4 4 4 4");
+        // teléfono con un grupo en bucle (0.3.29): una sola vez, sin perder lo que sigue; 2 o 3 veces no se toca
+        assert_eq!(clean("555 214. 214. 214. 214. 214. 214. 214. 214. 214. 214. 21 9-9-3-6."), "555 214. 21 9-9-3-6.");
+        assert_eq!(clean("214. 214. 214. 9936"), "214. 214. 214. 9936");
         assert_eq!(clean("Hello, my name is John Smith. My name is John Smith. My name is John"), "Hello, my name is John Smith.");
     }
     #[test]

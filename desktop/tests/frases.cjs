@@ -1,19 +1,22 @@
 // Set fijo de frases de prueba (CLAUDE.md §4c.1): corre cada frase por la interfaz real (con su tema),
 // la traduce con el traductor real (Bergamot) y verifica lo que debe y no debe aparecer y que no se pierdan datos.
 // Compara con la referencia (frases/referencia.json): si una frase que pasaba ahora falla, termina con error.
-// Uso: node frases.cjs [--aceptar]   (--aceptar guarda este resultado como nueva referencia)
+// Uso: node frases.cjs [--aceptar] [--solo=id,id] [--paralelo=2]   (--aceptar guarda este resultado como nueva referencia;
+//      --paralelo: reparte las frases entre varias ventanas independientes, cada una con su propio puente)
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path");
 const root = path.join(__dirname, "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const solo = (process.argv.find((a) => a.startsWith("--solo=")) || "").slice(7).split(",").filter(Boolean);
-const set = JSON.parse(fs.readFileSync(path.join(__dirname, "frases/frases.json"), "utf8")).casos.filter((c) => !solo.length || solo.includes(c.id));
+const set = JSON.parse(fs.readFileSync(process.env.FRASES || path.join(__dirname, "frases/frases.json"), "utf8")).casos.filter((c) => !solo.length || solo.includes(c.id));
 const refFile = path.join(__dirname, "frases/referencia.json");
-const PORT = 9300 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
+const PARALELO = Math.max(1, +(process.argv.find((a) => a.startsWith("--paralelo=")) || "").slice(11) || 2);
+const PORT0 = 9300 + Math.floor(Math.random() * 90);
 const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase();
 const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm(a)));
-(async () => {
+async function correr(casos, PORT, results) {
+  const BASE = `http://127.0.0.1:${PORT}`;
   const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "inherit"] });
   await sleep(800);
   const browser = await chromium.launch(); const page = await browser.newPage();
@@ -24,8 +27,7 @@ const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm
   });
   await page.goto(BASE + "/", { timeout: 30000 }).catch(() => page.goto(BASE + "/", { timeout: 60000 }));   // reintento: a veces el primer intento no carga
   page.on("dialog", (d) => d.dismiss());
-  const results = {};
-  for (const c of set) {
+  for (const c of casos) {
     await page.evaluate(() => window.__inturp.wipe());
     // contexto: "frase" (mismo idioma) o ["frase", "en"|"es"] (p. ej. el médico habla en inglés y el paciente en español)
     for (const ctx of c.contexto || []) await page.evaluate(([t, l]) => window.__inturp.handleFinalRaw(t, l, 0.95), Array.isArray(ctx) ? ctx : [ctx, c.lang]);
@@ -47,6 +49,11 @@ const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm
     console.log(`${fails.length ? "✘" : "✔"} ${c.id.padEnd(7)} ${c.texto}\n          → ${xl}${fails.length ? "\n          " + fails.join("; ") : ""}`);
   }
   await browser.close(); bridge.kill();
+}
+(async () => {
+  const parcial = {};
+  await Promise.all(Array.from({ length: PARALELO }, (_, i) => correr(set.filter((_c, k) => k % PARALELO === i), PORT0 + i, parcial)));
+  const results = Object.fromEntries(set.map((c) => [c.id, parcial[c.id]]));   // siempre en el orden del archivo
   const ref = fs.existsSync(refFile) ? JSON.parse(fs.readFileSync(refFile, "utf8")) : {};
   const passed = Object.values(results).filter((r) => r.ok).length;
   const regress = Object.keys(results).filter((k) => ref[k] && ref[k].ok && !results[k].ok);

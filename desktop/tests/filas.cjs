@@ -179,6 +179,20 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   const keysText = () => page.$eval("#keys", (k) => k.textContent.replace(/\s+/g, " "));
   check("Key info: el número de póliza en pedazos se guarda completo (42318 76)", /4231\s?876|42318\s?76|4231 876/.test((await keysText()).replace(/[•-]/g, "")), (await keysText()).slice(0, 300));
 
+  // 8b) teléfono con un grupo en bucle (0.3.29, número inventado): se muestra una vez y no se pierde lo que sigue;
+  //     una fila con solo un punto no aparece
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("555 214. 214. 214. 214. 214. 214.", "en", { group: 1 });
+  await say("214. 214. 214. 21 9-9-3-6.", "en", { group: 1 });
+  await say(".", "en", { group: 2 });
+  r = await rows();
+  check("Grupo de teléfono en bucle: una sola vez, en una fila, sin perder lo que sigue", r.length === 1 && /^555 214\.? 21 9-9-3-6\.?$/.test(r[0].text), r);
+  check("Key info: el teléfono en bucle no guarda el grupo repetido", !/214\D*214/.test(await keysText()), (await keysText()).slice(0, 300));
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("My number is 555 214. 214. 9936.", "en", { group: 1 });
+  r = await rows();
+  check("Un grupo dicho dos veces se conserva", /214\D+214\D+9936/.test(r[0].text), r);
+
   // 9) dirección en pedazos (dirección inventada): misma fila, formato "2nd St" y Key info completo
   await page.evaluate(() => window.__inturp.wipe());
   await say("Yeah, I got the, the address is 482, 3RD.", "en", { group: 1 });
