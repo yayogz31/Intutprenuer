@@ -90,6 +90,17 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   (antes "grazed"); "se me juntó todo" → *it all piled up* (antes "I got it all together"); "temblar bien" → *shaking
   so much*; "me puse mal" (llorando) → *I got very upset*; "llámenle la atención" → *reprimand him*; "invitando a
   tomar" → *inviting me for drinks*; "yo y ella" → *she and I*.
+- **"rozar" → *brushed against*** (nunca "grazed" ni "rubbed"); "me pasó la mano" → *touched me with his hand* (antes
+  "he passed through my hand").
+- **Frases que salían al revés:** "me tuvieron que dar unas pastillas" → *they had to give me* (antes "I had to give
+  myself"); "me estaba dando respeto a Miguel" (mal oído) → *Miguel was disrespecting me*; "me anda… él agarra y se
+  ríe" → *he laughs* (antes "he grabs").
+- "Juan" se queda como *Juan* (antes "John"), igual que Miguel, José, María y otros nombres.
+- "terminó su turno" → *their shift ended*; "dry through" → *drive-thru*; "la mana, ¿Yerme?" → *la manager*;
+  "ando batallando" → *I'm always having trouble* (no "fighting").
+- "that's a harassment path" → *ese es un caso de acoso* (antes "camino"); "smack" → *manotazo*; "faltarte el respeto"
+  → *faltarle el respeto*.
+- Dos oraciones pegadas sin punto ("…la mano O sea, me rozó") se separan y ya no se pierde una.
 - "Tacovell" → *Taco Bell*; "tocando mes" → *tocándome*; "no sé, la primera mujer, hay dos más" → *no soy la primera*.
 - "potential harassment" → *posible acoso*; "he still works at the same job" → ***él** todavía trabaja en el mismo
   lugar*; "male, female?" → *¿Es hombre o mujer?*; "how you make money" → *cómo se gana la vida*; "Start with there" →

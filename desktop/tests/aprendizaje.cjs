@@ -6,7 +6,7 @@ const { spawn } = require("child_process");
 const path = require("path");
 const root = path.join(__dirname, "..");
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const PORT = 9400 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
+const PORT = 9500 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
 const res = []; const check = (k, ok, info) => { res.push({ k, ok: !!ok }); console.log(`${ok ? "✔" : "✘"} ${k}${info !== undefined ? " — " + JSON.stringify(info).slice(0, 260) : ""}`); };
 (async () => {
   const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "inherit"] });

@@ -691,7 +691,10 @@
       if (/\btrabajo\b|\bcompañer/i.test(text)) out = out.replace(/\b(?:workmate|colleague|coworker)(s?)\b/g, "co-worker$1").replace(/\bco-worker of\b/g, "co-worker from").replace(/\bex-co-?worker/g, "former co-worker").replace(/\ban former\b/g, "a former");
       if (/\bpas[oó] por mi lado\b/i.test(text)) out = out.replace(/\b([Hh]e|[Ss]he) (?:came|went|passed|walked) by (?:me|my side)\b/g, "$1 walked past me");
       if (/\ble la atención\b|\b(?:ll[aá]me|llama|llámen)le la atención\b/i.test(text)) out = out.replace(/\bRe(?:pent|proach|buke)\b/g, "Reprimand").replace(/\bre(?:pent|proach|buke)\b/g, "reprimand");
-      out = out.replace(/\b[Mm]e and (she|he)\b/g, (m, p) => (m[0] === "M" ? p[0].toUpperCase() + p.slice(1) : p) + " and I").replace(/\ba harassment\b/g, "harassment");
+      out = out.replace(/(^|[.!?]\s+)Me and (she|he)\b(?!')/g, (m, pre, p) => pre + p[0].toUpperCase() + p.slice(1) + " and I");
+      // "terminó su turno" (trabajo) = shift; "se cree más que el manager" = acts like he's above; smack = golpe con la mano
+      if (/\bturno\b/i.test(text)) out = out.replace(/\bturn (ended|was over|finished|is over)\b/g, "shift $1");
+      out = out.replace(/\b(?:believes|thinks) (?:himself|herself|he's|she's) (?:to be )?(?:more|better|bigger|greater) than the (manager|boss|supervisor)\b/g, "acts like more than the $1").replace(/\ba harassment\b/g, "harassment");
       // "¿Lo vamos a poder sacar?" (de la cárcel) = "get him out" (no "get him")
       if (/\bsacar(?:lo|la|los|las)?\b|\b(?:lo|la|los|las) (?:\p{L}+ )?(?:sacar|saque|saquen)\b/iu.test(text)) out = out.replace(/\bget (him|her|them)\b(?! out| back)/g, "get $1 out");
       // "Debería estar, porque…" sin sujeto = "It should be" (no "I should be")
@@ -707,6 +710,9 @@
         out = out.replace(/\bbadges\b/g, "license plates").replace(/\bbadge\b/g, "license plate").replace(/\bBadge\b/g, "License plate");
       }
     }
+    // los nombres de personas no se traducen ("se llama Juan" no es "John")
+    if (from === "es") for (const [e, i] of [["Juan", "John"], ["Miguel", "Michael"], ["José", "Joseph"], ["Jose", "Joseph"], ["María", "Mary"], ["Maria", "Mary"], ["Pedro", "Peter"], ["Pablo", "Paul"], ["Jorge", "George"], ["Carlos", "Charles"], ["Antonio", "Anthony"]])
+      if (new RegExp(`(?<![\\p{L}])${e}(?![\\p{L}])`, "u").test(text) && !new RegExp(`\\b${i}\\b`).test(text)) out = out.replace(new RegExp(`\\b${i}\\b(?! the Baptist)`, "g"), e);
     // nombres con significado: "Juan Bautista" no es "John the Baptist"
     if (from === "es" && /\bJuan Bautista\b/.test(text)) out = out.replace(/\bJohn the Baptist\b/g, "Juan Bautista");
     // "cita" en una llamada de intérprete casi siempre es "appointment" (no "date"), salvo que se hable de pareja
@@ -826,6 +832,8 @@
         .replace(/\bun montón de\b/g, (m) => (/\ba lot of\b/i.test(text) ? "muchos" : m)).replace(/\bmuchos (cosas|preguntas|personas|veces|llamadas)\b/g, "muchas $1")
         .replace(/\s+[-–—]\s*(?=\.{3})/g, "")
         .replace(/^(\s*)Está (?=(?:reportando|denunciando)\b)/, (m, sp) => { const w = /^\s*(?:(?:um|uh),?\s+)?(she|he)\b/i.exec(text); return w ? sp + (/^she$/i.test(w[1]) ? "Ella" : "Él") + " está " : m; })
+        .replace(/\b(?:una bofetada|un bofetón|una cachetada)\b/g, (m) => (/\bsmack\b/i.test(text) && !/\bface\b/i.test(text) ? "un manotazo" : m))
+        .replace(/\bfaltarte\b/g, "faltarle")
         .replace(/\besto es c[oó]mo se gana la vida\b/g, "así es como se gana la vida")
         .replace(/\bde (?:una )?(?:manera|forma) sexual(?:mente)? gratificante\b/g, "para obtener gratificación sexual")
         // llamada de policía (0.3.27): términos legales y frases del oficial
@@ -1071,6 +1079,22 @@
     // "compañero" en una llamada del trabajo = co-worker (no "partner", que en una llamada de policía es la pareja)
     if ((WORK_RE.test(t) || (session && session.work)) && !/\bparejas?\b/i.test(t))
       t = t.replace(/(?<![\p{L}])(compañer[oa]s?)(?![\p{L}])(?!\s+de(?:l|\s+(?:trabajo|cuarto|clase|vida|piso|casa|habitación|celda|escuela|la\s+escuela))(?![\p{L}]))/giu, "$1 de trabajo");
+    // palabras de enlace repetidas al hablar ("para la para los nervios", "a a a la policía")
+    t = t.replace(/(?<![\p{L}])(a|de|en|el|la|que|y|con|por)(?:\s+\1(?![\p{L}]))+/gu, "$1").replace(/\bpara la para (los|las|el)\b/gi, "para $1");
+    // "agarra y se ríe", "yo agarré, dije…": "agarrar" es muletilla (salía "he grabs", "I grabbed")
+    t = t.replace(/(?<![\p{L}])(él |ella |yo )?agarr(?:a|é|ó|e)(?:\s+y|,)\s+(?=(?:se|me|le|dije|dijo|fui|fue)(?![\p{L}]))/giu, "$1")
+      // "riéndose como al decir ni tú sabes" = como diciendo; "no me apretó como al decir, o sea" = muletilla
+      .replace(/\s+como al decir(?=\s*,)/gi, "").replace(/\bcomo al decir\s+/gi, "como diciendo: ")
+      .replace(/(?<![\p{L}])él pasando me pasó la mano(?![\p{L}])/giu, "él me tocó con la mano cuando pasó").replace(/^(\s*)y pasó la mano\b/i, "$1Y me tocó con la mano")
+      .replace(/\bme toca a m[ií] trabajar\b/gi, "tengo que trabajar").replace(/\bhoy me tocó en la misma línea\b/gi, "hoy me pusieron en la misma línea,")
+      .replace(/\bando batallando\b/gi, "estoy teniendo problemas").replace(/\bmás antes\b/gi, "antes de eso")
+      .replace(/\ben lo caliente o en lo fr[ií]o(?![\p{L}])/giu, "en el lado caliente o en el lado frío").replace(/\bya recién luego yo ya\b/gi, ", y luego yo")
+      .replace(/\bme dice,? tú\s*$/i, "y me dice: tú...").replace(/(?<![\p{L}])(\p{Lu}\p{Ll}+) lo que me dice es\b/gu, "lo que $1 me dice es")
+      .replace(/\bme (estaba|está|anda|andaba) faltando el respeto (\p{Lu}\p{Ll}+)/gu, "$2 me $1 faltando el respeto").replace(/\bme puse mal sentimental\b/gi, "me puse muy sentimental")
+      .replace(/\bparece más que el manager\b/gi, "se cree más que el manager,").replace(/\bme tuvieron que dar\b/gi, "ellos tuvieron que darme")
+      .replace(/\bde dónde me tengo que quejar\b/gi, "de dónde tengo que presentar una queja").replace(/\bpasaron como(?=\s*(?:\.|…|\d|dos|tres))/gi, "han pasado como")
+      .replace(/\bterminó su turno\b/gi, (m) => (/\b(muchach[oa]s|ell[oa]s|compañer[oa]s|se fueron)\b/i.test(t) ? "terminó el turno de ellos" : m))
+      .replace(/(^|[.!?]\s*)Pero trabaja, trabaja(?=[.!]|$)/g, "$1Pero póngase a trabajar, a trabajar");
     return t.replace(/\bcompañer([oa]) de trabajo que yo trabajo en\b/gi, "compañer$1 de trabajo. Yo trabajo en")
       // "se me juntó todo" = it all piled up (salía "I got it all together"); "agarré" suelto al final es muletilla ("I grabbed")
       .replace(/\b(?:como que )?se me junt[oó] todo(?![\p{L}])/giu, "todo se me acumuló").replace(/\bcrisis\s*(?:\.{2,}|…)\s*de nervios\b/gi, "crisis de nervios")
@@ -1150,7 +1174,11 @@
     if (!/\p{L}{2,}.*\s.*\p{L}/u.test(t)) return t;
     const f = t.replace(/(^|[.!?]\s+)(?:um+|uh+|uhm)\b[,.]*\s+(\p{L})/giu, (m, p, c) => p + c.toUpperCase()).replace(/,?\s+(?:um+|uh+|uhm)\b(?!-),?(?=\s)/gi, "");
     return f.replace(/\b(a|an|the|she's|he's|it's|I|I'm|and|is|she|he|it|we|they|to|of|in|my|your|her|his)(?:,?\s+\1\b(?!'))+/gi, (m, w, off) => (w === "A" && off > 0 ? m : w))   // "vitamin A a day" no se toca
-      .replace(/\byour place to work\b/gi, "your workplace").replace(/\bhow you make money\b/gi, "how you make a living");
+      .replace(/\byour place to work\b/gi, "your workplace").replace(/\bhow you make money\b/gi, "how you make a living")
+      // "like a squeeze of like in terms of like a sexual pattern", "a smack of more of a like disrespect" ("like" = muletilla)
+      .replace(/\bof like in terms of like\b/gi, "in terms of").replace(/\b(of|and|a) like(?=\s+(?:a |an |cause\b|disrespect))/gi, "$1").replace(/\ba smack of more of a disrespect and cause\b/gi, "a smack, more to disrespect you and cause")
+      .replace(/\bcrimes that could be here\b/gi, "crimes that could apply here").replace(/\bJust want to make sure we're clear and kind of what happened\b/gi, "I just want to make sure we are clear on what happened")
+      .replace(/\b(?:a different|that's a|a) (harassment |assault )?path\b/gi, (m, k) => (k ? (/^that/i.test(m) ? "that's " : "") + "a " + k + "case" : /different/i.test(m) ? "a different type of case" : m));
   }
   async function translateRaw(text, from, quick, call) {
     // una oración que solo son números ("425-475-7475. And that guy's name is Marcos."): el traductor la borraba
@@ -1486,6 +1514,8 @@
     // el reconocimiento a veces no pone el punto antes de "So …" / "And then …" ("…or to lower So see how…"): el
     // traductor juntaba las dos oraciones y perdía una. Se separan solo con esas palabras, en mayúscula, tras una letra.
     t = String(t).replace(/(\p{Ll})\s+(?=(?:So|And then|But then|Okay|Alright|All right)\s)/gu, "$1. ");
+    // lo mismo en español ("y pasó la mano O sea, me rozó", "insistiendo Pero yo le dije"): se perdía una de las dos
+    if (lang === "es") t = t.replace(/(\p{Ll})\s+(?=(?:O sea|Pero|Entonces|Y también|Y yo|Y él|Y ella|Al final)[\s,])/gu, "$1. ");
     const out = []; let cur = "";
     const ch = [...t];
     for (let i = 0; i < ch.length; i++) {
@@ -1640,6 +1670,11 @@
       .replace(/\b([Pp])aso por mi lado\b/g, "$1asó por mi lado")
       .replace(/\b(un|mi|el|ese|este|una|la|esa|esta) (compañer[oa]) trabaja(?=\s*(?:[.,;]|$))/gi, "$1 $2 de trabajo")
       .replace(/\bno sé,? la primera (mujer|persona)(?=,? hay (?:otras? )?[\p{L}\d]+ (?:mujer|persona)(?:es|s)? más)/giu, "no soy la primera $1")
+      // "me rosó" = rozó; "dry through" = drive-thru; "la mana, ¿Yerme?" = la manager; "estimar en lo caliente" = estar en;
+      // "me estaba dando respeto a Miguel" = me estaba faltando el respeto Miguel (al revés de lo que se dijo)
+      .replace(/\b([Mm]e|[Tt]e|[Ll]e) ros[oó](?![\p{L}])/gu, "$1 rozó").replace(/\bdr(?:y|ive)[\s-]+(?:through|thru|true)\b/gi, "drive-thru")
+      .replace(/\bla mana,?\s*¿?\s*yer(?:me)?\s*\?/gi, "la manager.").replace(/\bestimar en lo (caliente|fr[ií]o)\b/gi, "estar en lo $1")
+      .replace(/\bme (estaba|está|anda|andaba) dando respeto(?: a)?(?=\s+\p{Lu})/gu, "me $1 faltando el respeto").replace(/\bno sé si me entiendo\b/gi, "no sé si usted me entiende")
       // "A ver, Antonio" que el reconocimiento escribe "Para ver, Antonio" (al inicio, con coma)
       .replace(/(^|[.!?¿¡]\s*)Para ver,/g, "$1A ver,");
     if (lang !== "en") return text;

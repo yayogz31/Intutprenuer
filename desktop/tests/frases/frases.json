@@ -6893,6 +6893,456 @@
     "gratificación sexual",
     "apretón"
    ]
+  },
+  {
+   "id": "ac-49",
+   "tema": "general",
+   "lang": "en",
+   "texto": "was it in a sexual gratifying way like a squeeze of like in terms of like a a sexual pattern or was it a a smack of more of a like disrespect and and like cause pain or offensive contact to you because there are two separate, uh, different crimes uh that could be here if you think it was a a sexual attack",
+   "debe": [
+    "gratificación sexual",
+    "patrón sexual",
+    "manotazo",
+    "dos delitos",
+    "podrían aplicar"
+   ],
+   "no_debe": [
+    "bofetada",
+    " y y "
+   ]
+  },
+  {
+   "id": "ac-50",
+   "tema": "general",
+   "lang": "en",
+   "texto": "that's a different path and if you believe this is just to disrespect and cause offensive contact to you, that's a harassment path.",
+   "debe": [
+    "faltarle",
+    "caso de acoso"
+   ],
+   "no_debe": [
+    "camino",
+    "faltarte"
+   ]
+  },
+  {
+   "id": "ac-51",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Just want to make sure we're clear and kind of what happened.",
+   "debe": [
+    "claro"
+   ],
+   "no_debe": [
+    "algo de lo que pasó"
+   ]
+  },
+  {
+   "id": "ac-52",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Sí, me rozó, me rozó con la mano, tal vez no me apretó como al decir, o sea, como acariciándome.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "brushed",
+    "caressing"
+   ],
+   "no_debe": [
+    "grazed",
+    "like he said"
+   ]
+  },
+  {
+   "id": "ac-53",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Porque eso obviamente que él es astuto, él sabe lo que hace, él pasando me pasó la mano.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "he touched me with his hand"
+   ],
+   "no_debe": [
+    "passed through my hand"
+   ]
+  },
+  {
+   "id": "ac-54",
+   "tema": "general",
+   "lang": "es",
+   "texto": "y pasó la mano O sea, me rosó",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "touched me with his hand",
+    "brushed"
+   ],
+   "no_debe": [
+    "rubbed"
+   ]
+  },
+  {
+   "id": "ac-55",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Y como que cuando yo lo miro, él agarra y se ríe. Y yo le digo, ¿qué te pasa?",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "laughs"
+   ],
+   "no_debe": [
+    "grabs"
+   ]
+  },
+  {
+   "id": "ac-56",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero yo no sé si me entiendo Y también me anda diciendo en el trabajo es grosero con sus palabras cuando",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "rude",
+    "understand"
+   ],
+   "no_debe": [
+    "understand myself",
+    "he and I's"
+   ]
+  },
+  {
+   "id": "ac-57",
+   "tema": "general",
+   "lang": "es",
+   "texto": "me toca a mi trabajar como hoy me tocó en la misma línea son dos líneas el otro lado es el dry through y el otro lado está del lado de la cocina yo estaba",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "drive-thru",
+    "put me on the same line"
+   ],
+   "no_debe": [
+    "dry through",
+    "I touched"
+   ]
+  },
+  {
+   "id": "ac-58",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Porque las otras dos muchachas se fueron, terminó su turno.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "shift"
+   ],
+   "no_debe": [
+    "his shift",
+    "turn ended"
+   ]
+  },
+  {
+   "id": "ac-59",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Entonces yo siempre ando batallando, estresándome con ese muchacho que yo no puedo trabajar en Burger King con él así.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "problems|trouble"
+   ],
+   "no_debe": [
+    "battling",
+    "fighting"
+   ]
+  },
+  {
+   "id": "ac-60",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Entonces, te quedas ahí, de ese lado. Pero, ¿dónde? ¿Voy a estimar en lo caliente o en lo frío? Y, porque acababa de llegar este muchacho y él llega y parece más que el manager me dice tú",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "hot",
+    "cold",
+    "than the manager"
+   ],
+   "no_debe": [
+    "estimate",
+    "you tell me"
+   ]
+  },
+  {
+   "id": "ac-61",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Digo, pero yo no estoy hablando contigo, estoy hablando con la mana, ¿Yerme?",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "talking to the manager"
+   ],
+   "no_debe": [
+    "manna"
+   ]
+  },
+  {
+   "id": "ac-62",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero trabaja, trabaja. Y más antes también me dice que tú eres lenta O sea, es grosero con sus palabras.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "work",
+    "slow",
+    "rude"
+   ],
+   "no_debe": [
+    "But he works",
+    "more than that"
+   ]
+  },
+  {
+   "id": "ac-63",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Varias veces me hizo llorar me fui de callada y me puse mal sentimental y me fui al baño a llorar",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "he made me cry"
+   ],
+   "no_debe": [
+    "she made"
+   ]
+  },
+  {
+   "id": "ac-64",
+   "tema": "general",
+   "lang": "es",
+   "texto": "acá en casa me tuvieron que dar unas pastillas para la para los nervios y más para tranquilizarme ya recién luego yo ya llamé a a a la policía, a buscar contactos por el teléfono, porque nunca había llamado, nunca había hecho esto",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "they had to give me"
+   ],
+   "no_debe": [
+    "I had to give myself"
+   ]
+  },
+  {
+   "id": "ac-65",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Y no lo sé hacer, pero estuve buscando la manera de cómo buscar una ayuda, de dónde me tengo que quejar, porque justo hoy no vino el manager.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "complaint"
+   ],
+   "no_debe": [
+    "complain about"
+   ]
+  },
+  {
+   "id": "ac-66",
+   "tema": "general",
+   "lang": "es",
+   "texto": "En el primer lugar de los managers, el asistente, que se llama Juan.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Juan"
+   ],
+   "no_debe": [
+    "John"
+   ]
+  },
+  {
+   "id": "ac-67",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero yo agarré, dije Elena dame el número de Juan para llamar.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Elena",
+    "Juan"
+   ],
+   "no_debe": [
+    "grabbed",
+    "John"
+   ]
+  },
+  {
+   "id": "ac-68",
+   "tema": "general",
+   "lang": "es",
+   "texto": "yo llamé a Juan, y Juan lo que me dice es, bueno, yo le conté lo que había pasado,",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Juan",
+    "I told him what had happened"
+   ],
+   "no_debe": [
+    "tells me is good"
+   ]
+  },
+  {
+   "id": "ac-69",
+   "tema": "general",
+   "lang": "es",
+   "texto": "y me estaba dando respeto a Daniel, que me dijo esto y...",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Daniel was disrespecting me"
+   ],
+   "no_debe": [
+    "paying respect",
+    "I was"
+   ]
+  },
+  {
+   "id": "ac-70",
+   "tema": "general",
+   "lang": "es",
+   "texto": "riéndose como al decir ni tú sabes cuándo fue",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "know when it was"
+   ]
+  },
+  {
+   "id": "ac-71",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Me tocó la rodilla y le dije que me dolía.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "touched my knee"
+   ],
+   "no_debe": [
+    "put me"
+   ]
+  },
+  {
+   "id": "ac-72",
+   "tema": "general",
+   "lang": "es",
+   "texto": "No me acuerdo, pasaron como dos semanas.",
+   "contexto": [
+    [
+     "How is he harassing you? Is he a co-worker?",
+     "en"
+    ]
+   ],
+   "debe": [
+    "two weeks"
+   ],
+   "no_debe": [
+    "happened"
+   ]
+  },
+  {
+   "id": "ac-73",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Él me rozó el brazo en la cocina.",
+   "debe": [
+    "brushed|touched lightly|lightly touched"
+   ],
+   "no_debe": [
+    "grazed",
+    "rubbed"
+   ]
   }
  ]
 }
