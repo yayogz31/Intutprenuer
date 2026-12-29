@@ -2570,11 +2570,9 @@
   "fallas": []
  },
  "md-18": {
-  "ok": false,
-  "traduccion": "Gracias por contactar con la mesa de servicio al cliente de Acme. Mi nombre es Omar.",
-  "fallas": [
-   "no debe \"al cliente\""
-  ]
+  "ok": true,
+  "traduccion": "Gracias por contactar con la mesa de servicio de Acme. Mi nombre es Omar.",
+  "fallas": []
  },
  "md-19": {
   "ok": true,

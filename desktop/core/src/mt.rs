@@ -71,9 +71,12 @@ impl Mt {
     pub fn unload_if(&self, cond: &dyn Fn() -> bool) {
         let mut a = self.en_es.lock().unwrap();
         let mut b = self.es_en.lock().unwrap();
-        if cond() {
+        if cond() && (a.is_some() || b.is_some()) {
             *a = None;
             *b = None;
+            // el traductor se libera en otro hilo, casi siempre después que los motores de voz: sin esto la memoria
+            // quedaba libre pero sin devolver al sistema (solo Linux)
+            crate::mem::release_free_memory();
         }
     }
 

@@ -8268,6 +8268,736 @@
    "no_debe": [
     "mesa de"
    ]
+  },
+  {
+   "id": "ct-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Let her know that I stopped her because her license plate has been suspended.",
+   "debe": [
+    "Hágale saber",
+    "placa",
+    "suspendida"
+   ],
+   "no_debe": [
+    "matrícula"
+   ]
+  },
+  {
+   "id": "ct-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Yeah, let him know that it's our policy that we tow the car, but I won't tow it today.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "nuestra política",
+    "remolc"
+   ],
+   "no_debe": [
+    "póliza"
+   ]
+  },
+  {
+   "id": "ct-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "It's our policy to tow the vehicle.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "política"
+   ],
+   "no_debe": [
+    "póliza"
+   ]
+  },
+  {
+   "id": "ct-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Do you have your insurance policy with you?",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "póliza"
+   ],
+   "no_debe": [
+    "política"
+   ]
+  },
+  {
+   "id": "ct-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "but I'm not going to tow it as long as he's",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "remolc"
+   ],
+   "no_debe": [
+    "camino",
+    "en el coche",
+    "carretera"
+   ]
+  },
+  {
+   "id": "ct-06",
+   "tema": "general",
+   "lang": "en",
+   "texto": "but I'm not going to tow it as long as he's agrees to leave it on the shoulder.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "remolc",
+    "de acuerdo|acepte|acceda"
+   ],
+   "no_debe": [
+    "hombro"
+   ]
+  },
+  {
+   "id": "ct-07",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, I just need to know if he has insurance with him. If he don't, that's fine.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "seguro",
+    "Si no lo tiene|Si no lo trae|si no tiene"
+   ],
+   "no_debe": [
+    "Si no lo hace",
+    "con él"
+   ]
+  },
+  {
+   "id": "ct-08",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can you tell him to verify his birthday for me?",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "verifique",
+    "fecha de nacimiento"
+   ],
+   "no_debe": [
+    "por mí"
+   ]
+  },
+  {
+   "id": "ct-09",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Let him know to the Department of Motor Vehicles because his license plate is suspended It's requiring that I take his license plate from him.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Hágale saber que",
+    "Departamento de Vehículos",
+    "placa"
+   ],
+   "no_debe": [
+    "Hágale saber al Departamento",
+    "matrícula"
+   ]
+  },
+  {
+   "id": "ct-10",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Let him know that he can't drive this vehicle again until he goes to the DMV and gets a new license plate.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "no puede",
+    "DMV",
+    "placa"
+   ],
+   "no_debe": [
+    "matrícula"
+   ]
+  },
+  {
+   "id": "ct-11",
+   "tema": "general",
+   "lang": "en",
+   "texto": "He's going to get received a traffic citation for the license plate.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Recibirá una multa de tránsito|recibir una multa de tránsito",
+    "placa"
+   ],
+   "no_debe": [
+    "tráfico"
+   ]
+  },
+  {
+   "id": "ct-12",
+   "tema": "general",
+   "lang": "en",
+   "texto": "license plate, no license And let him know that he needs to make arrangements for somebody to pick him up.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "hágale saber",
+    "recoja|recogerlo"
+   ],
+   "no_debe": [
+    "hazle"
+   ]
+  },
+  {
+   "id": "ct-13",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Okay, tell him just wait in his death, 25 minutes, okay?",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "vehículo",
+    "25 minutos"
+   ],
+   "no_debe": [
+    "muerte"
+   ],
+   "datos": [
+    "25"
+   ]
+  },
+  {
+   "id": "ct-14",
+   "tema": "general",
+   "lang": "en",
+   "texto": "you know I just held the weight and it's vehicle for a few more",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "espere",
+    "en su vehículo"
+   ],
+   "no_debe": [
+    "peso",
+    "sostuve"
+   ]
+  },
+  {
+   "id": "ct-15",
+   "tema": "general",
+   "lang": "en",
+   "texto": "just tell him to wait in his vehicle for a few minutes and just go ahead and pull off a few more feet.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "espere en su vehículo",
+    "pies"
+   ],
+   "no_debe": [
+    "metros",
+    "siga adelante"
+   ]
+  },
+  {
+   "id": "ct-16",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Tell him I need him to pull off the roadway about four more feet.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "cuatro pies|4 pies"
+   ],
+   "no_debe": [
+    "metros"
+   ]
+  },
+  {
+   "id": "ct-17",
+   "tema": "general",
+   "lang": "en",
+   "texto": "He can come back and get it this afternoon when he's got new tags.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "placas nuevas|nuevas placas",
+    "esta tarde"
+   ],
+   "no_debe": [
+    "etiquetas"
+   ]
+  },
+  {
+   "id": "ct-18",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Your tags are expired.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "placas"
+   ],
+   "no_debe": [
+    "etiquetas"
+   ]
+  },
+  {
+   "id": "ct-19",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Remove the tags from the clothes.",
+   "debe": [
+    "etiquetas"
+   ],
+   "no_debe": [
+    "placas"
+   ]
+  },
+  {
+   "id": "ct-20",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Yeah tell him to just move over to his right tell him to go ahead and Thank you.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "a su derecha",
+    "Gracias"
+   ],
+   "no_debe": [
+    "y gracias",
+    "siga adelante y"
+   ]
+  },
+  {
+   "id": "ct-21",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Tell them out. Tell them out.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "no_debe": [
+    "Díselo"
+   ]
+  },
+  {
+   "id": "ct-22",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Tell him that's it. Tell him he's got to wait for a few minutes.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Dígale",
+    "esperar"
+   ],
+   "no_debe": [
+    "Dile"
+   ]
+  },
+  {
+   "id": "ct-23",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Ask him if he has proof of insurance.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Pregúntele",
+    "seguro"
+   ]
+  },
+  {
+   "id": "ct-24",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Ask him if he's the owner of the vehicle.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Pregúntele",
+    "dueño|propietario"
+   ]
+  },
+  {
+   "id": "ct-25",
+   "tema": "general",
+   "lang": "en",
+   "texto": "All right. That's all I need. I appreciate it.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "Eso es todo"
+   ]
+  },
+  {
+   "id": "ct-26",
+   "tema": "general",
+   "lang": "es",
+   "texto": "el muchacho que me tiene emplacado me dijo que ya no daban la...",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "plate"
+   ],
+   "no_debe": [
+    "on board",
+    "employed"
+   ]
+  },
+  {
+   "id": "ct-27",
+   "tema": "general",
+   "lang": "es",
+   "texto": "El señor que me emplacó el carro no me ha llamado.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "plate"
+   ],
+   "no_debe": [
+    "employed",
+    "placed"
+   ]
+  },
+  {
+   "id": "ct-28",
+   "tema": "general",
+   "lang": "es",
+   "texto": "en junio y en octubre ve que metieron la nueva ley",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "you know|you see|you saw",
+    "new law"
+   ],
+   "no_debe": [
+    "he sees",
+    "she sees"
+   ]
+  },
+  {
+   "id": "ct-29",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Yo saqué inspección en marzo.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "the inspection|my inspection|an inspection",
+    "March"
+   ]
+  },
+  {
+   "id": "ct-30",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pero yo lo del sticker sí lo tengo. Ese le sirve.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "sticker",
+    "you"
+   ],
+   "no_debe": [
+    "for him",
+    "him"
+   ]
+  },
+  {
+   "id": "ct-31",
+   "tema": "general",
+   "lang": "es",
+   "texto": "¿Ese le sirve, oficial?",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "work for you"
+   ],
+   "no_debe": [
+    "him"
+   ]
+  },
+  {
+   "id": "ct-32",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Se le olvidó y no me la ha enviado.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "forgot",
+    "sent"
+   ],
+   "no_debe": [
+    "send it"
+   ]
+  },
+  {
+   "id": "ct-33",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ok, entonces, ¿me muevo ahora o hasta aquí el regreso?",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "move now",
+    "until he"
+   ],
+   "no_debe": [
+    "move back"
+   ]
+  },
+  {
+   "id": "ct-34",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Ok, pero el vehículo lo tengo que dejar aquí donde está...",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "leave",
+    "vehicle",
+    "here"
+   ],
+   "no_debe": [
+    "the vehicle I have to"
+   ]
+  },
+  {
+   "id": "ct-35",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Pues si no lo remolcan, yo intentaría hacer todo el trámite hoy.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "tow",
+    "today"
+   ],
+   "no_debe": [
+    "whole thing"
+   ]
+  },
+  {
+   "id": "ct-36",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Me quitaron la placa y me dieron una multa.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "plate",
+    "ticket|citation|fine"
+   ]
+  },
+  {
+   "id": "ct-37",
+   "tema": "general",
+   "lang": "es",
+   "texto": "¿Puedo llamar a alguien para que me recoja?",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "pick me up"
+   ]
+  },
+  {
+   "id": "ct-38",
+   "tema": "general",
+   "lang": "es",
+   "texto": "El carro está a nombre de mi primo.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "cousin",
+    "name"
+   ]
+  },
+  {
+   "id": "ct-39",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mi licencia está vencida desde agosto.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "license",
+    "expired",
+    "August"
+   ]
+  },
+  {
+   "id": "ct-40",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Yo no sabía que la placa estaba suspendida.",
+   "contexto": [
+    [
+     "I stopped you because your license plate has been suspended.",
+     "en"
+    ]
+   ],
+   "debe": [
+    "didn't know",
+    "plate",
+    "suspended"
+   ],
+   "no_debe": [
+    "badge",
+    "plaque"
+   ]
   }
  ]
 }

@@ -76,7 +76,7 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
-## Novedades de 0.3.30 (llamada a la mesa de ayuda: restablecer una contraseña)
+## Novedades de 0.3.30 (mesa de ayuda y control de tránsito)
 
 - **Dígitos de contraseñas y números dictados:** "4 8 9,1 9" ya no se convierte en decimal ("9**.**1 9"): sale
   *4 8 9, 1 9*. "siate siate" (mal oído) → *siete siete*. Los decimales de verdad ("9,1 por ciento") no cambian.
@@ -92,6 +92,19 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   minúsculas*; la contraseña que "venció" → *expired*. Solo cuando la llamada es de soporte.
 - "only date and the month" → *solo el día y el mes*; "when we rehired, month and year" (mal oído) → *when were you
   hired*; "Interpreter do not say the opening statement disclosure" → *Intérprete, no diga el aviso inicial*.
+
+Control de tránsito:
+
+- "it's our **policy** that we tow" → *nuestra política* (antes "póliza"); *insurance policy* sigue siendo *póliza*.
+- "wait in his death" (mal oído) → *wait in his **vehicle***; "held the weight and it's vehicle" → *tell him to wait in
+  his vehicle*.
+- "Let him know to the DMV because…" → *Hágale saber que… el Departamento de Vehículos Motorizados exige…* (antes parecía
+  que había que avisarle al DMV). "hazle saber" → *hágale saber*; "díselo" → *dígaselo*.
+- *license plate* / *tags* → *placa(s)* (antes "matrícula" o "etiquetas"); *traffic citation* → *multa de tránsito*;
+  *feet* → *pies* (antes a veces "metros"); "If he don't" → *Si no lo tiene*.
+- "me tiene emplacado" → *the guy who's dealing with the plates* (antes "has me on board"); "Ese le sirve" → *That one
+  works for you* (antes "good for him").
+- Una frase cortada en "as long as he's…" ya no inventa el final, y se une con lo que sigue.
 
 ## Novedades de 0.3.29 (llamada de policía: acoso en el trabajo)
 

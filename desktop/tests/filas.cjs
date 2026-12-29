@@ -255,6 +255,24 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   r = await cols();
   check("\"Bem, correcto.\" va a la columna de español como \"Bien, correcto.\"", r[0].lang === "es" && r[0].text === "Bien, correcto.", r);
 
+  // 12) control de tránsito (0.3.30): oración cortada en "as long as he's" + "Agrees…" = una fila; y una fila dudosa que
+  //     se corrige a otro "Thank you." igual al anterior no se queda
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("I'm not going to tow it as long as he's", "en", { group: 1 });
+  await sleep(1500);
+  await say("Agrees to leave it on the side of the road.", "en", { group: 2 });
+  r = await cols();
+  check("\"as long as he's\" + \"Agrees…\": una sola fila", r.length === 1, r);
+  await page.evaluate(() => window.__inturp.wipe());
+  await core({ type: "engine", accurate: "Whisper small · CPU", fast: "Whisper base · CPU", gpu: null });
+  await page.evaluate(() => window.__inturp.handleFinalOpts("Is he the owner?", "en", {}));
+  await fin(921, 921, "en", "Thank you.");
+  await core({ type: "final", seg: 922, group: 922, lang: "en", text: "Tank a view", conf: 0.2, words: [] });
+  const antes = (await cols()).length;
+  await ref(922, "en", "Thank you.");
+  r = await cols();
+  check("Fila dudosa corregida a otro \"Thank you.\": se quita", antes === 3 && r.length === 2, [antes, r]);
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;

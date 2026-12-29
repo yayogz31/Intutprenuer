@@ -499,6 +499,7 @@
     quick: new Map(),       // correcciones rápidas de esta llamada: "oído→correcto|tema" → { heard, correct, dom, n, re }
     gender: { m: 0, f: 0 }, // ¿de quién se habla: "él" o "ella"? (solo contadores; para los pronombres al traducir)
     it: false,              // ¿es una llamada de soporte? (contraseñas, mesa de ayuda)
+    traf: false,            // ¿es un control de tránsito? (placas, multa, grúa)
     work: false,            // ¿se ha hablado del trabajo? ("compañero" = co-worker, no "partner")
     count: 0,
   });
@@ -646,7 +647,7 @@
     if (/\d/.test(text) && /^[\s\d().,:;\/+#$%-]+$/.test(text)) return text.trim();
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
-    let out = soporteOut(text, await applyTopic(text, out0, from, call), from);
+    let out = transitoOut(text, soporteOut(text, await applyTopic(text, out0, from, call), from), from);
     // "tengo la del registro" en una llamada de un carro = la tarjeta de circulación (registration), no "log/record"
     if (from === "es" && /\bregistro\b/i.test(text) && (/\b(carro|vehículo|vehiculo|título|titulo|grúa|grua|placas|troca)\b/i.test(text)
       || (session && session.recent.some((a) => /\b(vehicle|car|title|registration|tow|towed|vehiculo|carro|titulo|grua|placas)\b/.test(a.n || ""))))) {
@@ -1067,7 +1068,7 @@
   /** "¿Y si puedo comer de todo?" casi siempre es "¿Y sí puedo…?" (pide permiso), no "¿Y qué tal si…?":
    *  el traductor daba "What if I can eat everything?". Solo preguntas cortas, sin coma ni otra pregunta dentro. */
   const SI_ENF = /¿\s*(y\s+)si(\s+(?:no\s+)?(?:puedo|puede|podemos|pueden|podría|debo|debe)\s+[^,¿?]*\?)/giu;
-  const darSolo = (t) => esAcentos(esModismos(esSoporte(t)).replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
+  const darSolo = (t) => esAcentos(esModismos(esTransito(esSoporte(t))).replace(DAR_SOLO, (m) => m + " eso").replace(SI_ENF, (m, y, rest) => `¿${y}sí${rest}`));
   /** Modismos del español hablado que el traductor entendía al revés (solo para el traductor; la fila no cambia).
    *  "yo nomás estoy tomando…" = "solo" (salía "I'm not taking"); "tengo harta gripa" = "mucha" (salía "enough flu");
    *  "ya tenía unos tres meses que fui" = "hacía tres meses" (salía "I was three months old");
@@ -1130,6 +1131,47 @@
     if (/\bcall\b/i.test(text)) out = out.replace(/\besta convocatoria\b/g, "esta llamada");
     return out;
   }
+  /** Control de tránsito (0.3.30): placa, multa, grúa. Funciones por paso, como las de la mesa de ayuda. */
+  const TRAF_RE = /\b(license plates?|traffic|tow(?:ed|ing)?|DMV|Department of Motor Vehicles|vehicle|driver'?s? license|registration|placas?|emplac(?:ado|ó|aron)|remolc\p{L}+|grúa|troca|licencia de manejo)(?![\p{L}])/iu;
+  const esTraf = (t) => TRAF_RE.test(t) || !!(session && session.traf);
+  function esTransito(t) {
+    // "me tiene emplacado" / "me emplacó el carro" = quien tramita las placas (salía "has me on board")
+    t = t.replace(/\bque me tiene emplacad[oa]\b/gi, "que me tramita las placas").replace(/\bme emplacó(?: el (?:carro|vehículo|coche))?(?![\p{L}])/giu, "me tramitó las placas del carro")
+      .replace(/(^|[\s,])ve que (metieron|pusieron|sacaron|cambiaron|salió)(?![\p{L}])/giu, "$1usted sabe que $2");
+    if (esTraf(t)) t = t.replace(/(^|[.!?¿]\s*)([EÉ]s[eoa]|[EÉ]ste|[EÉ]sta) le sirve(?=[\s,.!?]|$)/gu, "$1$2 le sirve a usted")
+      .replace(/\bel (vehículo|carro|coche) lo tengo que dejar\b/gi, "tengo que dejar el $1").replace(/\bhacer todo el trámite\b/gi, "completar todos los trámites");
+    return t;
+  }
+  function enTransito(t) {
+    t = t.replace(/\b(he|she|it|that|they|we|you|I)(?:'s|'re|'m)\s*$/i, "$1...")   // cortada en "as long as he's": inventaba el final
+      .replace(/\b(he|she)'s (agrees|wants|needs|has)\b/gi, (m, a, v) => a + " " + v.toLowerCase())
+      .replace(/\bgoing to get receiv(?:ed?|ing)\b/gi, "going to receive")
+      .replace(/\b(verify|confirm|spell|repeat) ((?:his|her|your|their|the) [\p{L} ]{3,30}?) for me\b/giu, "$1 $2")
+      .replace(/\bgo ahead and\s+(Thank you|Thanks)\b/g, "go ahead. $1").replace(/\b([Tt]ell (?:him|her|them)) to just ([^.]*?) (tell (?:him|her|them)) to\b/g, "$1 to just $2. T$3 to").replace(/\. Ttell /g, ". Tell ")
+      // "Let him know to the DMV because his license plate is suspended It's requiring that I take…"
+      .replace(/\b(know|tell (?:him|her|them)) (?:to )?the (Department of Motor Vehicles|DMV),? because (.{5,60}? suspended)[.,]?\s+[Ii]t's requiring\b/g, "$1 that, because $3, the $2 is requiring");
+    // "If he don't, that's fine" después de "if he has insurance": = si no lo tiene (no "si no lo hace")
+    if (/\b(?:has|have|got)\b/i.test(trCtx)) t = t.replace(/^(\s*If (?:he|she|they|you)) (?:don't|doesn't|do not|does not)(?=,)/i, "$1 don't have it");
+    if (esTraf(t)) t = t.replace(/\b(new|expired|your|his|her|the|my|current) tags\b/gi, (m, a) => (/\b(clothes|clothing|price|name|dog|gift)\b/i.test(t) ? m : a + " license plates"))
+      .replace(/\bpull off (?=(?:a few|about|another|\d|two|three|four|five|six|ten)\b[^.]*\bfeet\b)/gi, "move off the road ");
+    return t;
+  }
+  function transitoOut(text, out, from) {
+    if (from === "es") {
+      if (esTraf(text)) out = out.replace(/\b(That one|This one|That|This) (?:serves|does serve) you\b/g, "$1 works for you").replace(/\b([Dd]oes (?:that one|this one|that|this)) serve you\b/g, "$1 work for you");
+      if (/\bno me l[oa]s? ha (?:enviado|mandado)\b/i.test(text)) out = out.replace(/\b(he|she) (?:didn't|did not) (?:send|mail) (it|them) to me\b/gi, "$1 hasn't sent $2 to me");
+      return out;
+    }
+    // "our policy to…" = política (norma), aunque la llamada también hable de seguros
+    if (/\b(?:our|company|department|city|state|store|office) policy\b/i.test(text) && !/\binsurance policy\b/i.test(text)) out = out.replace(/\b(nuestra|la|una) póliza\b/gi, "$1 política");
+    if (/\b(?:license )?plates?\b/i.test(text) || (/\btags\b/i.test(text) && esTraf(text))) out = out.replace(/\bplacas? de matr[ií]cula\b/gi, (m) => (/^placas/i.test(m) ? "placas" : "placa")).replace(/\bmatr[ií]cula(s?)\b/gi, "placa$1");
+    if (/\btraffic (?:citation|ticket)s?\b/i.test(text)) out = out.replace(/\b(citaci(?:ón|ones)|multas?|boletos?|infracci(?:ón|ones)) de tráfico\b/gi, (m) => (/(?:nes|tas|tos) de/i.test(m) ? "multas" : "multa") + " de tránsito").replace(/\bun multa\b/g, "una multa");
+    if (/\binsurance with (?:him|her|them)\b/i.test(text)) out = out.replace(/\b(seguro(?: \p{L}+)?) con (?:él|ella|ellos)(?![\p{L}])/giu, "$1 consigo");
+    if (/\bfeet\b/i.test(text) && !/\bmeters?\b/i.test(text)) out = out.replace(/\bmetros\b/g, "pies");
+    if (/\bon the shoulder\b/i.test(text) && esTraf(text) && !/\b(pain|hurts?|hit|touch\p{L}*)\b/iu.test(text)) out = out.replace(/\ben el hombro\b/g, "en el acotamiento");
+    return out;
+  }
+  let trCtx = "";   // fila completa que se está traduciendo (una oración corta depende de la anterior)
   const WORK_RE = /\b(co-?workers?|workplace|compañer[oa]s? de(?:l)? trabajo)\b/i;
   /** Llamada de acoso en el trabajo (0.3.29): frases que el traductor entendía al revés. */
   function esTrabajo(t) {
@@ -1248,7 +1290,7 @@
       const outs = await Promise.all(parts.map((p) => (isNum(p) ? Promise.resolve(p.trim()) : translateRaw(p, from, quick, call))));
       return outs.some((o) => o == null) ? null : outs.join(" ");
     }
-    let src = from === "en" ? spokenDigits(spokenHundreds(enSoporte(enMuletillas(text)))) : darSolo(text);
+    let src = from === "en" ? spokenDigits(spokenHundreds(enTransito(enSoporte(enMuletillas(text))))) : darSolo(text);
     // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
     // traductor y después se quitan las comillas
     // frase cortada en un artículo ("I'm contacting you regarding a...", "calling about the..."): el traductor inventaba
@@ -1310,7 +1352,11 @@
         flipRowLang(job.row); job.lang = "es"; job.forced = true;
       }
       if (job.unclear) {
-        if (m.text && session && job.row.isConnected) { session.count--; handleFinal(m.text, m.lang || job.lang, null, 1, { replace: job.row, refined: true }); }
+        const pr = job.row.previousElementSibling;
+        // ruido dudoso que se corrige a otro "Thank you." justo después de uno igual: la fila sobra
+        if (m.text && job.row.isConnected && STOCK_RE.test(m.text) && pr && pr._text && words(pr._text).join(" ") === words(m.text).join(" ") && (job.row._t || 0) - (pr._t || 0) < 20000) {
+          withStableScroll(() => job.row.remove());
+        } else if (m.text && session && job.row.isConnected) { session.count--; handleFinal(m.text, m.lang || job.lang, null, 1, { replace: job.row, refined: true }); }
         else if (job.row.isConnected) { const tg = job.row.querySelector(".unclear-tag"); if (tg) tg.textContent = "Unclear audio"; }
         return;
       }
@@ -1646,6 +1692,7 @@
         const cell = row.querySelector(".cell.xl");
         const parts = splitSentences(job.text, job.lang);
         // todas las oraciones de la fila se piden a la vez (van juntas al traductor); se muestran en orden
+        trCtx = job.text;
         parts.forEach((p) => translateSentence(p, job.lang));
         const outs = [];
         let done = true;
@@ -1703,7 +1750,7 @@
   }
   function contextFixes(text, lang) {
     // mesa de ayuda (0.3.30): "siate siate 4" = siete siete 4; "lo que escúteré fue" = escuché; "Bem" = Bien
-    if (lang === "es") text = text.replace(/(?<![\p{L}])siate(?![\p{L}])/giu, (m) => (m[0] === "S" ? "Siete" : "siete")).replace(/(?<![\p{L}])esc[uú]t[eé]r[eé](?![\p{L}])/giu, "escuché")
+    if (lang === "es") text = text.replace(/\bhasta aqu[ií] el regres[oe]\b/gi, "hasta que él regrese").replace(/(?<![\p{L}])siate(?![\p{L}])/giu, (m) => (m[0] === "S" ? "Siete" : "siete")).replace(/(?<![\p{L}])esc[uú]t[eé]r[eé](?![\p{L}])/giu, "escuché")
       .replace(/(^|[.!?]\s*)Bem(?=\s*[,.!]|\s*$)/g, "$1Bien");
     // dígitos dictados pegados con coma ("5 4 8 9,1 9"): el traductor los volvía decimal ("9.1")
     if (lang === "en" || lang === "es") text = text.replace(/(?<=(?<![\d.,])\d[\s,]+)(\d),(\d)(?=(?:[\s,]+\d)(?!\d)|\s*[.]?\s*$)/g, "$1, $2");
@@ -1764,6 +1811,9 @@
     // "when we rehired, month and year" = when were you hired; "the Thank you." = Thank you
     text = text.replace(/\bserver(?:'?s|s')? desk\b/gi, "service desk").replace(/\b([Tt]hank you for) going to (the (?:service|help) desk)\b/g, "$1 calling $2")
       .replace(/\bwhen we (?:re-?)?hired(?=,?\s+(?:the\s+)?(?:month|day|date|year)\b)/gi, "when were you hired").replace(/\b(when were you hired,?\s+(?:the\s+)?(?:month|day|date|year)(?: and (?:the )?(?:month|day|year))?)\.?\s*$/i, "$1?").replace(/^\s*(?:the|a)\s+(?=thank you[.!]?\s*$)/i, "");
+    // control de tránsito (0.3.30): "wait in his death" / "held the weight and it's vehicle" = wait in his vehicle
+    text = text.replace(/\bwait in (his|her|the|your) (?:death|deaf|debt)\b/gi, "wait in $1 vehicle")
+      .replace(/\b(?:I )?just (?:held|hell|tell|told) the weight (?:and|in|on) (?:it's|its|his|her) (vehicle|car)\b/gi, (m, v) => (session && session.gender && session.gender.f > session.gender.m ? "just tell her to wait in her " : "just tell him to wait in his ") + v);
     const ins = INS_CTX.test(text) || (session && leadDomain() === "seguros");
     if (ins) {
       text = text.replace(/\b(file|filed|filing|open|opened|submit|submitted|my|the|a|your|new|this|that|same|insurance)\s+games?\b/gi, (m, w) => `${w} claim`)
@@ -1940,7 +1990,7 @@
     const sameGroup = !!last && (opts.group != null ? last._group === opts.group : now - last._t < MERGE_MS && !/[.?!…]\s*$/.test(last._text || ""));
     // la oración quedó abierta (termina en coma, "and", "the"…) o lo nuevo empieza en minúscula: es su continuación
     // aunque la pausa haya sido larga ("…the DTaP, IPV," + "MMR and chickenpox vaccines.")
-    const openEnd = !!last && /(,|;|:|\b(and|or|but|the|a|an|of|to|with|for|your|his|her|y|o|pero|de|del|el|la|los|las|que|con|para|su|sus|mi))\s*$/i.test((last._text || "").trim());
+    const openEnd = !!last && /(,|;|:|\b(and|or|but|the|a|an|of|to|with|for|your|his|her|y|o|pero|de|del|el|la|los|las|que|con|para|su|sus|mi|(?:he|she|it|that|there)'s|(?:they|we|you)'re|I'm))\s*$/i.test((last._text || "").trim());
     const lowerStart = /^[a-záéíóúñ]/.test(text) && lang === "en";
     // (después de una pregunta, lo que sigue en minúscula es otro turno: "…sore throat?" + "six" no se une)
     // número dictado en pedazos con pausas largas ("…the policy number is 1-9-" + "666" + "seven, two"): misma fila
@@ -2022,6 +2072,7 @@
 
     if (WORK_RE.test(text)) session.work = true;
     if (IT_RE.test(text)) session.it = true;
+    if (TRAF_RE.test(text)) session.traf = true;
     session.recent.push(a); if (session.recent.length > 3) session.recent.shift();
     countGender(text, lang);
     updatePriority(a, kr.items || []);   // Routine / Important / Urgent
@@ -2125,7 +2176,7 @@
     session.count++;
     const row = document.createElement("div");
     row.className = "trow unclear";
-    row._lang = lang; row._text = text;
+    row._lang = lang; row._text = text; row._t = Date.now();
     const canCheck = !!seg && cfg.precise && aiReady;
     row.innerHTML = `<div class="meta"><span class="time">${fmtTime(elapsed())}</span><span class="tag unclear-tag">${canCheck ? "Unclear audio · checking" : "Unclear audio"}</span></div>`
       + `<div class="cell unclear-text" title="Low confidence (${Math.round(conf * 100)}%) — the audio may be noisy, music, or another language">${esc(text)}</div>`;

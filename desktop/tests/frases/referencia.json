@@ -2483,5 +2483,380 @@
   "ok": true,
   "traduccion": "He brushed against my arm in the kitchen.",
   "fallas": []
+ },
+ "md-01": {
+  "ok": true,
+  "traduccion": "Intérprete, no diga el aviso inicial en esta llamada.",
+  "fallas": []
+ },
+ "md-02": {
+  "ok": true,
+  "traduccion": "Intérprete, por favor no diga el aviso inicial de esta llamada.",
+  "fallas": []
+ },
+ "md-03": {
+  "ok": true,
+  "traduccion": "Usted y la persona que llama serán redirigidos automáticamente a un representante en breve.",
+  "fallas": []
+ },
+ "md-04": {
+  "ok": true,
+  "traduccion": "Otra persona que llama está conectada.",
+  "fallas": []
+ },
+ "md-05": {
+  "ok": true,
+  "traduccion": "Press the pound key to continue.",
+  "fallas": []
+ },
+ "md-06": {
+  "ok": true,
+  "traduccion": "Enter your employee number followed by the pound key.",
+  "fallas": []
+ },
+ "md-07": {
+  "ok": true,
+  "traduccion": "Press the pound sign or the pound key to finish.",
+  "fallas": []
+ },
+ "md-08": {
+  "ok": true,
+  "traduccion": "What I heard was four One. Nine. 6, 1, 1, 8.",
+  "fallas": []
+ },
+ "md-09": {
+  "ok": true,
+  "traduccion": "What I heard was.",
+  "fallas": []
+ },
+ "md-10": {
+  "ok": true,
+  "traduccion": "7 7 4. Five.",
+  "fallas": []
+ },
+ "md-11": {
+  "ok": true,
+  "traduccion": "6 7 2. Eight.",
+  "fallas": []
+ },
+ "md-12": {
+  "ok": true,
+  "traduccion": "If correct press 1. To change it press 2.",
+  "fallas": []
+ },
+ "md-13": {
+  "ok": true,
+  "traduccion": "If correct, press 1. If you want to change it, press 2.",
+  "fallas": []
+ },
+ "md-14": {
+  "ok": true,
+  "traduccion": "Enter your employee ID number. If you don't have your employee ID,",
+  "fallas": []
+ },
+ "md-15": {
+  "ok": true,
+  "traduccion": "Thanks for calling, Marta Ruiz. For quality purposes, your call will be recorded.",
+  "fallas": []
+ },
+ "md-16": {
+  "ok": true,
+  "traduccion": "If you don't want your call recorded, press 1 now.",
+  "fallas": []
+ },
+ "md-17": {
+  "ok": true,
+  "traduccion": "Please stay on the line for the next available agent.",
+  "fallas": []
+ },
+ "md-18": {
+  "ok": true,
+  "traduccion": "Gracias por contactar con la mesa de servicio de Acme. Mi nombre es Omar.",
+  "fallas": []
+ },
+ "md-19": {
+  "ok": true,
+  "traduccion": "Está bien, gracias por llamar a la mesa de servicio. Que le vaya bien.",
+  "fallas": []
+ },
+ "md-20": {
+  "ok": true,
+  "traduccion": "Ha llegado a la mesa de ayuda técnica.",
+  "fallas": []
+ },
+ "md-21": {
+  "ok": true,
+  "traduccion": "Le trasladaré a la mesa de servicio.",
+  "fallas": []
+ },
+ "md-22": {
+  "ok": true,
+  "traduccion": "¿Cómo puedo ayudar al usuario?",
+  "fallas": []
+ },
+ "md-23": {
+  "ok": true,
+  "traduccion": "Okay, right.",
+  "fallas": []
+ },
+ "md-25": {
+  "ok": true,
+  "traduccion": "Está bien, ¿esto es para restablecer la contraseña de su cuenta de red?",
+  "fallas": []
+ },
+ "md-26": {
+  "ok": true,
+  "traduccion": "Necesito restablecer mi contraseña.",
+  "fallas": []
+ },
+ "md-27": {
+  "ok": true,
+  "traduccion": "Tenemos un proceso de verificación. Empecemos con su identificación de empleado.",
+  "fallas": []
+ },
+ "md-28": {
+  "ok": true,
+  "traduccion": "De acuerdo. ¿Cuándo fue contratado, mes y año?",
+  "fallas": []
+ },
+ "md-29": {
+  "ok": true,
+  "traduccion": "¿Cuándo fue contratado, mes y año?",
+  "fallas": []
+ },
+ "md-30": {
+  "ok": true,
+  "traduccion": "¿Cuál es su fecha de contratación?",
+  "fallas": []
+ },
+ "md-31": {
+  "ok": true,
+  "traduccion": "El usuario fue recontratado en 2019.",
+  "fallas": []
+ },
+ "md-32": {
+  "ok": true,
+  "traduccion": "y su fecha de nacimiento, solo el día y el mes.",
+  "fallas": []
+ },
+ "md-33": {
+  "ok": true,
+  "traduccion": "Su fecha de nacimiento, solo el día y el mes por favor.",
+  "fallas": []
+ },
+ "md-34": {
+  "ok": true,
+  "traduccion": "La fecha de la cita y el mes están en la carta.",
+  "fallas": []
+ },
+ "md-35": {
+  "ok": true,
+  "traduccion": "los últimos cuatro dígitos de su identificación nacional, número de seguro social o número CURP.",
+  "fallas": []
+ },
+ "md-36": {
+  "ok": true,
+  "traduccion": "¿Cuál es el nombre de su supervisor?",
+  "fallas": []
+ },
+ "md-37": {
+  "ok": true,
+  "traduccion": "Diego Salas en ese momento.",
+  "fallas": []
+ },
+ "md-38": {
+  "ok": true,
+  "traduccion": "of 03-2018.",
+  "fallas": []
+ },
+ "md-39": {
+  "ok": true,
+  "traduccion": "It was October, October 14, 2018.",
+  "fallas": []
+ },
+ "md-40": {
+  "ok": true,
+  "traduccion": "Okay, 50 and 80, 20 and 90.",
+  "fallas": []
+ },
+ "md-41": {
+  "ok": true,
+  "traduccion": "4, 8, 2, 4, 8, 2, 9, 1, 6, 1, 6, 2, 4, 8 9, 1 9",
+  "fallas": []
+ },
+ "md-42": {
+  "ok": true,
+  "traduccion": "Password is 6 2 4 8 9, 1 9",
+  "fallas": []
+ },
+ "md-43": {
+  "ok": true,
+  "traduccion": "The total is 9.1 percent.",
+  "fallas": []
+ },
+ "md-44": {
+  "ok": true,
+  "traduccion": "Está bien, es 624 3 8 9 5, 2 5, 2",
+  "fallas": []
+ },
+ "md-45": {
+  "ok": true,
+  "traduccion": "Y por favor, esté listo para anotar su nueva contraseña.",
+  "fallas": []
+ },
+ "md-46": {
+  "ok": true,
+  "traduccion": "Intérprete, puede repetir la contraseña y luego puede compartirla con el usuario.",
+  "fallas": []
+ },
+ "md-47": {
+  "ok": true,
+  "traduccion": "Por favor, intente iniciar sesión y hágamelo saber si funciona bien para usted.",
+  "fallas": []
+ },
+ "md-48": {
+  "ok": true,
+  "traduccion": "It's logging in, let me...",
+  "fallas": []
+ },
+ "md-49": {
+  "ok": true,
+  "traduccion": "It logged in, thanks.",
+  "fallas": []
+ },
+ "md-50": {
+  "ok": true,
+  "traduccion": "It won't let me log in.",
+  "fallas": []
+ },
+ "md-51": {
+  "ok": true,
+  "traduccion": "It says the password is incorrect.",
+  "fallas": []
+ },
+ "md-52": {
+  "ok": true,
+  "traduccion": "My brother is entering the house.",
+  "fallas": []
+ },
+ "md-53": {
+  "ok": true,
+  "traduccion": "Gracias.",
+  "fallas": []
+ },
+ "md-54": {
+  "ok": true,
+  "traduccion": "Gracias.",
+  "fallas": []
+ },
+ "md-55": {
+  "ok": true,
+  "traduccion": "De acuerdo. ¿Algo más con lo que quiera que le ayude?",
+  "fallas": []
+ },
+ "md-56": {
+  "ok": true,
+  "traduccion": "¿Tiene un teléfono más?",
+  "fallas": []
+ },
+ "md-57": {
+  "ok": true,
+  "traduccion": "I forgot my network account password.",
+  "fallas": []
+ },
+ "md-58": {
+  "ok": true,
+  "traduccion": "My account is locked and I can't get into my email.",
+  "fallas": []
+ },
+ "md-59": {
+  "ok": true,
+  "traduccion": "Can you unlock my user account?",
+  "fallas": []
+ },
+ "md-60": {
+  "ok": true,
+  "traduccion": "I want to reset my password because it's expired.",
+  "fallas": []
+ },
+ "md-61": {
+  "ok": true,
+  "traduccion": "Su cuenta ha sido desbloqueada.",
+  "fallas": []
+ },
+ "md-62": {
+  "ok": true,
+  "traduccion": "Usted recibirá una contraseña temporal y debe cambiarla en el primer inicio de sesión.",
+  "fallas": []
+ },
+ "md-63": {
+  "ok": true,
+  "traduccion": "¿La contraseña distingue entre letras mayúsculas y minúsculas?",
+  "fallas": []
+ },
+ "md-64": {
+  "ok": true,
+  "traduccion": "La primera letra es mayúscula y el resto es minúscula.",
+  "fallas": []
+ },
+ "md-65": {
+  "ok": true,
+  "traduccion": "¿Cuál es el número de ticket?",
+  "fallas": []
+ },
+ "md-66": {
+  "ok": true,
+  "traduccion": "Voy a crear un ticket para usted.",
+  "fallas": []
+ },
+ "md-67": {
+  "ok": true,
+  "traduccion": "This is the first time I've entered the system.",
+  "fallas": []
+ },
+ "md-68": {
+  "ok": true,
+  "traduccion": "He won't let me in the house.",
+  "fallas": []
+ },
+ "md-69": {
+  "ok": true,
+  "traduccion": "My brother's already in.",
+  "fallas": []
+ },
+ "md-70": {
+  "ok": true,
+  "traduccion": "El oficial me dio un boleto por exceso de velocidad.",
+  "fallas": []
+ },
+ "md-71": {
+  "ok": true,
+  "traduccion": "Gracias por su comentario.",
+  "fallas": []
+ },
+ "md-72": {
+  "ok": true,
+  "traduccion": "Cuando lo contratamos, tenía experiencia.",
+  "fallas": []
+ },
+ "md-73": {
+  "ok": true,
+  "traduccion": "I mailed the letter.",
+  "fallas": []
+ },
+ "md-74": {
+  "ok": true,
+  "traduccion": "It weighs 9,1 kilos.",
+  "fallas": []
+ },
+ "md-75": {
+  "ok": true,
+  "traduccion": "La contraseña distingue entre letras mayúsculas y minúsculas.",
+  "fallas": []
+ },
+ "md-76": {
+  "ok": true,
+  "traduccion": "Llamaré a la recepción.",
+  "fallas": []
  }
 }
