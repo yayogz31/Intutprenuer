@@ -1118,9 +1118,9 @@
     // "service desk" / "help desk" = mesa de servicio / mesa de ayuda (no "mostrador" ni "escritorio")
     if (/\b(service|help) desk\b/i.test(text)) {
       const n = (/\bhelp desk\b/i.test(text) ? "mesa de ayuda" : "mesa de servicio") + (/\bIT (?:help|service) desk\b/.test(text) ? " técnica" : "");
-      if (!/\bcustomer\b/i.test(text)) out = out.replace(/\b(mesa de servicio|servicio) al cliente\b/gi, "$1");
       out = out.replace(/\b(al|del|el|un) ((?:mostrador|escritorio|servicio|centro|departamento) (?:de (?:servicios?|ayuda|asistencia|atención|soporte)(?: técnic[oa])?|técnico))(?![\p{L}])/giu, (m, a) => ({ al: "a la ", del: "de la ", el: "la ", un: "una " })[a.toLowerCase()] + n)
         .replace(/\b(?:mesa|escritorio|mostrador) de (?:servicios?|ayuda|asistencia)(?: técnic[oa])?(?![\p{L}])/giu, n);
+      if (!/\bcustomer\b/i.test(text)) out = out.replace(/\b(mesa de servicio|servicio) al cliente\b/gi, "$1");
     }
     // aviso inicial del intérprete ("opening statement disclosure")
     if (/\bopening (?:statement )?disclosure\b/i.test(text)) out = out.replace(/\b(?:la|el) (?:\p{L}+ )?(?:declaración|nota|aviso|información|notificación) (?:inicial|de apertura)(?![\p{L}])/giu, "el aviso inicial");
