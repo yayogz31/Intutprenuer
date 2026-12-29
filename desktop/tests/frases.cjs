@@ -3,6 +3,8 @@
 // Compara con la referencia (frases/referencia.json): si una frase que pasaba ahora falla, termina con error.
 // Uso: node frases.cjs [--aceptar] [--solo=id,id] [--paralelo=2]   (--aceptar guarda este resultado como nueva referencia;
 //      --paralelo: reparte las frases entre varias ventanas independientes, cada una con su propio puente)
+// MALLOC_ARENA_MAX=1: solo Linux; sin eso, glibc retiene memoria por cada hilo del puente y el set largo la agota
+// (medido: 1.4 GB en 31 frases frente a 250–360 MB estables).
 const { chromium } = require("playwright");
 const { spawn } = require("child_process");
 const fs = require("fs"), path = require("path");
@@ -17,7 +19,8 @@ const norm = (s) => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toL
 const has = (text, alts) => alts.split("|").some((a) => norm(text).includes(norm(a)));
 async function correr(casos, PORT, results) {
   const BASE = `http://127.0.0.1:${PORT}`;
-  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "inherit"] });
+  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, MALLOC_ARENA_MAX: "1", INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "inherit"] });
+  process.on("exit", () => bridge.kill());   // si algo falla a la mitad, el puente no se queda abierto ocupando memoria
   await sleep(800);
   const browser = await chromium.launch(); const page = await browser.newPage();
   await page.addInitScript(() => {

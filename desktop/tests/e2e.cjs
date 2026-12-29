@@ -15,7 +15,7 @@ const results = { escenario: name, checks: {} };
 const check = (k, ok, info) => { results.checks[k] = { ok: !!ok, ...(info !== undefined ? { info } : {}) }; console.log(`${ok ? "✔" : "✘"} ${k}${info !== undefined ? " — " + (typeof info === "string" ? info : JSON.stringify(info)) : ""}`); };
 
 (async () => {
-  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio", name + ".wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "pipe"] });
+  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio", name + ".wav")], { env: { ...process.env, MALLOC_ARENA_MAX: "1", INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "pipe"] });
   await sleep(800);
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });

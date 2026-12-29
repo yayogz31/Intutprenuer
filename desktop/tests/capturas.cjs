@@ -8,7 +8,7 @@ const out = process.argv[2] || "/tmp";
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const PORT = 9600 + Math.floor(Math.random() * 90), BASE = `http://127.0.0.1:${PORT}`;
 (async () => {
-  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "ignore"] });
+  const bridge = spawn(path.join(root, "target/release/inturp-bridge"), [String(PORT), path.join(root, "tests/audio/en_seguros.wav")], { env: { ...process.env, MALLOC_ARENA_MAX: "1", INTURP_HOME: process.env.INTURP_HOME || "/home/user/inthome" }, stdio: ["ignore", "ignore", "ignore"] });
   await sleep(800);
   const browser = await chromium.launch();
   const problems = [];
