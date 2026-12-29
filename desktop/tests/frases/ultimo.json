@@ -2858,5 +2858,205 @@
   "ok": true,
   "traduccion": "Llamaré a la recepción.",
   "fallas": []
+ },
+ "ct-01": {
+  "ok": true,
+  "traduccion": "Hágale saber que la detuve porque su placa ha sido suspendida.",
+  "fallas": []
+ },
+ "ct-02": {
+  "ok": true,
+  "traduccion": "Sí, hágale saber que es nuestra política remolcar el auto, pero no lo remolcaré hoy.",
+  "fallas": []
+ },
+ "ct-03": {
+  "ok": true,
+  "traduccion": "Es nuestra política remolcar el vehículo.",
+  "fallas": []
+ },
+ "ct-04": {
+  "ok": true,
+  "traduccion": "¿Tiene su póliza de seguro con usted?",
+  "fallas": []
+ },
+ "ct-05": {
+  "ok": true,
+  "traduccion": "Le detuve porque su placa ha sido suspendida pero no voy a remolcarla mientras él...",
+  "fallas": []
+ },
+ "ct-06": {
+  "ok": true,
+  "traduccion": "Le detuve porque su placa ha sido suspendida pero no voy a remolcarla mientras él acepte dejarla en el acotamiento.",
+  "fallas": []
+ },
+ "ct-07": {
+  "ok": true,
+  "traduccion": "Está bien, solo necesito saber si tiene seguro consigo. Si no lo tiene, está bien.",
+  "fallas": []
+ },
+ "ct-08": {
+  "ok": true,
+  "traduccion": "¿Puede decirle que verifique su fecha de nacimiento?",
+  "fallas": []
+ },
+ "ct-09": {
+  "ok": true,
+  "traduccion": "Hágale saber que, debido a que su placa está suspendida, el Departamento de Vehículos Motorizados está exigiendo que le quite su placa.",
+  "fallas": []
+ },
+ "ct-10": {
+  "ok": true,
+  "traduccion": "Hágale saber que no puede conducir este vehículo hasta que vaya al DMV y obtenga una nueva placa.",
+  "fallas": []
+ },
+ "ct-11": {
+  "ok": true,
+  "traduccion": "Va a recibir una multa de tránsito por la placa.",
+  "fallas": []
+ },
+ "ct-12": {
+  "ok": true,
+  "traduccion": "Le detuve porque su placa ha sido licencia suspendida, sin licencia y hágale saber que necesita hacer arreglos para que alguien lo recoja.",
+  "fallas": []
+ },
+ "ct-13": {
+  "ok": true,
+  "traduccion": "Bien, dígale que espere en su vehículo, 25 minutos, ¿de acuerdo?",
+  "fallas": []
+ },
+ "ct-14": {
+  "ok": true,
+  "traduccion": "Le detuve porque su placa ha sido suspendida, ya sabe, solo dígale que espere en su vehículo por unos cuantos más.",
+  "fallas": []
+ },
+ "ct-15": {
+  "ok": true,
+  "traduccion": "Le detuve porque su placa ha sido suspendida, solo dígale que espere en su vehículo por unos minutos y que se vaya unos pies más.",
+  "fallas": []
+ },
+ "ct-16": {
+  "ok": true,
+  "traduccion": "Dígale que necesito que salga de la carretera unos cuatro pies más.",
+  "fallas": []
+ },
+ "ct-17": {
+  "ok": true,
+  "traduccion": "Puede volver y recogerlo esta tarde cuando tenga nuevas placas.",
+  "fallas": []
+ },
+ "ct-18": {
+  "ok": true,
+  "traduccion": "Sus placas han expirado.",
+  "fallas": []
+ },
+ "ct-19": {
+  "ok": true,
+  "traduccion": "Quita las etiquetas de la ropa.",
+  "fallas": []
+ },
+ "ct-20": {
+  "ok": true,
+  "traduccion": "Sí, dígale que se mueva a su derecha. Dígale que siga adelante. Gracias.",
+  "fallas": []
+ },
+ "ct-21": {
+  "ok": true,
+  "traduccion": "Dígaselo a ellos. Dígaselo a ellos.",
+  "fallas": []
+ },
+ "ct-22": {
+  "ok": true,
+  "traduccion": "Dígale que eso es todo. Dígale que tiene que esperar unos minutos.",
+  "fallas": []
+ },
+ "ct-23": {
+  "ok": true,
+  "traduccion": "Pregúntele si tiene comprobante de seguro.",
+  "fallas": []
+ },
+ "ct-24": {
+  "ok": true,
+  "traduccion": "Pregúntele si es el dueño del vehículo.",
+  "fallas": []
+ },
+ "ct-25": {
+  "ok": true,
+  "traduccion": "Está bien. Eso es todo lo que necesito. Se lo agradezco.",
+  "fallas": []
+ },
+ "ct-26": {
+  "ok": true,
+  "traduccion": "The guy who's dealing with the plates told me they're out of the...",
+  "fallas": []
+ },
+ "ct-27": {
+  "ok": true,
+  "traduccion": "The man who processed my car plates didn't call me.",
+  "fallas": []
+ },
+ "ct-28": {
+  "ok": true,
+  "traduccion": "in June and October you know they brought in the new law",
+  "fallas": []
+ },
+ "ct-29": {
+  "ok": true,
+  "traduccion": "I got an inspection in March.",
+  "fallas": []
+ },
+ "ct-30": {
+  "ok": true,
+  "traduccion": "But I do have the sticker. That one works for you.",
+  "fallas": []
+ },
+ "ct-31": {
+  "ok": true,
+  "traduccion": "Does that work for you, officer?",
+  "fallas": []
+ },
+ "ct-32": {
+  "ok": true,
+  "traduccion": "He forgot and he hasn't sent it to me.",
+  "fallas": []
+ },
+ "ct-33": {
+  "ok": true,
+  "traduccion": "Okay, so do I move now or until he gets back?",
+  "fallas": []
+ },
+ "ct-34": {
+  "ok": true,
+  "traduccion": "Okay, but I have to leave the vehicle here where it is...",
+  "fallas": []
+ },
+ "ct-35": {
+  "ok": true,
+  "traduccion": "Well, if they don't tow it, I'd try to complete all the paperwork today.",
+  "fallas": []
+ },
+ "ct-36": {
+  "ok": true,
+  "traduccion": "They took my license plate and gave me a ticket.",
+  "fallas": []
+ },
+ "ct-37": {
+  "ok": true,
+  "traduccion": "Can I call someone to pick me up?",
+  "fallas": []
+ },
+ "ct-38": {
+  "ok": true,
+  "traduccion": "The car's in my cousin's name.",
+  "fallas": []
+ },
+ "ct-39": {
+  "ok": true,
+  "traduccion": "My license has expired since August.",
+  "fallas": []
+ },
+ "ct-40": {
+  "ok": true,
+  "traduccion": "I didn't know the license plate was suspended.",
+  "fallas": []
  }
 }
