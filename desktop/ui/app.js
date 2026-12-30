@@ -1189,7 +1189,7 @@
       return out;
     }
     // "this is Nina from Acme Bank" = habla Nina (no "esta es Nina"); "This is Laura from my office" al presentar a otra persona es raro por teléfono
-    if (/\b[Tt]his is \p{Lu}[\p{L}'-]+(?: \p{Lu}[\p{L}'-]+)? (?:from|with|at|calling)\b/u.test(text)) out = out.replace(/(^|[^\p{L}])([EeÉé]st[ea]) es (?=\p{Lu})/gu, (m, p, w) => p + (/^[EÉ]/.test(w) ? "Habla " : "habla "));
+    if (/\b[Tt]his is \p{Lu}[\p{L}'-]+(?: \p{Lu}[\p{L}'-]+)? (?:from|with|at|calling)\b/u.test(text)) out = out.replace(/(^|[^\p{L}])([EeÉé]st[ea]) es (?=\p{Lu})/gu, (m, p, w) => p + (/^[EÉ]/.test(w) ? "Le habla " : "le habla "));
     // "por favor, proporciona / confirma…" = usted (solo tras "por favor": suelto puede ser "él proporciona")
     out = out.replace(/\b([Pp]or favor,? )(proporciona|confirma|espera|indica|verifica|revisa|llama|contesta|deletrea)(?![\p{L}])/gu, (m, p, v) => p + v.replace(/fica$/, "fique").replace(/dica$/, "dique").replace(/a$/, "e"));
     if (/\bone[- ]time (?:code|passcode|password|pin)\b/i.test(text)) out = out.replace(/\bde una sola vez\b/g, "de un solo uso").replace(/\bde una vez\b/g, "de un solo uso").replace(/\bcódigo único\b/g, "código de un solo uso");

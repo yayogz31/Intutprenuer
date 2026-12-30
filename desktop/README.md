@@ -83,7 +83,7 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
 - Un pedazo de solo cifras ("28,") ya no salta a la columna de inglés a la mitad de un teléfono en español.
 - **Frases que desaparecían al traducir:** "Buenos días." → *Good morning.*; "Hasta luego." → *Goodbye.*;
   "Fantastic." → *Fantástico.*; "Normal cell phone charges may apply" ya se traduce.
-- "this is Nina from…" → *habla Nina de…* (antes "esta es Nina"); "I appreciate" (cortado) → *Se lo agradezco*.
+- "this is Nina from…" → *le habla Nina de…* (antes "esta es Nina"); "I appreciate" (cortado) → *Se lo agradezco*.
 - "maybe my third or recorded" (mal oído) → *may be monitored or recorded*; "You're fully mean" → *your full name*;
   "Can I read it back to me the code" → *¿Me puede leer el código?*; "Let me provide to me the phone number" → *Por favor,
   deme el número*.
