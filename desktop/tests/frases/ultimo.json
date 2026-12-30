@@ -896,7 +896,7 @@
  },
  "cl10-02": {
   "ok": true,
-  "traduccion": "Hola, buenos días. Le habla Laura, del Programa de Bienestar en una línea grabada.",
+  "traduccion": "Hola, buenos días. Le habla Laura llamando desde el Programa de Bienestar en una línea grabada.",
   "fallas": []
  },
  "cl10-03": {
@@ -1991,7 +1991,7 @@
  },
  "pq-22": {
   "ok": true,
-  "traduccion": "Hola, Marta. Esta es Laura del equipo de seguridad. Estoy contactando con usted con respecto a... Informes de disturbios comunitarios. Por favor, responda a mi mensaje de seguimiento en la aplicación.",
+  "traduccion": "Hola, Marta. Le habla Laura del equipo de seguridad. Estoy contactando con usted con respecto a... Informes de disturbios comunitarios. Por favor, responda a mi mensaje de seguimiento en la aplicación.",
   "fallas": []
  },
  "pq-23": {
@@ -3057,6 +3057,181 @@
  "ct-40": {
   "ok": true,
   "traduccion": "I didn't know the license plate was suspended.",
+  "fallas": []
+ },
+ "bv-01": {
+  "ok": true,
+  "traduccion": "Sí, hola, Laura. Por cierto, le habla Nina de Acme Bank, y esta llamada puede ser monitoreada o grabada.",
+  "fallas": []
+ },
+ "bv-02": {
+  "ok": true,
+  "traduccion": "Hola, soy Nina de Acme Bank.",
+  "fallas": []
+ },
+ "bv-03": {
+  "ok": true,
+  "traduccion": "Esta es mi hija.",
+  "fallas": []
+ },
+ "bv-04": {
+  "ok": true,
+  "traduccion": "Tengo que informarle que esta llamada puede ser monitoreada o grabada.",
+  "fallas": []
+ },
+ "bv-05": {
+  "ok": true,
+  "traduccion": "¿Puedo tener su nombre completo como aparece exactamente en la cuenta?",
+  "fallas": []
+ },
+ "bv-06": {
+  "ok": true,
+  "traduccion": "Good morning. My name is Rosa Lugo de Paz.",
+  "fallas": []
+ },
+ "bv-07": {
+  "ok": true,
+  "traduccion": "Good afternoon. I'm calling about my account.",
+  "fallas": []
+ },
+ "bv-08": {
+  "ok": true,
+  "traduccion": "Good evening. I need help.",
+  "fallas": []
+ },
+ "bv-09": {
+  "ok": true,
+  "traduccion": "Thank you very much. Goodbye.",
+  "fallas": []
+ },
+ "bv-10": {
+  "ok": true,
+  "traduccion": "Está bien. Fantástico. Muchas gracias, Srta. Lugo. Se lo agradezco.",
+  "fallas": []
+ },
+ "bv-11": {
+  "ok": true,
+  "traduccion": "Y me gustaría confirmar que está llamando porque no puede acceder a su banca en línea, ¿verdad?",
+  "fallas": []
+ },
+ "bv-12": {
+  "ok": true,
+  "traduccion": "Me gustaría preguntarle si ha recibido una carta con el número de referencia.",
+  "fallas": []
+ },
+ "bv-13": {
+  "ok": true,
+  "traduccion": "I didn't quite understand, please, can you repeat?",
+  "fallas": []
+ },
+ "bv-14": {
+  "ok": true,
+  "traduccion": "Podemos completar la verificación enviándole un código de un solo uso a través de un mensaje de texto. Pueden aplicarse cargos normales por teléfono celular. ¿Podría proporcionar un número de teléfono celular para un mensaje de texto?",
+  "fallas": []
+ },
+ "bv-15": {
+  "ok": true,
+  "traduccion": "Así que para que yo tenga acceso completo a su cuenta, le enviaré un mensaje de texto. Y podemos ser capaces de completar la verificación.",
+  "fallas": []
+ },
+ "bv-16": {
+  "ok": true,
+  "traduccion": "Pueden aplicarse tarifas estándar de mensajes y datos.",
+  "fallas": []
+ },
+ "bv-17": {
+  "ok": true,
+  "traduccion": "Lo siento. Estaba hablando con mi micrófono silenciado. Lo siento mucho.",
+  "fallas": []
+ },
+ "bv-18": {
+  "ok": true,
+  "traduccion": "Está con el micrófono silenciado.",
+  "fallas": []
+ },
+ "bv-19": {
+  "ok": true,
+  "traduccion": "¿Me puede leer el código, por favor?",
+  "fallas": []
+ },
+ "bv-20": {
+  "ok": true,
+  "traduccion": "¿Puede leerme el código, por favor?",
+  "fallas": []
+ },
+ "bv-21": {
+  "ok": true,
+  "traduccion": "Por favor, deme el número de teléfono una vez más para asegurarme de que lo tengo correctamente.",
+  "fallas": []
+ },
+ "bv-22": {
+  "ok": true,
+  "traduccion": "¿Puede revisar su teléfono? Ya le he enviado un mensaje de texto y tiene el código.",
+  "fallas": []
+ },
+ "bv-23": {
+  "ok": true,
+  "traduccion": "Código de seis dígitos.",
+  "fallas": []
+ },
+ "bv-24": {
+  "ok": true,
+  "traduccion": "¿Puede recibir una llamada entrante? Le llamaré de vuelta.",
+  "fallas": []
+ },
+ "bv-25": {
+  "ok": true,
+  "traduccion": "Y una vez que responda a la llamada, por favor, proporcione información, su nombre completo, ¿de acuerdo?",
+  "fallas": []
+ },
+ "bv-26": {
+  "ok": true,
+  "traduccion": "Y después de eso, solicitaré otro intérprete de español.",
+  "fallas": []
+ },
+ "bv-27": {
+  "ok": true,
+  "traduccion": "Ajá.",
+  "fallas": []
+ },
+ "bv-28": {
+  "ok": true,
+  "traduccion": "plus 39",
+  "fallas": []
+ },
+ "bv-29": {
+  "ok": true,
+  "traduccion": "My number is plus 39, 3, 4, 7. 26, 51 88.",
+  "fallas": []
+ },
+ "bv-30": {
+  "ok": true,
+  "traduccion": "I didn't get the code.",
+  "fallas": []
+ },
+ "bv-31": {
+  "ok": true,
+  "traduccion": "The code is 4 8 2 9 1 7.",
+  "fallas": []
+ },
+ "bv-32": {
+  "ok": true,
+  "traduccion": "I got a charge that I don't recognize.",
+  "fallas": []
+ },
+ "bv-33": {
+  "ok": true,
+  "traduccion": "Necesito verificar su identidad antes de continuar.",
+  "fallas": []
+ },
+ "bv-34": {
+  "ok": true,
+  "traduccion": "¿Cuál es la razón de su llamada hoy?",
+  "fallas": []
+ },
+ "bv-35": {
+  "ok": true,
+  "traduccion": "¿Está de acuerdo en recibir un mensaje de texto?",
   "fallas": []
  }
 }
