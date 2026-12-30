@@ -95,6 +95,8 @@ struct Pipeline {
     last_end: u64,
     last_question: bool,
     last_text: String,
+    /// Cuándo se dictó el último número en español.
+    es_num_at: Option<Instant>,
     last_lang_en: Option<bool>,
     mode: LangMode,
     /// Último idioma decidido (pegajoso en modo Auto).
@@ -140,6 +142,7 @@ impl Pipeline {
             last_end: 0,
             last_question: false,
             last_text: String::new(),
+            es_num_at: None,
             last_lang_en: None,
             mode,
             sticky_en: mode == LangMode::En,
@@ -1069,9 +1072,11 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     let mut margin = 0.0;
     // si el texto inmediato ya detectó el idioma con seguridad (y sobre buena parte de la frase), no se repite
     let reuse = guess.is_some() && gmargin.abs() >= 3.0 && gsecs >= (secs * 0.5).min(2.5);
-    let en = match mode {
+    let mut en = match mode {
         LangMode::En => true,
         LangMode::Es => false,
+        // solo pruebas: simula que el español se oyó como inglés
+        LangMode::Auto if std::env::var("INTURP_TEST_HEAR_EN").is_ok() => true,
         LangMode::Auto if reuse => {
             margin = gmargin;
             guess.unwrap_or(sticky)
@@ -1104,7 +1109,7 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
     if gen != sh.gen.load(Ordering::SeqCst) {
         return;
     }
-    let tr = match r {
+    let mut tr = match r {
         Ok(t) => t,
         Err(e) => {
             sh.log(format!("fast error: {e}"));
@@ -1112,6 +1117,29 @@ fn run_fast_final(sh: &Arc<Shared>, m: &mut Model, job: FastJob, gen: u64) {
         }
     };
     let mut text = text::clean(&tr.text);
+    // número dictado en español que se oyó como inglés ("Three, four, ocho…"): se vuelve a oír en español y solo se
+    // acepta si de verdad trae un número
+    if mode == LangMode::Auto && en {
+        let after = sh.pipe.lock().unwrap().es_num_at.map(|t| t.elapsed() < Duration::from_secs(20)).unwrap_or(false);
+        if text::maybe_spanish_number(&text, after) {
+            if let Ok(t2) = m.transcribe(&job.audio, &Options { lang: lang_str(false), prompt: "", short_ctx: true, beam: false, abort: None }) {
+                if gen != sh.gen.load(Ordering::SeqCst) {
+                    return;
+                }
+                let x2 = text::clean(&t2.text);
+                if text::has_number(&x2) && !text::garbage(&x2, secs) {
+                    sh.log(format!("seg {} heard again as Spanish (dictated number)", job.seg));
+                    en = false;
+                    margin = -3.0;
+                    text = x2;
+                    tr = t2;
+                }
+            }
+        }
+    }
+    if !en && text::has_number(&text) {
+        sh.pipe.lock().unwrap().es_num_at = Some(Instant::now());
+    }
     if text::garbage(&text, secs) {
         // alucinación del modelo rápido: se usa el texto inmediato (abajo) y el modelo preciso la revisa
         sh.log(format!("seg {} fast text discarded (not speech-like)", job.seg));

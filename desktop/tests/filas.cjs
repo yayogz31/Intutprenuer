@@ -273,6 +273,14 @@ const res = []; const check = (k, ok, info) => { res.push(!!ok); console.log(`${
   r = await cols();
   check("Fila dudosa corregida a otro \"Thank you.\": se quita", antes === 3 && r.length === 2, [antes, r]);
 
+  // 13) banco (0.3.31): un pedazo de solo cifras marcado inglés sigue en la fila en español del número dictado (inventado)
+  await page.evaluate(() => window.__inturp.wipe());
+  await say("más 39, 3, 4, 7,", "es", { group: 1, auto: true });
+  await say("26,", "en", { group: 2, auto: true });
+  await say("5188", "es", { group: 3, auto: true });
+  r = await cols();
+  check("\"26,\" en medio de un número en español: misma fila y columna", r.length === 1 && r[0].lang === "es" && /3, 4, 7, 26, 5188/.test(r[0].text), r);
+
   check("Sin errores de JavaScript", errors.length === 0, errors.slice(0, 3));
   await browser.close(); bridge.kill();
   const ok = res.filter(Boolean).length;

@@ -647,7 +647,7 @@
     if (/\d/.test(text) && /^[\s\d().,:;\/+#$%-]+$/.test(text)) return text.trim();
     const out0 = await translateBase(text, from, quick, call);
     if (!out0) return out0;
-    let out = transitoOut(text, soporteOut(text, await applyTopic(text, out0, from, call), from), from);
+    let out = bancoOut(text, transitoOut(text, soporteOut(text, await applyTopic(text, out0, from, call), from), from), from);
     // "tengo la del registro" en una llamada de un carro = la tarjeta de circulación (registration), no "log/record"
     if (from === "es" && /\bregistro\b/i.test(text) && (/\b(carro|vehículo|vehiculo|título|titulo|grúa|grua|placas|troca)\b/i.test(text)
       || (session && session.recent.some((a) => /\b(vehicle|car|title|registration|tow|towed|vehiculo|carro|titulo|grua|placas)\b/.test(a.n || ""))))) {
@@ -924,7 +924,7 @@
   // Frases de cortesía sueltas: se traducen con esta tabla, sin el traductor (con frases tan cortas inventaba cosas:
   // "Bye-bye! Thank you!" → "Gracias por su calificación").
   const CORTESIA = {
-    "um": "Eh", "uh": "Eh", "uhm": "Eh", "start with there": "Empiece por ahí", "start there": "Empiece por ahí", "disclosure on this call": "Su aviso de intérprete para esta llamada",
+    "um": "Eh", "uh huh": "Ajá", "fantastic": "Fantástico", "awesome": "Excelente", "excellent": "Excelente", "wonderful": "Maravilloso", "uh": "Eh", "uhm": "Eh", "start with there": "Empiece por ahí", "start there": "Empiece por ahí", "disclosure on this call": "Su aviso de intérprete para esta llamada",
     "thank you": "Gracias", "thanks": "Gracias", "thank you so much": "Muchas gracias", "thank you very much": "Muchas gracias",
     "thanks so much": "Muchas gracias", "thank you thank you": "Gracias, gracias", "bye": "Adiós", "bye bye": "Adiós", "bye-bye": "Adiós",
     "goodbye": "Adiós", "good bye": "Adiós", "okay": "De acuerdo", "ok": "De acuerdo", "all right": "Está bien", "alright": "Está bien",
@@ -938,6 +938,8 @@
     "what was that": "Cómo dijo", "what was that again": "Me lo repite", "come again": "Cómo dijo", "thank you thank you thank you": "Gracias, gracias, gracias",
     "oh thank you": "Ay, gracias", "hello caller": "Hola, ¿sigue en la línea?", "caller": "¿Sigue en la línea?", "hello hello": "Hola, hola", "beep": "Bip", "keep going": "Continúe", "go ahead": "Adelante", "please go ahead": "Adelante, por favor", "all right thank you": "Está bien, gracias", "okay thank you": "Está bien, gracias", "thank you so much bye": "Muchas gracias, adiós",
   };
+  const CORTESIA_ES = { "buenos días": "Good morning", "buenas tardes": "Good afternoon", "buenas noches": "Good evening", "gracias": "Thank you", "muchas gracias": "Thank you very much",
+    "hasta luego": "Goodbye", "adiós": "Goodbye" };
   function cortesia(text) {
     const parts = text.trim().match(/[^.!?]+[.!?]*/g);
     if (!parts) return null;
@@ -958,6 +960,7 @@
       // "Thank you so much Thank you" sin punto: el traductor inventaba "Muchas gracias por su comentario"
       .replace(/\b(Thank you|Thanks)((?: so much| very much| a lot)?)\s+(Thank you|Thanks)\b/g, "$1$2. $3");
     if (from === "en") { const c = cortesia(text); if (c) return c; }
+    else { const v = CORTESIA_ES[text.trim().replace(/^¡|[.!]+$/g, "").toLowerCase()]; if (v) return v + (/!\s*$/.test(text) ? "!" : "."); }
     // términos que hay que respetar en esta frase (los largos primero: "insurance" no cuenta dentro de "comprehensive insurance")
     const terms = []; let scan = text;
     for (const c of prefCandidates(from)) {
@@ -1171,6 +1174,27 @@
     if (/\bon the shoulder\b/i.test(text) && esTraf(text) && !/\b(pain|hurts?|hit|touch\p{L}*)\b/iu.test(text)) out = out.replace(/\ben el hombro\b/g, "en el acotamiento");
     return out;
   }
+  /** Llamada del banco (0.3.31): presentación, verificación por mensaje de texto. */
+  function enBanco(t) {
+    return t.replace(/\bI appreciate\s*[.]?\s*$/, "I appreciate it.")
+      .replace(/\bclarify your calling because\b/gi, "confirm that you are calling because")
+      .replace(/\bLet (?:me|you) provide (?:to )?me (one more time |again )?(the|your) ([\p{L} ]{3,25}?)(?= just| to |[,.?]|$)/giu, (m, k, d, n) => `Please give me ${d} ${n}${k ? " " + k.trim() : ""}`)
+      .replace(/\btext message and they have the code\b/gi, "text message and it has the code")
+      .replace(/\b(?:talking|speaking) on mute\b/gi, "talking with my microphone muted").replace(/\b(you're|you are|I'm|I am|I was|you were) on mute\b/gi, (m, a) => a + " with the microphone muted")
+      .replace(/\bI'll get another\b/g, "I will request another").replace(/\b(cell|phone) number for a text\b/gi, "cell phone number for a text message");
+  }
+  function bancoOut(text, out, from) {
+    if (from === "es") {
+      if (/\bno (?:lo |la |le )?(entendí|entendi)\b/iu.test(text) || /\bno (?:lo |la |le )?entendí/i.test(text)) out = out.replace(/\bdidn't get (?:it|that|you) (?:right|well)\b/gi, "didn't quite understand");
+      return out;
+    }
+    // "this is Nina from Acme Bank" = habla Nina (no "esta es Nina"); "This is Laura from my office" al presentar a otra persona es raro por teléfono
+    if (/\b[Tt]his is \p{Lu}[\p{L}'-]+(?: \p{Lu}[\p{L}'-]+)? (?:from|with|at|calling)\b/u.test(text)) out = out.replace(/(^|[^\p{L}])([EeÉé]st[ea]) es (?=\p{Lu})/gu, (m, p, w) => p + (/^[EÉ]/.test(w) ? "Habla " : "habla "));
+    // "por favor, proporciona / confirma…" = usted (solo tras "por favor": suelto puede ser "él proporciona")
+    out = out.replace(/\b([Pp]or favor,? )(proporciona|confirma|espera|indica|verifica|revisa|llama|contesta|deletrea)(?![\p{L}])/gu, (m, p, v) => p + v.replace(/fica$/, "fique").replace(/dica$/, "dique").replace(/a$/, "e"));
+    if (/\bone[- ]time (?:code|passcode|password|pin)\b/i.test(text)) out = out.replace(/\bde una sola vez\b/g, "de un solo uso").replace(/\bde una vez\b/g, "de un solo uso").replace(/\bcódigo único\b/g, "código de un solo uso");
+    return out;
+  }
   let trCtx = "";   // fila completa que se está traduciendo (una oración corta depende de la anterior)
   const WORK_RE = /\b(co-?workers?|workplace|compañer[oa]s? de(?:l)? trabajo)\b/i;
   /** Llamada de acoso en el trabajo (0.3.29): frases que el traductor entendía al revés. */
@@ -1290,7 +1314,7 @@
       const outs = await Promise.all(parts.map((p) => (isNum(p) ? Promise.resolve(p.trim()) : translateRaw(p, from, quick, call))));
       return outs.some((o) => o == null) ? null : outs.join(" ");
     }
-    let src = from === "en" ? spokenDigits(spokenHundreds(enTransito(enSoporte(enMuletillas(text))))) : darSolo(text);
+    let src = from === "en" ? spokenDigits(spokenHundreds(enBanco(enTransito(enSoporte(enMuletillas(text)))))) : darSolo(text);
     // una letra suelta ("He said E like five times", "it's not E") se perdía al traducir: va entre comillas para el
     // traductor y después se quitan las comillas
     // frase cortada en un artículo ("I'm contacting you regarding a...", "calling about the..."): el traductor inventaba
@@ -1340,7 +1364,7 @@
       job.row.classList.remove("refining", "langcheck");
       // si el texto del motor rápido es claramente de un idioma, Whisper no puede cambiarlo (evita que "traduzca" el español al inglés)
       const fastLang = job.part ? detectTextLang(job.part.text) : null;
-      if (m.lang && m.lang !== job.lang && !job.unclear && job.row._lang === job.lang) {
+      if (m.lang && m.lang !== job.lang && !(m.text && !/\p{L}/u.test(m.text)) && !job.unclear && job.row._lang === job.lang) {
         const w = (job.part && job.part.vwords) || [];
         const fastConf = w.length ? w.reduce((t, x) => t + (x.conf || 0), 0) / w.length : 0.5;
         // se respeta el idioma del motor rápido si su texto es claro y tenía buena confianza, salvo que Whisper esté MUY seguro
@@ -1630,11 +1654,14 @@
   // Traducciones por oración (solo en memoria; se borran con End): cuando una fila crece o el motor preciso
   // corrige una palabra, solo se traduce la oración nueva o cambiada, no toda la fila otra vez.
   const ABBR = /^(dr|mr|mrs|ms|sr|sra|st|no|a\.m|p\.m|u\.s|etc|vs|apt)\.$/i;
-  const SHORT_SENT = /^(okay|ok|alright|all right|yes|yeah|no|nope|sure|great|good|perfect|thanks|thank you|hmm+|oh|well|say a+h+)[.!]$/i;   // solo inglés: en español, "Está bien." pegado a la siguiente pregunta ayuda al traductor
+  const SHORT_SENT = /^(okay|ok|alright|all right|yes|yeah|no|nope|sure|great|good|perfect|thanks|thank you|hmm+|oh|well|fantastic|awesome|excellent|wonderful|say a+h+)[.!]$/i;   // solo inglés: en español, "Está bien." pegado a la siguiente pregunta ayuda al traductor
+  // en español solo las de cortesía ("Buenos días. Mi nombre es…" perdía el saludo)
+  const SHORT_ES = /^(buenos días|buenas tardes|buenas noches|gracias|muchas gracias|hasta luego|adiós)[.!]$/i;
   function splitSentences(t, lang) {
     // el reconocimiento a veces no pone el punto antes de "So …" / "And then …" ("…or to lower So see how…"): el
     // traductor juntaba las dos oraciones y perdía una. Se separan solo con esas palabras, en mayúscula, tras una letra.
     t = String(t).replace(/(\p{Ll})\s+(?=(?:So|And then|But then|Okay|Alright|All right)\s)/gu, "$1. ");
+    if (lang === "en") t = t.replace(/(\p{Ll})\s+(?=(?:And (?:we|I|then|you)|Could you|Can you|Would you|Do you|May I|Please|Normal|Standard)\s)/gu, "$1. ");
     // lo mismo en español ("y pasó la mano O sea, me rozó", "insistiendo Pero yo le dije"): se perdía una de las dos
     if (lang === "es") t = t.replace(/(\p{Ll})\s+(?=(?:O sea|Pero|Entonces|Y también|Y yo|Y él|Y ella|Al final)[\s,])/gu, "$1. ");
     const out = []; let cur = "";
@@ -1645,7 +1672,7 @@
         const next = ch[i + 2] || "";
         const word = cur.trim().split(/\s+/).pop();
         // oraciones cortas como "Okay." o "Say ah." también van aparte: pegadas a la siguiente, el traductor las omitía
-        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= (lang === "es" ? 3 : 2) || SHORT_SENT.test(cur.trim()) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
+        if (!ABBR.test(word) && (/[A-ZÁÉÍÓÚÑ¿¡]/.test(next)) && (cur.trim().split(/\s+/).length >= (lang === "es" ? 3 : 2) || SHORT_SENT.test(cur.trim()) || (lang === "es" && SHORT_ES.test(cur.trim())) || ch[i] === "?")) { out.push(cur.trim()); cur = ""; }
       }
     }
     if (cur.trim()) out.push(cur.trim());
@@ -1811,6 +1838,11 @@
     // "when we rehired, month and year" = when were you hired; "the Thank you." = Thank you
     text = text.replace(/\bserver(?:'?s|s')? desk\b/gi, "service desk").replace(/\b([Tt]hank you for) going to (the (?:service|help) desk)\b/g, "$1 calling $2")
       .replace(/\bwhen we (?:re-?)?hired(?=,?\s+(?:the\s+)?(?:month|day|date|year)\b)/gi, "when were you hired").replace(/\b(when were you hired,?\s+(?:the\s+)?(?:month|day|date|year)(?: and (?:the )?(?:month|day|year))?)\.?\s*$/i, "$1?").replace(/^\s*(?:the|a)\s+(?=thank you[.!]?\s*$)/i, "");
+    // banco (0.3.31): "maybe my third or recorded" = may be monitored or recorded; "Can I read it back to me the code" = Can you
+    // read back to me; "You're fully mean" = your full name
+    text = text.replace(/\bmaybe my third or recorded\b/gi, "may be monitored or recorded").replace(/(call),? (?=may be monitored)/gi, "$1 ")
+      .replace(/\b([Cc])an I read (?:it )?back to me\b/g, "$1an you read back to me")
+      .replace(/\b(provide|give|state|confirm)( me)?( the)?( information)?[.,]?\s+(?:You're|your) full(?:y)? mean\b/gi, "$1$2$3$4, your full name").replace(/\b(?:You're|your) full(?:y)? mean\b/gi, "your full name");
     // control de tránsito (0.3.30): "wait in his death" / "held the weight and it's vehicle" = wait in his vehicle
     text = text.replace(/\bwait in (his|her|the|your) (?:death|deaf|debt)\b/gi, "wait in $1 vehicle")
       .replace(/\b(?:I )?just (?:held|hell|tell|told) the weight (?:and|in|on) (?:it's|its|his|her) (vehicle|car)\b/gi, (m, v) => (session && session.gender && session.gender.f > session.gender.m ? "just tell her to wait in her " : "just tell him to wait in his ") + v);
@@ -1962,6 +1994,10 @@
     // va a la columna ES desde el principio (antes quedaba en EN y se "traducía" al español)
     if (opts.auto && lang === "en" && clearlySpanish(text)) { lang = "es"; text = tidy(text, "es"); }
     else if (opts.auto && lang === "es" && clearlyEnglish(text)) lang = "en";
+    // un pedazo que solo son cifras ("28,") no tiene idioma: sigue en la columna del número que se está dictando
+    const soloNum = (t) => /\d/.test(t) && !/\p{L}/u.test(t);
+    const prevR = $("transcript").lastElementChild;
+    if (opts.auto && soloNum(text) && prevR && prevR._lang && prevR._lang !== lang && /\d[\s.,-]*$/.test(prevR._text || "") && Date.now() - (prevR._t || 0) < 20000) lang = prevR._lang;
     // audio poco claro (el motor rápido no está seguro): se muestra atenuado y Whisper lo revisa primero
     const nWords = text.split(/\s+/).length;
     if (conf !== undefined && conf !== null && conf < UNCLEAR_CONF && !opts.replace && !numericMostly(text)) {

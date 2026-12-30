@@ -80,6 +80,33 @@ pub fn stock_key(t: &str) -> Option<String> {
     STOCK.contains(&k.as_str()).then_some(k)
 }
 
+fn low_words(t: &str) -> Vec<String> {
+    t.to_lowercase().split(|c: char| !c.is_alphanumeric() && c != '\'').filter(|w| !w.is_empty()).map(str::to_string).collect()
+}
+
+/// Palabras de número en español (ninguna es palabra del inglés).
+const ES_NUM: [&str; 21] = ["cero", "dos", "tres", "cuatro", "cinco", "seis", "siete", "ocho", "nueve", "diez", "veinte", "treinta",
+    "cuarenta", "cincuenta", "sesenta", "setenta", "ochenta", "noventa", "uno", "cien", "doscientos"];
+
+/// ¿Trae un número dicho en español o en cifras?
+pub fn has_number(t: &str) -> bool {
+    t.chars().any(|c| c.is_ascii_digit()) || low_words(t).iter().any(|w| ES_NUM.contains(&w.as_str()))
+}
+
+/// Frase corta marcada inglés que en realidad es un número dictado en español ("Three, four, ocho…"). `after_number`:
+/// justo antes se dictó un número en español, así que también cuenta una lista corta de palabras sin sentido
+/// ("Quarantine, Tayouma, Water" = cuarenta y uno…). Solo decide volver a oír el audio en español: nunca cambia dígitos.
+pub fn maybe_spanish_number(t: &str, after_number: bool) -> bool {
+    const EN: [&str; 44] = ["the", "is", "my", "you", "your", "i", "i'm", "it", "it's", "that", "that's", "and", "we", "are", "to", "a", "in", "for", "yes",
+        "yeah", "no", "okay", "ok", "all", "right", "thank", "thanks", "sure", "please", "ma'am", "sir", "hello", "bye", "sorry", "can", "do",
+        "what", "he", "she", "they", "have", "mm", "uh", "perfect"];
+    let w = low_words(t);
+    if w.is_empty() || w.len() > 10 || w.iter().any(|x| EN.contains(&x.as_str())) {
+        return false;
+    }
+    w.iter().any(|x| ES_NUM.contains(&x.as_str())) || (after_number && w.len() >= 2 && w.len() <= 6 && t.contains(','))
+}
+
 /// Palabra que es una sílaba o letra repetida muchas veces ("jujujujuju…", "B-b-b-b-b-b-b"): ruido, no voz.
 fn is_char_loop(w: &str) -> bool {
     let s: Vec<char> = w.chars().filter(|c| c.is_alphanumeric()).flat_map(|c| c.to_lowercase()).collect();
@@ -283,6 +310,13 @@ mod tests {
         assert_eq!(clean(" [Music] Hello there. "), "Hello there.");
         assert_eq!(clean("Gracias por ver el video"), "");
         assert_eq!(clean("Phone ringing."), "");
+        assert!(maybe_spanish_number("Three, four, ocho. Orch of bandier, chalk.", false));
+        assert!(maybe_spanish_number("Quarantine, Tayouma, Water.", true));
+        assert!(!maybe_spanish_number("Quarantine, Tayouma, Water.", false));
+        assert!(!maybe_spanish_number("Okay, thank you.", true));
+        assert!(!maybe_spanish_number("My kids said uno, dos, tres.", false));
+        assert!(!maybe_spanish_number("28,", true));
+        assert!(has_number("cuarenta y uno") && has_number("28") && !has_number("quarantine"));
         assert_eq!(clean("My phone is ringing, one second."), "My phone is ringing, one second.");
         assert_eq!(clean("the 6th, 7th, 8th"), "the 6 7 8");
         assert_eq!(clean("no no no no"), "no");

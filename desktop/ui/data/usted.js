@@ -9,7 +9,7 @@
   // formas de "tú" → "usted" (siempre: no se confunden con otras palabras)
   const W = {
     // pronombres y posesivos
-    "tú": "usted", "haz": "haga", "hazle": "hágale", "hazles": "hágales", "díselo": "dígaselo", "díselos": "dígaselos", "pídeles": "pídales", "pídele": "pídale", "avísales": "avíseles", "llámale": "llámele", "tu": "su", "tus": "sus", "ti": "usted", "contigo": "con usted", "tuyo": "suyo", "tuya": "suya", "tuyos": "suyos", "tuyas": "suyas",
+    "tú": "usted", "haz": "haga", "hazle": "hágale", "respondas": "responda", "contestes": "conteste", "recibas": "reciba", "hazles": "hágales", "díselo": "dígaselo", "díselos": "dígaselos", "pídeles": "pídales", "pídele": "pídale", "avísales": "avíseles", "llámale": "llámele", "tu": "su", "tus": "sus", "ti": "usted", "contigo": "con usted", "tuyo": "suyo", "tuya": "suya", "tuyos": "suyos", "tuyas": "suyas",
     // presente
     "estás": "está", "tienes": "tiene", "puedes": "puede", "quieres": "quiere", "necesitas": "necesita", "sabes": "sabe", "eres": "es",
     "vas": "va", "has": "ha", "debes": "debe", "entiendes": "entiende", "recuerdas": "recuerda", "tomas": "toma", "sientes": "siente",

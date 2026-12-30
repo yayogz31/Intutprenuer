@@ -8998,6 +8998,416 @@
     "badge",
     "plaque"
    ]
+  },
+  {
+   "id": "bv-01",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Yes, hi, Laura. By the way, this is Nina from Acme Bank, and this call may be monitored or recorded.",
+   "debe": [
+    "habla Nina|soy Nina|le habla Nina",
+    "monitoreada o grabada"
+   ],
+   "no_debe": [
+    "esta es Nina"
+   ]
+  },
+  {
+   "id": "bv-02",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Hello. This is Nina from Acme Bank.",
+   "debe": [
+    "habla Nina|soy Nina"
+   ],
+   "no_debe": [
+    "Esta es Nina"
+   ]
+  },
+  {
+   "id": "bv-03",
+   "tema": "general",
+   "lang": "en",
+   "texto": "This is my daughter.",
+   "debe": [
+    "Esta es mi hija"
+   ]
+  },
+  {
+   "id": "bv-04",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I have to inform you that this call, maybe my third or recorded.",
+   "debe": [
+    "monitoreada o grabada"
+   ],
+   "no_debe": [
+    "tercer"
+   ]
+  },
+  {
+   "id": "bv-05",
+   "tema": "general",
+   "lang": "en",
+   "texto": "May I have your full name as exactly appears in the account?",
+   "debe": [
+    "nombre completo",
+    "cuenta"
+   ]
+  },
+  {
+   "id": "bv-06",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Buenos días. Mi nombre es Rosa Lugo de Paz.",
+   "debe": [
+    "Good morning",
+    "Rosa Lugo de Paz"
+   ]
+  },
+  {
+   "id": "bv-07",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Buenas tardes. Llamo sobre mi cuenta.",
+   "debe": [
+    "Good afternoon",
+    "account"
+   ]
+  },
+  {
+   "id": "bv-08",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Buenas noches. Necesito ayuda.",
+   "debe": [
+    "Good evening|Good night",
+    "help"
+   ],
+   "no_debe": [
+    "Good night"
+   ]
+  },
+  {
+   "id": "bv-09",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Muchas gracias. Hasta luego.",
+   "debe": [
+    "Thank you",
+    "Goodbye|See you|later"
+   ]
+  },
+  {
+   "id": "bv-10",
+   "tema": "general",
+   "lang": "en",
+   "texto": "All right. Fantastic. Thank you very much, Ms. Lugo. I appreciate",
+   "debe": [
+    "Fantástico|Excelente",
+    "Muchas gracias",
+    "Se lo agradezco"
+   ],
+   "no_debe": [
+    "Aprecio"
+   ]
+  },
+  {
+   "id": "bv-11",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And I would like to clarify your calling because you cannot access your online banking, right?",
+   "debe": [
+    "llama|llamando",
+    "banca en línea"
+   ],
+   "no_debe": [
+    "su llamado",
+    "su vocación"
+   ]
+  },
+  {
+   "id": "bv-12",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I would like to ask if you received a letter with reference number.",
+   "debe": [
+    "carta",
+    "número de referencia"
+   ]
+  },
+  {
+   "id": "bv-13",
+   "tema": "general",
+   "lang": "es",
+   "texto": "No lo entendí bien, por favor, ¿puede repetir?",
+   "debe": [
+    "understand|catch",
+    "repeat"
+   ],
+   "no_debe": [
+    "get it right"
+   ]
+  },
+  {
+   "id": "bv-14",
+   "tema": "general",
+   "lang": "en",
+   "texto": "We may be able to complete verification by sending you a one-time code through text message Normal cell phone charges may apply. Could you please provide a cell number for a text?",
+   "debe": [
+    "código de un solo uso",
+    "cargos|tarifas",
+    "celular",
+    "mensaje de texto?"
+   ],
+   "no_debe": [
+    "una sola vez",
+    "para un texto"
+   ]
+  },
+  {
+   "id": "bv-15",
+   "tema": "general",
+   "lang": "en",
+   "texto": "So for me to have full access on your account, I'll be sending you a text message And we may be able to complete verification.",
+   "debe": [
+    "para que yo|para que pueda|Para poder tener|para tener",
+    "mensaje de texto",
+    "verificación"
+   ],
+   "no_debe": [
+    "para mí tener"
+   ]
+  },
+  {
+   "id": "bv-16",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Standard message and data rates may apply.",
+   "debe": [
+    "tarifas|cargos",
+    "mensajes"
+   ]
+  },
+  {
+   "id": "bv-17",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I'm sorry. I was talking on mute. I'm so sorry.",
+   "debe": [
+    "micrófono|silenciado"
+   ],
+   "no_debe": [
+    "hablando en silencio"
+   ]
+  },
+  {
+   "id": "bv-18",
+   "tema": "general",
+   "lang": "en",
+   "texto": "You're on mute.",
+   "debe": [
+    "micrófono|silenciado"
+   ],
+   "no_debe": [
+    "en silencio"
+   ]
+  },
+  {
+   "id": "bv-19",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can I read it back to me the code, please?",
+   "debe": [
+    "puede",
+    "leer",
+    "código"
+   ],
+   "no_debe": [
+    "¿Puedo"
+   ]
+  },
+  {
+   "id": "bv-20",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can you read the code back to me, please?",
+   "debe": [
+    "¿Puede",
+    "código"
+   ]
+  },
+  {
+   "id": "bv-21",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Let me provide to me one more time the phone number just to make sure I got it correctly.",
+   "debe": [
+    "número de teléfono",
+    "una vez más|otra vez|de nuevo"
+   ],
+   "no_debe": [
+    "proporcionarme una vez más el número",
+    "Permítame"
+   ]
+  },
+  {
+   "id": "bv-22",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Can you please check your phone? I already sent you a text message and they have the code.",
+   "debe": [
+    "Ya le",
+    "código"
+   ],
+   "no_debe": [
+    "tienen el código"
+   ]
+  },
+  {
+   "id": "bv-23",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Six-digit code.",
+   "debe": [
+    "seis dígitos"
+   ]
+  },
+  {
+   "id": "bv-24",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Are you able to receive an incoming call? I'll be calling you back.",
+   "debe": [
+    "llamada",
+    "volver|devolver|de vuelta"
+   ]
+  },
+  {
+   "id": "bv-25",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And once you answer the call, please provide information. You're fully mean, okay?",
+   "debe": [
+    "nombre completo"
+   ],
+   "no_debe": [
+    "malo",
+    "respondas",
+    "proporciona "
+   ]
+  },
+  {
+   "id": "bv-26",
+   "tema": "general",
+   "lang": "en",
+   "texto": "And after that, I'll get another Spanish interpreter.",
+   "debe": [
+    "otro intérprete de español"
+   ],
+   "no_debe": [
+    "me buscarán"
+   ]
+  },
+  {
+   "id": "bv-27",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Uh huh.",
+   "debe": [
+    "Ajá"
+   ]
+  },
+  {
+   "id": "bv-28",
+   "tema": "general",
+   "lang": "es",
+   "texto": "más 39",
+   "debe": [
+    "39"
+   ],
+   "datos": [
+    "39"
+   ]
+  },
+  {
+   "id": "bv-29",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Mi número es más 39, 3, 4, 7. 26, 51 88.",
+   "debe": [
+    "39",
+    "26",
+    "51 88"
+   ],
+   "datos": [
+    "39",
+    "26",
+    "51 88"
+   ]
+  },
+  {
+   "id": "bv-30",
+   "tema": "general",
+   "lang": "es",
+   "texto": "No me ha llegado el código.",
+   "debe": [
+    "code",
+    "received|gotten|come|arrived|didn't get"
+   ],
+   "no_debe": [
+    "He hasn't"
+   ]
+  },
+  {
+   "id": "bv-31",
+   "tema": "general",
+   "lang": "es",
+   "texto": "El código es 4 8 2 9 1 7.",
+   "debe": [
+    "4 8 2 9 1 7"
+   ]
+  },
+  {
+   "id": "bv-32",
+   "tema": "general",
+   "lang": "es",
+   "texto": "Me salió un cargo que no reconozco.",
+   "debe": [
+    "charge",
+    "recognize"
+   ],
+   "no_debe": [
+    "came out"
+   ]
+  },
+  {
+   "id": "bv-33",
+   "tema": "general",
+   "lang": "en",
+   "texto": "I need to verify your identity before we continue.",
+   "debe": [
+    "verificar su identidad"
+   ]
+  },
+  {
+   "id": "bv-34",
+   "tema": "general",
+   "lang": "en",
+   "texto": "What is the reason for your call today?",
+   "debe": [
+    "motivo|razón"
+   ]
+  },
+  {
+   "id": "bv-35",
+   "tema": "general",
+   "lang": "en",
+   "texto": "Do you agree to receive a text message?",
+   "debe": [
+    "acepta|de acuerdo",
+    "mensaje de texto"
+   ]
   }
  ]
 }

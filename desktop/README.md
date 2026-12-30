@@ -76,6 +76,19 @@ con la tarjeta gráfica. **Nada de la llamada sale de tu computadora** y al pres
   uno de más).
 - Probado con los 6 audios de prueba y el modelo grande (el de tu laptop con GPU): todos los dígitos correctos.
 
+## Novedades de 0.3.31 (llamada del banco: verificación por mensaje de texto)
+
+- **Números dictados en español que se oían como inglés** ("Three, four, ocho…", "Quarantine, … Water"): la app vuelve a
+  oír ese pedazo en español y solo lo cambia si de verdad trae un número. Nunca adivina dígitos: confírmalos de oído.
+- Un pedazo de solo cifras ("28,") ya no salta a la columna de inglés a la mitad de un teléfono en español.
+- **Frases que desaparecían al traducir:** "Buenos días." → *Good morning.*; "Hasta luego." → *Goodbye.*;
+  "Fantastic." → *Fantástico.*; "Normal cell phone charges may apply" ya se traduce.
+- "this is Nina from…" → *habla Nina de…* (antes "esta es Nina"); "I appreciate" (cortado) → *Se lo agradezco*.
+- "maybe my third or recorded" (mal oído) → *may be monitored or recorded*; "You're fully mean" → *your full name*;
+  "Can I read it back to me the code" → *¿Me puede leer el código?*; "Let me provide to me the phone number" → *Por favor,
+  deme el número*.
+- *one-time code* → *código de un solo uso*; *talking on mute* → *con el micrófono silenciado*.
+
 ## Novedades de 0.3.30 (mesa de ayuda y control de tránsito)
 
 - **Dígitos de contraseñas y números dictados:** "4 8 9,1 9" ya no se convierte en decimal ("9**.**1 9"): sale
